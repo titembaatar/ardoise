@@ -1,0 +1,44 @@
+package db
+
+import (
+	"database/sql"
+	"fmt"
+
+	"ardoise/internal/models"
+)
+
+func GetWaiters(db *sql.DB) ([]models.Waiter, error) {
+	rows, err := db.Query("SELECT id, name FROM waiters")
+	if err != nil {
+		return nil, fmt.Errorf("failed to select waiters: %w", err)
+	}
+	defer rows.Close()
+
+	waiters := []models.Waiter{}
+	for rows.Next() {
+		var t models.Waiter
+		err := rows.Scan(&t.Id, &t.Name)
+		if err != nil {
+			return nil, fmt.Errorf("failed to scan rows: %w", err)
+		}
+		waiters = append(waiters, t)
+	}
+	return waiters, rows.Err()
+}
+
+func CreateWaiter(db *sql.DB, name string) (models.Waiter, error) {
+    result, err := db.Exec("INSERT INTO waiters (name) VALUES (?)", name)
+    if err != nil {
+        return models.Waiter{}, fmt.Errorf("failed to insert waiter: %w", err)
+    }
+
+    id, err := result.LastInsertId()
+    if err != nil {
+        return models.Waiter{}, fmt.Errorf("failed to get inserted id: %w", err)
+    }
+
+    return models.Waiter{
+        Id:   int(id),
+        Name: name,
+    }, nil
+}
