@@ -17,3 +17,24 @@ func (h *Handler) ListTabs(w http.ResponseWriter, r *http.Request) {
     }
     json.NewEncoder(w).Encode(tabs)
 }
+
+func (h *Handler) CreateTab(w http.ResponseWriter, r *http.Request) {
+    var input struct {
+        Name     string `json:"name"`
+        WaiterId int    `json:"waiter_id"`
+    }
+    if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+        http.Error(w, "invalid request body", http.StatusBadRequest)
+        return
+    }
+
+    tab, err := db.CreateTab(h.db, input.Name, input.WaiterId)
+    if err != nil {
+        http.Error(w, "failed to create tab", http.StatusInternalServerError)
+        return
+    }
+
+    w.Header().Set("Content-Type", "application/json")
+    w.WriteHeader(http.StatusCreated)
+    json.NewEncoder(w).Encode(tab)
+}
