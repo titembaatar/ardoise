@@ -3,6 +3,7 @@ package db
 import (
 	"database/sql"
 	"fmt"
+	"time"
 
 	"ardoise/internal/models"
 )
@@ -26,3 +27,41 @@ func GetActiveTabs(db *sql.DB) ([]models.Tab, error) {
 	return tabs, rows.Err()
 }
 
+func CreateTab(db *sql.DB, name string, waiterId int) (models.Tab, error) {
+    now := time.Now()
+    datePrefix := now.Format("060102")
+
+    var count int
+    err := db.QueryRow(
+        "SELECT COUNT(*) FROM tabs WHERE display_id LIKE ?",
+        datePrefix+"%",
+    ).Scan(&count)
+    if err != nil {
+        return models.Tab{}, fmt.Errorf("failed to count today's tabs: %w", err)
+    }
+
+    displayId := fmt.Sprintf("%s-%03d", datePrefix, count+1)
+
+    result, err := db.Exec(
+        "INSERT INTO tabs (display_id, name, waiter_id, status, opened_at, total) VALUES (?, ?, ?, 'active', ?, 0)",
+        displayId, name, waiterId, now,
+    )
+    if err != nil {
+        return models.Tab{}, fmt.Errorf("failed to insert tab: %w", err)
+    }
+
+    id, err := result.LastInsertId()
+    if err != nil {
+        return models.Tab{}, fmt.Errorf("failed to get inserted id: %w", err)
+    }
+
+    return models.Tab{
+        Id:        int(id),
+        DisplayId: displayId,
+        Name:      name,
+        WaiterId:  waiterId,
+        Status:    "active",
+        OpenedAt:  now,
+        Total:     0,
+    }, nil
+}
