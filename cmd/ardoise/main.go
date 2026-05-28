@@ -6,6 +6,7 @@ import (
 
 	"ardoise/internal/db"
 	"ardoise/internal/config"
+	"ardoise/internal/handlers"
 )
 
 func main() {
@@ -22,5 +23,9 @@ func main() {
 	defer database.Close()
 	log.Println("database opened successfully")
 
-	http.ListenAndServe(":"+cfg.Port, nil)
+	mux := http.NewServeMux()
+	h := handlers.New(database)
+	h.RegisterRoutes(mux)
+	log.Printf("ardoise listening on port: %s", cfg.Port)
+	http.ListenAndServe(":"+cfg.Port, mux)
 }
