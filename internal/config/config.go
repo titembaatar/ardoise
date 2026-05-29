@@ -3,8 +3,11 @@ package config
 import "os"
 
 type Config struct {
-	DBPath string
-	Port   string
+	BarName     string
+	DBPath      string
+	Port        string
+	PrinterIP   string
+	PrinterPort string
 }
 
 func getEnv(key, defaultValue string) string {
@@ -16,7 +19,10 @@ func getEnv(key, defaultValue string) string {
 
 func Load() (Config, error) {
 	return Config{
-		DBPath: getEnv("ARDOISE_DB_PATH", "./ardoise.db"),
-		Port:   getEnv("ARDOISE_PORT", "6666"),
+		BarName:     getEnv("ARDOISE_BAR_NAME", "ARDOISE"),
+		DBPath:      getEnv("ARDOISE_DB_PATH", "./ardoise.db"),
+		Port:        getEnv("ARDOISE_PORT", "6666"),
+		PrinterIP:   getEnv("ARDOISE_PRINTER_IP", ""),
+		PrinterPort: getEnv("ARDOISE_PRINTER_PORT", "9100"),
 	}, nil
 }

@@ -3,14 +3,17 @@ package handlers
 import (
 	"database/sql"
 	"net/http"
+
+	"ardoise/internal/printer"
 )
 
 type Handler struct {
-	db *sql.DB
+	db      *sql.DB
+	printer *printer.Printer
 }
 
-func New(db *sql.DB) *Handler {
-	return &Handler{db: db}
+func New(db *sql.DB, p *printer.Printer) *Handler {
+	return &Handler{db: db, printer: p}
 }
 
 func (h *Handler) RegisterRoutes(mux *http.ServeMux) {

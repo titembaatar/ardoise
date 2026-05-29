@@ -7,6 +7,7 @@ import (
 	"ardoise/internal/config"
 	"ardoise/internal/db"
 	"ardoise/internal/handlers"
+	"ardoise/internal/printer"
 )
 
 func main() {
@@ -24,7 +25,8 @@ func main() {
 	log.Println("database opened successfully")
 
 	mux := http.NewServeMux()
-	h := handlers.New(database)
+	p := printer.New(cfg.PrinterIP, cfg.PrinterPort, cfg.BarName)
+	h := handlers.New(database, p)
 	h.RegisterRoutes(mux)
 	log.Printf("ardoise listening on port: %s", cfg.Port)
 	http.ListenAndServe(":"+cfg.Port, mux)
