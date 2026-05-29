@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
 	"strconv"
 
@@ -34,4 +35,18 @@ func (h *Handler) CreateRound(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(round)
+
+	if h.printer != nil {
+		tab, err := db.GetTab(h.db, tabId)
+		if err != nil {
+			log.Printf("print: failed to fetch tab: %v", err)
+			return
+		}
+		waiter, err := db.GetWaiter(h.db, input.WaiterId)
+		if err != nil {
+			log.Printf("print: failed to fetch waiter: %v", err)
+			return
+		}
+		go h.printer.PrintRound(round, tab.Name, waiter.Name)
+	}
 }

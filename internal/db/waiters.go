@@ -26,6 +26,19 @@ func GetWaiters(db *sql.DB) ([]models.Waiter, error) {
 	return waiters, rows.Err()
 }
 
+func GetWaiter(db *sql.DB, id int) (models.Waiter, error) {
+	var w models.Waiter
+	err := db.QueryRow("SELECT id, name FROM waiters WHERE id = ?", id).
+		Scan(&w.Id, &w.Name)
+	if err == sql.ErrNoRows {
+		return models.Waiter{}, fmt.Errorf("waiter %d not found", id)
+	}
+	if err != nil {
+		return models.Waiter{}, fmt.Errorf("failed to fetch waiter: %w", err)
+	}
+	return w, nil
+}
+
 func CreateWaiter(db *sql.DB, name string) (models.Waiter, error) {
 	result, err := db.Exec("INSERT INTO waiters (name) VALUES (?)", name)
 	if err != nil {
