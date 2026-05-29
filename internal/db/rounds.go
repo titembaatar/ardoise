@@ -1,108 +1,107 @@
 package db
 
 import (
-    "database/sql"
-    "fmt"
-    "time"
+	"database/sql"
+	"fmt"
+	"time"
 
-    "ardoise/internal/models"
+	"ardoise/internal/models"
 )
 
 type RoundInput struct {
-    ItemId   int `json:"item_id"`
-    Quantity int `json:"quantity"`
+	ItemId   int `json:"item_id"`
+	Quantity int `json:"quantity"`
 }
 
 func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.Round, error) {
-    now := time.Now()
+	now := time.Now()
 
-    tx, err := db.Begin()
-    if err != nil {
-        return models.Round{}, fmt.Errorf("failed to begin transaction: %w", err)
-    }
-    defer tx.Rollback()
+	tx, err := db.Begin()
+	if err != nil {
+		return models.Round{}, fmt.Errorf("failed to begin transaction: %w", err)
+	}
+	defer tx.Rollback()
 
-    var roundNum int
-    err = tx.QueryRow(
-        "SELECT COALESCE(MAX(round_num), 0) + 1 FROM rounds WHERE tab_id = ?",
-        tabId,
-    ).Scan(&roundNum)
-    if err != nil {
-        return models.Round{}, fmt.Errorf("failed to get round number: %w", err)
-    }
+	var roundNum int
+	err = tx.QueryRow(
+		"SELECT COALESCE(MAX(round_num), 0) + 1 FROM rounds WHERE tab_id = ?",
+		tabId,
+	).Scan(&roundNum)
+	if err != nil {
+		return models.Round{}, fmt.Errorf("failed to get round number: %w", err)
+	}
 
-    var subTotal int
-    var roundItems []models.RoundItem
+	var subTotal int
+	var roundItems []models.RoundItem
 
-    for _, input := range inputs {
-        var itemName string
-        var itemPrice int
-        err := tx.QueryRow(
-            "SELECT name, price FROM items WHERE id = ?",
-            input.ItemId,
-        ).Scan(&itemName, &itemPrice)
-        if err != nil {
-            return models.Round{}, fmt.Errorf("failed to fetch item %d: %w", input.ItemId, err)
-        }
+	for _, input := range inputs {
+		var itemName string
+		var itemPrice int
+		err := tx.QueryRow(
+			"SELECT name, price FROM items WHERE id = ?",
+			input.ItemId,
+		).Scan(&itemName, &itemPrice)
+		if err != nil {
+			return models.Round{}, fmt.Errorf("failed to fetch item %d: %w", input.ItemId, err)
+		}
 
-        lineTotal := itemPrice * input.Quantity
-        subTotal += lineTotal
+		lineTotal := itemPrice * input.Quantity
+		subTotal += lineTotal
 
-        roundItems = append(roundItems, models.RoundItem{
-            ItemId:    input.ItemId,
-            ItemName:  itemName,
-            Price:     itemPrice,
-            Quantity:  input.Quantity,
-            LineTotal: lineTotal,
-        })
-    }
+		roundItems = append(roundItems, models.RoundItem{
+			ItemId:    input.ItemId,
+			ItemName:  itemName,
+			Price:     itemPrice,
+			Quantity:  input.Quantity,
+			LineTotal: lineTotal,
+		})
+	}
 
-    result, err := tx.Exec(
-        "INSERT INTO rounds (tab_id, round_num, waiter_id, created_at, sub_total) VALUES (?, ?, ?, ?, ?)",
-        tabId, roundNum, waiterId, now, subTotal,
-    )
-    if err != nil {
-        return models.Round{}, fmt.Errorf("failed to insert round: %w", err)
-    }
+	result, err := tx.Exec(
+		"INSERT INTO rounds (tab_id, round_num, waiter_id, created_at, sub_total) VALUES (?, ?, ?, ?, ?)",
+		tabId, roundNum, waiterId, now, subTotal,
+	)
+	if err != nil {
+		return models.Round{}, fmt.Errorf("failed to insert round: %w", err)
+	}
 
-    roundId, err := result.LastInsertId()
-    if err != nil {
-        return models.Round{}, fmt.Errorf("failed to get round id: %w", err)
-    }
+	roundId, err := result.LastInsertId()
+	if err != nil {
+		return models.Round{}, fmt.Errorf("failed to get round id: %w", err)
+	}
 
-    for i, item := range roundItems {
-        res, err := tx.Exec(
-            "INSERT INTO round_items (round_id, item_id, item_name, price, quantity, line_total) VALUES (?, ?, ?, ?, ?, ?)",
-            roundId, item.ItemId, item.ItemName, item.Price, item.Quantity, item.LineTotal,
-        )
-        if err != nil {
-            return models.Round{}, fmt.Errorf("failed to insert round item: %w", err)
-        }
-        itemId, _ := res.LastInsertId()
-        roundItems[i].Id = int(itemId)
-        roundItems[i].RoundId = int(roundId)
-    }
+	for i, item := range roundItems {
+		res, err := tx.Exec(
+			"INSERT INTO round_items (round_id, item_id, item_name, price, quantity, line_total) VALUES (?, ?, ?, ?, ?, ?)",
+			roundId, item.ItemId, item.ItemName, item.Price, item.Quantity, item.LineTotal,
+		)
+		if err != nil {
+			return models.Round{}, fmt.Errorf("failed to insert round item: %w", err)
+		}
+		itemId, _ := res.LastInsertId()
+		roundItems[i].Id = int(itemId)
+		roundItems[i].RoundId = int(roundId)
+	}
 
-    _, err = tx.Exec(
-        "UPDATE tabs SET total = total + ? WHERE id = ?",
-        subTotal, tabId,
-    )
-    if err != nil {
-        return models.Round{}, fmt.Errorf("failed to update tab total: %w", err)
-    }
+	_, err = tx.Exec(
+		"UPDATE tabs SET total = total + ? WHERE id = ?",
+		subTotal, tabId,
+	)
+	if err != nil {
+		return models.Round{}, fmt.Errorf("failed to update tab total: %w", err)
+	}
 
-    if err := tx.Commit(); err != nil {
-        return models.Round{}, fmt.Errorf("failed to commit transaction: %w", err)
-    }
+	if err := tx.Commit(); err != nil {
+		return models.Round{}, fmt.Errorf("failed to commit transaction: %w", err)
+	}
 
-    return models.Round{
-        Id:        int(roundId),
-        TabId:     tabId,
-        RoundNum:  roundNum,
-        WaiterId:  waiterId,
-        CreatedAt: now,
-        Items:     roundItems,
-        SubTotal:  subTotal,
-    }, nil
+	return models.Round{
+		Id:        int(roundId),
+		TabId:     tabId,
+		RoundNum:  roundNum,
+		WaiterId:  waiterId,
+		CreatedAt: now,
+		Items:     roundItems,
+		SubTotal:  subTotal,
+	}, nil
 }
-

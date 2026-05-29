@@ -4,8 +4,8 @@ import (
 	"log"
 	"net/http"
 
-	"ardoise/internal/db"
 	"ardoise/internal/config"
+	"ardoise/internal/db"
 	"ardoise/internal/handlers"
 )
 

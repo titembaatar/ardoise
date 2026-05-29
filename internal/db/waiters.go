@@ -27,18 +27,18 @@ func GetWaiters(db *sql.DB) ([]models.Waiter, error) {
 }
 
 func CreateWaiter(db *sql.DB, name string) (models.Waiter, error) {
-    result, err := db.Exec("INSERT INTO waiters (name) VALUES (?)", name)
-    if err != nil {
-        return models.Waiter{}, fmt.Errorf("failed to insert waiter: %w", err)
-    }
+	result, err := db.Exec("INSERT INTO waiters (name) VALUES (?)", name)
+	if err != nil {
+		return models.Waiter{}, fmt.Errorf("failed to insert waiter: %w", err)
+	}
 
-    id, err := result.LastInsertId()
-    if err != nil {
-        return models.Waiter{}, fmt.Errorf("failed to get inserted id: %w", err)
-    }
+	id, err := result.LastInsertId()
+	if err != nil {
+		return models.Waiter{}, fmt.Errorf("failed to get inserted id: %w", err)
+	}
 
-    return models.Waiter{
-        Id:   int(id),
-        Name: name,
-    }, nil
+	return models.Waiter{
+		Id:   int(id),
+		Name: name,
+	}, nil
 }

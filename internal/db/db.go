@@ -1,8 +1,8 @@
 package db
 
 import (
-	_ "embed"
 	"database/sql"
+	_ "embed"
 	"fmt"
 	"strings"
 

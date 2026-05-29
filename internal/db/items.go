@@ -27,10 +27,10 @@ func GetCategories(db *sql.DB) ([]models.Category, error) {
 }
 
 func GetSubCategories(db *sql.DB, categoryId int) ([]models.SubCategory, error) {
-    rows, err := db.Query(
-        "SELECT id, category_id, name FROM sub_categories WHERE category_id = ?",
-        categoryId,
-    )
+	rows, err := db.Query(
+		"SELECT id, category_id, name FROM sub_categories WHERE category_id = ?",
+		categoryId,
+	)
 	if err != nil {
 		return nil, fmt.Errorf("failed to select categories: %w", err)
 	}
@@ -49,30 +49,30 @@ func GetSubCategories(db *sql.DB, categoryId int) ([]models.SubCategory, error) 
 }
 
 func GetItems(db *sql.DB, categoryId *int, subCatId *int) ([]models.Item, error) {
-    query := "SELECT id, name, category_id, sub_cat_id, price, available FROM items WHERE available = 1"
-    args := []any{}
+	query := "SELECT id, name, category_id, sub_cat_id, price, available FROM items WHERE available = 1"
+	args := []any{}
 
-    if categoryId != nil {
-        query += " AND category_id = ?"
-        args = append(args, *categoryId)
-    }
+	if categoryId != nil {
+		query += " AND category_id = ?"
+		args = append(args, *categoryId)
+	}
 
-    if subCatId != nil {
-        query += " AND sub_cat_id = ?"
-        args = append(args, *subCatId)
-    }
+	if subCatId != nil {
+		query += " AND sub_cat_id = ?"
+		args = append(args, *subCatId)
+	}
 
-    rows, err := db.Query(query, args...)
-    if err != nil {
-        return nil, fmt.Errorf("failed to select items: %w", err)
-    }
-    defer rows.Close()
+	rows, err := db.Query(query, args...)
+	if err != nil {
+		return nil, fmt.Errorf("failed to select items: %w", err)
+	}
+	defer rows.Close()
 
-    items := []models.Item{}
-    for rows.Next() {
-        var t models.Item
-        var subCat sql.NullInt64
-        err := rows.Scan(
+	items := []models.Item{}
+	for rows.Next() {
+		var t models.Item
+		var subCat sql.NullInt64
+		err := rows.Scan(
 			&t.Id,
 			&t.Name,
 			&t.CategoryId,
@@ -80,17 +80,17 @@ func GetItems(db *sql.DB, categoryId *int, subCatId *int) ([]models.Item, error)
 			&t.Price,
 			&t.Available,
 		)
-        if err != nil {
-            return nil, fmt.Errorf("failed to scan rows: %w", err)
-        }
+		if err != nil {
+			return nil, fmt.Errorf("failed to scan rows: %w", err)
+		}
 
-        if subCat.Valid {
-            id := int(subCat.Int64)
-            t.SubCatId = &id
-        }
-        items = append(items, t)
-    }
-    return items, rows.Err()
+		if subCat.Valid {
+			id := int(subCat.Int64)
+			t.SubCatId = &id
+		}
+		items = append(items, t)
+	}
+	return items, rows.Err()
 }
 
 func CreateCategory(db *sql.DB, name string) (models.Category, error) {
@@ -132,10 +132,10 @@ func CreateSubCategory(db *sql.DB, categoryId int, name string) (models.SubCateg
 }
 
 func CreateItem(db *sql.DB, name string, categoryId int, subCatId *int, price int) (models.Item, error) {
-    result, err := db.Exec(
-        "INSERT INTO items (name, category_id, sub_cat_id, price, available) VALUES (?, ?, ?, ?, 1)",
-        name, categoryId, subCatId, price,
-    )
+	result, err := db.Exec(
+		"INSERT INTO items (name, category_id, sub_cat_id, price, available) VALUES (?, ?, ?, ?, 1)",
+		name, categoryId, subCatId, price,
+	)
 	if err != nil {
 		return models.Item{}, fmt.Errorf("failed to insert item: %w", err)
 	}
@@ -154,4 +154,3 @@ func CreateItem(db *sql.DB, name string, categoryId int, subCatId *int, price in
 		Available:  true,
 	}, nil
 }
-
