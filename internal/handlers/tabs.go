@@ -19,6 +19,24 @@ func (h *Handler) ListTabs(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(tabs)
 }
 
+func (h *Handler) GetTab(w http.ResponseWriter, r *http.Request) {
+	idStr := r.PathValue("id")
+	tabId, err := strconv.Atoi(idStr)
+	if err != nil {
+		http.Error(w, "invalid tab id", http.StatusBadRequest)
+		return
+	}
+
+	tab, err := db.GetTab(h.db, tabId)
+	if err != nil {
+		http.Error(w, "failed to fetch tab", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(tab)
+}
+
 func (h *Handler) CreateTab(w http.ResponseWriter, r *http.Request) {
 	var input struct {
 		Name     string `json:"name"`

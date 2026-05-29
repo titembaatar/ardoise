@@ -27,6 +27,65 @@ func GetActiveTabs(db *sql.DB) ([]models.Tab, error) {
 	return tabs, rows.Err()
 }
 
+func GetTab(db *sql.DB, tabId int) (models.Tab, error) {
+	var t models.Tab
+	err := db.QueryRow(
+		"SELECT id, display_id, name, waiter_id, status, opened_at, closed_at, total FROM tabs WHERE id = ?",
+		tabId,
+	).Scan(&t.Id, &t.DisplayId, &t.Name, &t.WaiterId, &t.Status, &t.OpenedAt, &t.ClosedAt, &t.Total)
+	if err == sql.ErrNoRows {
+		return models.Tab{}, fmt.Errorf("tab %d not found", tabId)
+	}
+
+	if err != nil {
+		return models.Tab{}, fmt.Errorf("failed to fetch tab: %w", err)
+	}
+
+	rows, err := db.Query(
+		"SELECT id, round_num, waiter_id, created_at, sub_total FROM rounds WHERE tab_id = ? ORDER BY round_num",
+		tabId,
+	)
+	if err != nil {
+		return models.Tab{}, fmt.Errorf("failed to fetch rounds: %w", err)
+	}
+	defer rows.Close()
+
+	t.Rounds = []models.Round{}
+	for rows.Next() {
+		var r models.Round
+		r.TabId = tabId
+		err := rows.Scan(&r.Id, &r.RoundNum, &r.WaiterId, &r.CreatedAt, &r.SubTotal)
+		if err != nil {
+			return models.Tab{}, fmt.Errorf("failed to scan round: %w", err)
+		}
+
+		itemRows, err := db.Query(
+			"SELECT id, item_id, item_name, price, quantity, line_total FROM round_items WHERE round_id = ?",
+			r.Id,
+		)
+		if err != nil {
+			return models.Tab{}, fmt.Errorf("failed to fetch round items: %w", err)
+		}
+
+		r.Items = []models.RoundItem{}
+		for itemRows.Next() {
+			var item models.RoundItem
+			item.RoundId = r.Id
+			err := itemRows.Scan(&item.Id, &item.ItemId, &item.ItemName, &item.Price, &item.Quantity, &item.LineTotal)
+			if err != nil {
+				itemRows.Close()
+				return models.Tab{}, fmt.Errorf("failed to scan round item: %w", err)
+			}
+			r.Items = append(r.Items, item)
+		}
+		itemRows.Close()
+
+		t.Rounds = append(t.Rounds, r)
+	}
+
+	return t, rows.Err()
+}
+
 func CreateTab(db *sql.DB, name string, waiterId int) (models.Tab, error) {
 	now := time.Now()
 	datePrefix := now.Format("060102")

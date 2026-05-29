@@ -16,6 +16,7 @@ func New(db *sql.DB) *Handler {
 func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /", h.Hello)
 	mux.HandleFunc("GET /tabs", h.ListTabs)
+	mux.HandleFunc("GET /tabs/{id}", h.GetTab)
 	mux.HandleFunc("POST /tabs", h.CreateTab)
 	mux.HandleFunc("PATCH /tabs/{id}/close", h.CloseTab)
 	mux.HandleFunc("GET /waiters", h.ListWaiters)
