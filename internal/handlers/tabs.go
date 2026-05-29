@@ -3,6 +3,7 @@ package handlers
 import (
 	"net/http"
     "encoding/json"
+	"strconv"
 
 	"ardoise/internal/db"
 )
@@ -38,3 +39,21 @@ func (h *Handler) CreateTab(w http.ResponseWriter, r *http.Request) {
     w.WriteHeader(http.StatusCreated)
     json.NewEncoder(w).Encode(tab)
 }
+
+func (h *Handler) CloseTab(w http.ResponseWriter, r *http.Request) {
+    idStr := r.PathValue("id")
+    tabId, err := strconv.Atoi(idStr)
+    if err != nil {
+        http.Error(w, "invalid tab id", http.StatusBadRequest)
+        return
+    }
+
+    err = db.CloseTab(h.db, tabId)
+    if err != nil {
+        http.Error(w, "failed to close tab", http.StatusInternalServerError)
+        return
+    }
+
+    w.WriteHeader(http.StatusNoContent)
+}
+

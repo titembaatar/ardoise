@@ -17,6 +17,7 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
     mux.HandleFunc("GET /", h.Hello)
     mux.HandleFunc("GET /tabs", h.ListTabs)
 	mux.HandleFunc("POST /tabs", h.CreateTab)
+	mux.HandleFunc("PATCH /tabs/{id}/close", h.CloseTab)
     mux.HandleFunc("GET /waiters", h.ListWaiters)
 	mux.HandleFunc("POST /waiters", h.CreateWaiter)
 	mux.HandleFunc("GET /categories", h.ListCategories)
