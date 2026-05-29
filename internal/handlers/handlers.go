@@ -19,6 +19,12 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /tabs", h.CreateTab)
     mux.HandleFunc("GET /waiters", h.ListWaiters)
 	mux.HandleFunc("POST /waiters", h.CreateWaiter)
+	mux.HandleFunc("GET /categories", h.ListCategories)
+	mux.HandleFunc("POST /categories", h.CreateCategory)
+	mux.HandleFunc("GET /categories/{id}/subcategories", h.ListSubCategories)
+	mux.HandleFunc("POST /categories/{id}/subcategories", h.CreateSubCategory)
+	mux.HandleFunc("GET /items", h.ListItems)
+	mux.HandleFunc("POST /items", h.CreateItem)
 }
 
 func (h *Handler) Hello(w http.ResponseWriter, r *http.Request) {
