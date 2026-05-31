@@ -23,38 +23,50 @@ type templateData struct {
 	ActiveCatId int
 }
 
-var tmpl *template.Template
+var baseTmpl *template.Template
 
 func InitTemplates() error {
-	funcMap := template.FuncMap{
-		"formatPrice": func(cents int) string {
-			return fmt.Sprintf("%d.%02d €", cents/100, cents%100)
-		},
-		"formatTime": func(t time.Time) string {
-			return t.Format("15:04")
-		},
-	}
+    funcMap := template.FuncMap{
+        "formatPrice": func(cents int) string {
+            return fmt.Sprintf("%d.%02d €", cents/100, cents%100)
+        },
+        "formatTime": func(t time.Time) string {
+            return t.Format("15:04")
+        },
+    }
 
-	var err error
-	tmpl, err = template.New("").Funcs(funcMap).ParseGlob("web/templates/*.html")
-	if err != nil {
-		return fmt.Errorf("failed to parse templates: %w", err)
-	}
+    var err error
+    baseTmpl, err = template.New("").Funcs(funcMap).ParseFiles("web/templates/base.html")
+    if err != nil {
+        return fmt.Errorf("failed to parse base template: %w", err)
+    }
 
-	_, err = tmpl.ParseGlob("web/templates/fragments/*.html")
-	if err != nil {
-		return fmt.Errorf("failed to parse fragment templates: %w", err)
-	}
+    _, err = baseTmpl.ParseGlob("web/templates/fragments/*.html")
+    if err != nil {
+        return fmt.Errorf("failed to parse fragment templates: %w", err)
+    }
 
-	return nil
+    return nil
 }
 
 func (h *Handler) render(w http.ResponseWriter, name string, data templateData) {
-	data.BarName = h.barName
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := tmpl.ExecuteTemplate(w, name, data); err != nil {
-		http.Error(w, "template error: "+err.Error(), http.StatusInternalServerError)
-	}
+    data.BarName = h.barName
+    t, err := baseTmpl.Clone()
+    if err != nil {
+        http.Error(w, "template error: "+err.Error(), http.StatusInternalServerError)
+        return
+    }
+
+    t, err = t.ParseFiles("web/templates/" + name)
+    if err != nil {
+        http.Error(w, "template error: "+err.Error(), http.StatusInternalServerError)
+        return
+    }
+
+    w.Header().Set("Content-Type", "text/html; charset=utf-8")
+    if err := t.ExecuteTemplate(w, name, data); err != nil {
+        http.Error(w, "template error: "+err.Error(), http.StatusInternalServerError)
+    }
 }
 
 func (h *Handler) PageTabs(w http.ResponseWriter, r *http.Request) {
@@ -162,7 +174,7 @@ func (h *Handler) FragmentItems(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := tmpl.ExecuteTemplate(w, "items-fragment", templateData{Items: items}); err != nil {
+	if err := baseTmpl.ExecuteTemplate(w, "items-fragment", templateData{Items: items}); err != nil {
 		http.Error(w, "template error", http.StatusInternalServerError)
 	}
 }
