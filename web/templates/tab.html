@@ -1,0 +1,70 @@
+{{template "base.html" .}}
+
+{{define "content"}}
+<div class="tab-header">
+    <div>
+        <div class="tab-header-name">{{.Tab.Name}}</div>
+        <div class="card-meta text-mono">{{.Tab.DisplayId}}</div>
+    </div>
+    <div class="tab-header-total">{{formatPrice .Tab.Total}}</div>
+</div>
+
+{{if .Tab.Rounds}}
+{{range .Tab.Rounds}}
+<div class="round-block">
+    <div class="round-header">
+        <span class="round-label">Tournée #{{.RoundNum}} · {{formatTime .CreatedAt}}</span>
+        <span class="round-subtotal">{{formatPrice .SubTotal}}</span>
+    </div>
+    {{range .Items}}
+    <div class="round-item">
+        <span class="round-item-qty">{{.Quantity}}×</span>
+        <span class="round-item-name">{{.ItemName}}</span>
+        <span class="round-item-price">{{formatPrice .LineTotal}}</span>
+    </div>
+    {{end}}
+</div>
+{{end}}
+{{else}}
+<div class="empty">
+    <div class="empty-icon">🧾</div>
+    Aucune tournée pour l'instant
+</div>
+{{end}}
+
+{{if eq .Tab.Status "active"}}
+<div class="modal-backdrop" id="modal-close-tab">
+    <div class="modal">
+        <div class="modal-title">Régler l'ardoise</div>
+        <p class="text-dim" style="margin-bottom:16px;font-size:0.9rem;">
+        Total : <span class="text-accent text-mono">{{formatPrice .Tab.Total}}</span><br>
+        Confirmer le règlement de <strong>{{.Tab.Name}}</strong> ?
+        </p>
+        <button class="btn btn-primary"
+            hx-patch="/api/tabs/{{.Tab.Id}}/close"
+            hx-on::after-request="window.location.href='/'">
+            Confirmer le règlement
+        </button>
+        <button type="button" class="btn btn-ghost" onclick="closeModal('modal-close-tab')">Annuler</button>
+    </div>
+</div>
+
+<button class="btn btn-danger btn-full"
+    style="width:100%"
+    onclick="openModal('modal-close-tab')">
+    Régler l'ardoise
+</button>
+
+<a class="fab" href="/tabs/{{.Tab.Id}}/rounds/new">
+    <span class="fab-icon">+</span> Tournée
+</a>
+{{end}}
+
+<script>
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    document.querySelectorAll('.modal-backdrop').forEach(el => {
+        el.addEventListener('click', e => { if (e.target === el) closeModal(el.id); });
+    });
+</script>
+{{end}}

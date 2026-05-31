@@ -10,29 +10,32 @@ import (
 type Handler struct {
 	db      *sql.DB
 	printer *printer.Printer
+	barName string
 }
 
-func New(db *sql.DB, p *printer.Printer) *Handler {
-	return &Handler{db: db, printer: p}
+func New(db *sql.DB, p *printer.Printer, barName string) *Handler {
+	return &Handler{db: db, printer: p, barName: barName}
 }
 
 func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
-	mux.HandleFunc("GET /", h.Hello)
-	mux.HandleFunc("GET /tabs", h.ListTabs)
-	mux.HandleFunc("GET /tabs/{id}", h.GetTab)
-	mux.HandleFunc("POST /tabs", h.CreateTab)
-	mux.HandleFunc("PATCH /tabs/{id}/close", h.CloseTab)
-	mux.HandleFunc("GET /waiters", h.ListWaiters)
-	mux.HandleFunc("POST /waiters", h.CreateWaiter)
-	mux.HandleFunc("GET /categories", h.ListCategories)
-	mux.HandleFunc("POST /categories", h.CreateCategory)
-	mux.HandleFunc("GET /categories/{id}/subcategories", h.ListSubCategories)
-	mux.HandleFunc("POST /categories/{id}/subcategories", h.CreateSubCategory)
-	mux.HandleFunc("GET /items", h.ListItems)
-	mux.HandleFunc("POST /items", h.CreateItem)
-	mux.HandleFunc("POST /tabs/{id}/rounds", h.CreateRound)
-}
+	mux.HandleFunc("GET /", h.PageTabs)
+	mux.HandleFunc("GET /tabs/{id}", h.PageTab)
+	mux.HandleFunc("GET /tabs/{id}/rounds/new", h.PageNewRound)
+	mux.HandleFunc("GET /fragments/items", h.FragmentItems)
 
-func (h *Handler) Hello(w http.ResponseWriter, r *http.Request) {
-	w.Write([]byte("ardoise running"))
+	mux.HandleFunc("GET /api/tabs", h.ListTabs)
+	mux.HandleFunc("GET /api/tabs/{id}", h.GetTab)
+	mux.HandleFunc("GET /api/waiters", h.ListWaiters)
+	mux.HandleFunc("GET /api/categories", h.ListCategories)
+	mux.HandleFunc("GET /api/categories/{id}/subcategories", h.ListSubCategories)
+	mux.HandleFunc("GET /api/items", h.ListItems)
+
+	mux.HandleFunc("POST /api/tabs", h.CreateTab)
+	mux.HandleFunc("POST /api/waiters", h.CreateWaiter)
+	mux.HandleFunc("POST /api/tabs/{id}/rounds", h.CreateRound)
+	mux.HandleFunc("POST /api/categories", h.CreateCategory)
+	mux.HandleFunc("POST /api/categories/{id}/subcategories", h.CreateSubCategory)
+	mux.HandleFunc("POST /api/items", h.CreateItem)
+
+	mux.HandleFunc("PATCH /api/tabs/{id}/close", h.CloseTab)
 }

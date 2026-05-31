@@ -26,8 +26,23 @@ func main() {
 
 	mux := http.NewServeMux()
 	p := printer.New(cfg.PrinterIP, cfg.PrinterPort, cfg.BarName)
-	h := handlers.New(database, p)
+	if err := handlers.InitTemplates(); err != nil {
+		log.Fatalf("failed to init templates: %v", err)
+	}
+
+	h := handlers.New(database, p, cfg.BarName)
 	h.RegisterRoutes(mux)
 	log.Printf("ardoise listening on port: %s", cfg.Port)
+
+	mux.Handle("GET /static/",
+		http.StripPrefix("/static/",
+			http.FileServer(http.Dir("web/static")),
+		),
+	)
+	loggedMux := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		log.Printf("%s %s", r.Method, r.URL.Path)
+		mux.ServeHTTP(w, r)
+	})
+	http.ListenAndServe(":"+cfg.Port, loggedMux)
 	http.ListenAndServe(":"+cfg.Port, mux)
 }

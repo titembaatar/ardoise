@@ -1,0 +1,22 @@
+{{define "items-fragment"}}
+{{if .Items}}
+{{range .Items}}
+<div class="article-row">
+    <span class="article-name">{{.Name}}</span>
+    <span class="article-price text-mono">{{formatPrice .Price}}</span>
+    <div class="article-controls">
+        <button class="qty-btn"
+                onclick="updateQty({{.Id}}, {{.Name | js}}, {{.Price}}, -1)">−</button>
+        <span class="qty-display zero" id="qty-{{.Id}}">0</span>
+        <button class="qty-btn"
+                onclick="updateQty({{.Id}}, {{.Name | js}}, {{.Price}}, 1)">+</button>
+    </div>
+</div>
+{{end}}
+{{else}}
+<div class="empty">
+    <div class="empty-icon">🍷</div>
+    Aucun article dans cette catégorie
+</div>
+{{end}}
+{{end}}

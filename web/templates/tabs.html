@@ -1,0 +1,65 @@
+{{template "base.html" .}}
+
+{{define "content"}}
+{{if .Tabs}}
+<div class="card-list">
+    {{range .Tabs}}
+    <a class="card" href="/tabs/{{.Id}}">
+        <div>
+            <div class="card-name">{{.Name}}</div>
+            <div class="card-meta text-mono">{{.DisplayId}}</div>
+        </div>
+        <div class="card-total">{{formatPrice .Total}}</div>
+    </a>
+    {{end}}
+</div>
+{{else}}
+<div class="empty">
+    <div class="empty-icon">🍺</div>
+    Aucune ardoise ouverte
+</div>
+{{end}}
+
+<div class="modal-backdrop" id="modal-new-tab">
+    <div class="modal">
+        <div class="modal-title">Nouvelle ardoise</div>
+        <form hx-post="/api/tabs"
+            hx-target="body"
+            hx-on::after-request="window.location.reload()">
+            <div class="field">
+                <label>Nom de l'ardoise</label>
+                <input type="text" name="name" placeholder="ex: Terrasse, Comptoir…" autocomplete="off" required>
+            </div>
+            <div class="field">
+                <label>Serveur</label>
+                <select name="waiter_id" required>
+                    <option value="">— choisir —</option>
+                    {{range .Waiters}}
+                    <option value="{{.Id}}">{{.Name}}</option>
+                    {{end}}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Ouvrir l'ardoise</button>
+            <button type="button" class="btn btn-ghost" onclick="closeModal('modal-new-tab')">Annuler</button>
+        </form>
+    </div>
+</div>
+
+<button class="fab" onclick="openModal('modal-new-tab')">
+    <span class="fab-icon">+</span>
+</button>
+
+<script>
+    function openModal(id) {
+        document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+    }
+    document.querySelectorAll('.modal-backdrop').forEach(el => {
+        el.addEventListener('click', e => {
+            if (e.target === el) closeModal(el.id);
+        });
+    });
+</script>
+{{end}}
