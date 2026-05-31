@@ -21,7 +21,7 @@ func Load() (Config, error) {
 	return Config{
 		BarName:     getEnv("ARDOISE_BAR_NAME", "ARDOISE"),
 		DBPath:      getEnv("ARDOISE_DB_PATH", "./ardoise.db"),
-		Port:        getEnv("ARDOISE_PORT", "6666"),
+		Port:        getEnv("ARDOISE_PORT", "5678"),
 		PrinterIP:   getEnv("ARDOISE_PRINTER_IP", ""),
 		PrinterPort: getEnv("ARDOISE_PRINTER_PORT", "9100"),
 	}, nil
