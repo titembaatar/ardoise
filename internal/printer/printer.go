@@ -63,9 +63,9 @@ func (p *Printer) PrintRound(round models.Round, tabName string, waiterName stri
 
 	// Round info
 	write(cmdAlignLeft)
-	writefln("Round #%d", round.RoundNum)
-	writefln("Waiter: %s", waiterName)
-	writefln("Time:   %s", round.CreatedAt.Format("15:04"))
+	writefln("Tournée #%d", round.RoundNum)
+	writefln("Serveur: %s", waiterName)
+	writefln("Heure:   %s", round.CreatedAt.Format("15:04"))
 	writeln(strings.Repeat("-", 32))
 
 	// Items
