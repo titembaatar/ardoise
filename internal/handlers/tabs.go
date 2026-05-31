@@ -38,16 +38,16 @@ func (h *Handler) GetTab(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) CreateTab(w http.ResponseWriter, r *http.Request) {
-	var input struct {
-		Name     string `json:"name"`
-		WaiterId int    `json:"waiter_id"`
-	}
-	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
-		http.Error(w, "invalid request body", http.StatusBadRequest)
+	name := r.FormValue("name")
+	waiterIdStr := r.FormValue("waiter_id")
+
+	waiterId, err := strconv.Atoi(waiterIdStr)
+	if err != nil {
+		http.Error(w, "invalid waiter id", http.StatusBadRequest)
 		return
 	}
 
-	tab, err := db.CreateTab(h.db, input.Name, input.WaiterId)
+	tab, err := db.CreateTab(h.db, name, waiterId)
 	if err != nil {
 		http.Error(w, "failed to create tab", http.StatusInternalServerError)
 		return

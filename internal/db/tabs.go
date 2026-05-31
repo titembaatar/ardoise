@@ -100,6 +100,9 @@ func CreateTab(db *sql.DB, name string, waiterId int) (models.Tab, error) {
 	}
 
 	displayId := fmt.Sprintf("%s-%03d", datePrefix, count+1)
+	if name == "" {
+		name = displayId
+	}
 
 	result, err := db.Exec(
 		"INSERT INTO tabs (display_id, name, waiter_id, status, opened_at, total) VALUES (?, ?, ?, 'active', ?, 0)",
