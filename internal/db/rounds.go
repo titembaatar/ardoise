@@ -124,13 +124,8 @@ func CloseRound(db *sql.DB, roundId int) error {
 		return fmt.Errorf("failed to close round %d: %w", roundId, err)
 	}
 
-	rows, err := result.RowsAffected()
-	if err != nil {
-		return fmt.Errorf("failed to get rows affected: %w", err)
-	}
-
-	if rows == 0 {
-		return fmt.Errorf("round %d not found or already closed", roundId)
+	if err := checkRowsAffected(result, "round", roundId); err != nil {
+		return err
 	}
 
 	var subTotal int
@@ -153,3 +148,4 @@ func CloseRound(db *sql.DB, roundId int) error {
 
 	return tx.Commit()
 }
+
