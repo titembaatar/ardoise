@@ -524,26 +524,27 @@ button {
 }
 
 .toast {
-    position: fixed;
-    bottom: -60px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 500;
-    background: var(--success);
-    color: #fff;
-    padding: 12px 20px;
-    border-radius: var(--radius);
-    font-size: 0.9rem;
-    font-weight: 500;
-    opacity: 0;
-    transition: bottom 0.25s ease, opacity 0.25s ease;
-    white-space: nowrap;
-    width: fit-content;
+  position: fixed;
+  bottom: -60px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 500;
+  background: var(--success);
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  font-weight: 500;
+  opacity: 0;
+  transition: bottom 0.25s ease, opacity 0.25s ease;
+  white-space: nowrap;
+  width: fit-content;
 }
 
 .toast.show {
-    bottom: 24px;
-    opacity: 1;
+  bottom: 24px;
+  opacity: 1;
+}
 
 .badge-paid {
   display: inline-block;
