@@ -107,7 +107,8 @@
             });
 
             if (res.ok) {
-                window.location.href = '/tabs/' + tabId;
+                sessionStorage.setItem('toast', 'Tournée envoyée ✓');
+                window.location.href = '/';
             } else {
                 alert('Erreur lors de l\'envoi. Réessayez.');
                 btn.disabled = false;
