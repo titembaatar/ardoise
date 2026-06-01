@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"strconv"
+	"log"
 
 	"ardoise/internal/db"
 )
@@ -81,6 +82,7 @@ func (h *Handler) CreateCategory(w http.ResponseWriter, r *http.Request) {
 
 	category, err := db.CreateCategory(h.db, input.Name)
 	if err != nil {
+		log.Printf("failed to create category: %v", err)
 		http.Error(w, "failed to create category", http.StatusInternalServerError)
 		return
 	}

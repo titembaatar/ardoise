@@ -569,3 +569,11 @@ button {
   text-decoration: line-through;
 }
 
+.admin-btn {
+    font-size: 0.75rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+}
+

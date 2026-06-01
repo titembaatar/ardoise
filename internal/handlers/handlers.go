@@ -8,13 +8,19 @@ import (
 )
 
 type Handler struct {
-	db      *sql.DB
-	printer *printer.Printer
-	barName string
+	db            *sql.DB
+	printer       *printer.Printer
+	barName       string
+	adminPassword string
 }
 
-func New(db *sql.DB, p *printer.Printer, barName string) *Handler {
-	return &Handler{db: db, printer: p, barName: barName}
+func New(db *sql.DB, p *printer.Printer, barName string, adminPassword string) *Handler {
+	return &Handler{
+		db: db,
+		printer: p,
+		barName: barName,
+		adminPassword: adminPassword,
+	}
 }
 
 func (h *Handler) RegisterRoutes(mux *http.ServeMux) {

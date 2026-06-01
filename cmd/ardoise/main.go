@@ -30,7 +30,7 @@ func main() {
 		log.Fatalf("failed to init templates: %v", err)
 	}
 
-	h := handlers.New(database, p, cfg.BarName)
+	h := handlers.New(database, p, cfg.BarName, cfg.AdminPassword)
 	h.RegisterRoutes(mux)
 	log.Printf("ardoise listening on port: %s", cfg.Port)
 

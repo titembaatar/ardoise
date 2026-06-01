@@ -23,11 +23,21 @@ type templateData struct {
 	Items          any
 	ActiveCatId    int
 	ActiveWaiterId int
+	IsAdmin        bool
 }
 
 var baseTmpl *template.Template
 
 const waiterCookie = "waiter_id"
+
+func (h *Handler) getIsAdmin(r *http.Request) bool {
+    id, ok := getWaiterIdFromCookie(r)
+    if !ok {
+        return false
+    }
+    waiter, err := db.GetWaiter(h.db, id)
+    return err == nil && waiter.IsAdmin
+}
 
 func getWaiterIdFromCookie(r *http.Request) (int, bool) {
 	c, err := r.Cookie(waiterCookie)
@@ -148,6 +158,7 @@ func (h *Handler) PageTabs(w http.ResponseWriter, r *http.Request) {
 		Tabs:           tabs,
 		Waiters:        waiters,
 		ActiveWaiterId: activeWaiterId,
+		IsAdmin:        h.getIsAdmin(r),
 	})
 }
 
@@ -169,6 +180,7 @@ func (h *Handler) PageTab(w http.ResponseWriter, r *http.Request) {
 		Title:   tab.Name,
 		BackURL: "/",
 		Tab:     tab,
+		IsAdmin: h.getIsAdmin(r),
 	})
 }
 
@@ -221,6 +233,7 @@ func (h *Handler) PageNewRound(w http.ResponseWriter, r *http.Request) {
 		Items:          items,
 		ActiveCatId:    activeCatId,
 		ActiveWaiterId: activeWaiterId,
+		IsAdmin:        h.getIsAdmin(r),
 	})
 }
 

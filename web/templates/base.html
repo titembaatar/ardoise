@@ -20,6 +20,8 @@
             <div class="topbar-left">
                 {{if .BackURL}}
                 <a href="{{.BackURL}}" class="back-btn">←</a>
+                {{else if .IsAdmin}}
+                <a href="/admin" class="admin-btn">Admin</a>
                 {{end}}
             </div>
             <div class="topbar-title">{{.Title}}</div>

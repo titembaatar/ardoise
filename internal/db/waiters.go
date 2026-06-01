@@ -8,7 +8,7 @@ import (
 )
 
 func GetWaiters(db *sql.DB) ([]models.Waiter, error) {
-	rows, err := db.Query("SELECT id, name FROM waiters")
+	rows, err := db.Query("SELECT id, name, is_admin FROM waiters")
 	if err != nil {
 		return nil, fmt.Errorf("failed to select waiters: %w", err)
 	}
@@ -17,7 +17,7 @@ func GetWaiters(db *sql.DB) ([]models.Waiter, error) {
 	waiters := []models.Waiter{}
 	for rows.Next() {
 		var t models.Waiter
-		err := rows.Scan(&t.Id, &t.Name)
+		err := rows.Scan(&t.Id, &t.Name, &t.IsAdmin)
 		if err != nil {
 			return nil, fmt.Errorf("failed to scan rows: %w", err)
 		}
@@ -28,8 +28,8 @@ func GetWaiters(db *sql.DB) ([]models.Waiter, error) {
 
 func GetWaiter(db *sql.DB, id int) (models.Waiter, error) {
 	var w models.Waiter
-	err := db.QueryRow("SELECT id, name FROM waiters WHERE id = ?", id).
-		Scan(&w.Id, &w.Name)
+	err := db.QueryRow("SELECT id, name, is_admin FROM waiters WHERE id = ?", id).
+		Scan(&w.Id, &w.Name, &w.IsAdmin)
 	if err == sql.ErrNoRows {
 		return models.Waiter{}, fmt.Errorf("waiter %d not found", id)
 	}
@@ -39,8 +39,11 @@ func GetWaiter(db *sql.DB, id int) (models.Waiter, error) {
 	return w, nil
 }
 
-func CreateWaiter(db *sql.DB, name string) (models.Waiter, error) {
-	result, err := db.Exec("INSERT INTO waiters (name) VALUES (?)", name)
+func CreateWaiter(db *sql.DB, name string, isAdmin bool) (models.Waiter, error) {
+	result, err := db.Exec(
+		"INSERT INTO waiters (name, is_admin) VALUES (?,?)",
+		name, isAdmin,
+	)
 	if err != nil {
 		return models.Waiter{}, fmt.Errorf("failed to insert waiter: %w", err)
 	}
@@ -53,5 +56,6 @@ func CreateWaiter(db *sql.DB, name string) (models.Waiter, error) {
 	return models.Waiter{
 		Id:   int(id),
 		Name: name,
+		IsAdmin: isAdmin,
 	}, nil
 }
