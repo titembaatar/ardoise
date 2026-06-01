@@ -11,19 +11,34 @@ import (
 )
 
 type templateData struct {
-	Title       string
-	BarName     string
-	BackURL     string
-	WithBasket  bool
-	Tabs        any
-	Tab         any
-	Waiters     any
-	Categories  any
-	Items       any
-	ActiveCatId int
+	Title          string
+	BarName        string
+	BackURL        string
+	WithBasket     bool
+	Tabs           any
+	Tab            any
+	Waiters        any
+	Categories     any
+	Items          any
+	ActiveCatId    int
+	ActiveWaiterId int
 }
 
 var baseTmpl *template.Template
+
+const waiterCookie = "waiter_id"
+
+func getWaiterIdFromCookie(r *http.Request) (int, bool) {
+	c, err := r.Cookie(waiterCookie)
+	if err != nil {
+		return 0, false
+	}
+	id, err := strconv.Atoi(c.Value)
+	if err != nil {
+		return 0, false
+	}
+	return id, true
+}
 
 func InitTemplates() error {
 	funcMap := template.FuncMap{
@@ -69,24 +84,70 @@ func (h *Handler) render(w http.ResponseWriter, name string, data templateData) 
 	}
 }
 
-func (h *Handler) PageTabs(w http.ResponseWriter, r *http.Request) {
-	tabs, err := db.GetActiveTabs(h.db)
-	if err != nil {
-		http.Error(w, "erreur serveur", http.StatusInternalServerError)
+func (h *Handler) PageSetup(w http.ResponseWriter, r *http.Request) {
+    waiters, err := db.GetWaiters(h.db)
+    if err != nil {
+        http.Error(w, "internal server error", http.StatusInternalServerError)
+        return
+    }
+
+    t, err := template.ParseFiles("web/templates/setup.html")
+    if err != nil {
+        http.Error(w, "template error: "+err.Error(), http.StatusInternalServerError)
+        return
+    }
+
+    w.Header().Set("Content-Type", "text/html; charset=utf-8")
+    t.ExecuteTemplate(w, "setup.html", templateData{
+        BarName: h.barName,
+        Waiters: waiters,
+    })
+}
+
+func (h *Handler) PostSetup(w http.ResponseWriter, r *http.Request) {
+	waiterIdStr := r.FormValue("waiter_id")
+	if _, err := strconv.Atoi(waiterIdStr); err != nil {
+		http.Redirect(w, r, "/setup", http.StatusSeeOther)
 		return
 	}
 
-	waiters, err := db.GetWaiters(h.db)
-	if err != nil {
-		http.Error(w, "erreur serveur", http.StatusInternalServerError)
-		return
-	}
-
-	h.render(w, "tabs.html", templateData{
-		Title:   "Ardoises",
-		Tabs:    tabs,
-		Waiters: waiters,
+	http.SetCookie(w, &http.Cookie{
+		Name:     waiterCookie,
+		Value:    waiterIdStr,
+		Path:     "/",
+		MaxAge:   86400 * 7,
+		HttpOnly: true,
+		SameSite: http.SameSiteLaxMode,
 	})
+	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
+func (h *Handler) PageTabs(w http.ResponseWriter, r *http.Request) {
+    if _, ok := getWaiterIdFromCookie(r); !ok {
+        http.Redirect(w, r, "/setup", http.StatusSeeOther)
+        return
+    }
+
+    tabs, err := db.GetActiveTabs(h.db)
+    if err != nil {
+        http.Error(w, "internal server error", http.StatusInternalServerError)
+        return
+    }
+
+    waiters, err := db.GetWaiters(h.db)
+    if err != nil {
+        http.Error(w, "internal server error", http.StatusInternalServerError)
+        return
+    }
+
+    activeWaiterId, _ := getWaiterIdFromCookie(r)
+
+    h.render(w, "tabs.html", templateData{
+        Title:          "Ardoises",
+        Tabs:           tabs,
+        Waiters:        waiters,
+        ActiveWaiterId: activeWaiterId,
+    })
 }
 
 func (h *Handler) PageTab(w http.ResponseWriter, r *http.Request) {
@@ -147,15 +208,18 @@ func (h *Handler) PageNewRound(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	activeWaiterId, _ := getWaiterIdFromCookie(r)
+
 	h.render(w, "round.html", templateData{
-		Title:       "Nouvelle tournée",
-		BackURL:     "/tabs/" + idStr,
-		WithBasket:  true,
-		Tab:         tab,
-		Categories:  categories,
-		Waiters:     waiters,
-		Items:       items,
-		ActiveCatId: activeCatId,
+		Title:          "Nouvelle tournée",
+		BackURL:        "/tabs/" + idStr,
+		WithBasket:     true,
+		Tab:            tab,
+		Categories:     categories,
+		Waiters:        waiters,
+		Items:          items,
+		ActiveCatId:    activeCatId,
+		ActiveWaiterId: activeWaiterId,
 	})
 }
 

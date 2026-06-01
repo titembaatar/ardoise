@@ -19,9 +19,12 @@ func New(db *sql.DB, p *printer.Printer, barName string) *Handler {
 
 func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /", h.PageTabs)
+	mux.HandleFunc("GET /setup", h.PageSetup)
 	mux.HandleFunc("GET /tabs/{id}", h.PageTab)
 	mux.HandleFunc("GET /tabs/{id}/rounds/new", h.PageNewRound)
 	mux.HandleFunc("GET /fragments/items", h.FragmentItems)
+
+	mux.HandleFunc("POST /setup", h.PostSetup)
 
 	mux.HandleFunc("GET /api/tabs", h.ListTabs)
 	mux.HandleFunc("GET /api/tabs/{id}", h.GetTab)
