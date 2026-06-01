@@ -10,18 +10,37 @@
 </div>
 
 {{if .Tab.Rounds}}
-{{range .Tab.Rounds}}
+{{range $round := .Tab.Rounds}}
 <div class="round-block">
     <div class="round-header">
-        <span class="round-label">Tournée #{{.RoundNum}} · {{formatTime .CreatedAt}}</span>
-        <span class="round-subtotal">{{formatPrice .SubTotal}}</span>
+        <span class="round-label">
+            Tournée #{{.RoundNum}} · {{formatTime .CreatedAt}}
+            {{if eq .Status "paid"}}
+            <span class="badge-paid">Payé</span>
+            {{end}}
+        </span>
+        <span class="round-subtotal {{if eq $round.Status "paid"}}paid{{end}}">
+            {{formatPrice .SubTotal}}
+        </span>
     </div>
     {{range .Items}}
-    <div class="round-item">
+    <div class="round-item {{if eq $round.Status "paid"}}paid{{end}}">
         <span class="round-item-qty">{{.Quantity}}×</span>
         <span class="round-item-name">{{.ItemName}}</span>
         <span class="round-item-price">{{formatPrice .LineTotal}}</span>
     </div>
+    {{end}}
+    {{if eq $round.Status "active"}}
+    {{if eq $.Tab.Status "active"}}
+    <div style="padding: 10px 16px;">
+        <button class="btn btn-ghost"
+            style="height:38px;font-size:0.85rem;"
+            hx-patch="/api/tabs/{{$.Tab.Id}}/rounds/{{$round.Id}}/close"
+            hx-on::after-request="window.location.reload()">
+            Régler cette tournée
+        </button>
+    </div>
+    {{end}}
     {{end}}
 </div>
 {{end}}

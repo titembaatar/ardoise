@@ -100,8 +100,56 @@ func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.R
 		TabId:     tabId,
 		RoundNum:  roundNum,
 		WaiterId:  waiterId,
+		Status:    "active",
 		CreatedAt: now,
 		Items:     roundItems,
 		SubTotal:  subTotal,
 	}, nil
+}
+
+func CloseRound(db *sql.DB, roundId int) error {
+	now := time.Now()
+
+	tx, err := db.Begin()
+	if err != nil {
+		return fmt.Errorf("failed to begin transaction: %w", err)
+	}
+	defer tx.Rollback()
+
+	result, err := tx.Exec(
+		"UPDATE rounds SET status = 'paid', closed_at = ? WHERE id = ? AND status = 'active'",
+		now, roundId,
+	)
+	if err != nil {
+		return fmt.Errorf("failed to close round %d: %w", roundId, err)
+	}
+
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("failed to get rows affected: %w", err)
+	}
+
+	if rows == 0 {
+		return fmt.Errorf("round %d not found or already closed", roundId)
+	}
+
+	var subTotal int
+	var tabId int
+	err = tx.QueryRow(
+		"SELECT sub_total, tab_id FROM rounds WHERE id = ?",
+		roundId,
+	).Scan(&subTotal, &tabId)
+	if err != nil {
+		return fmt.Errorf("failed to fetch round subtotal: %w", err)
+	}
+
+	_, err = tx.Exec(
+		"UPDATE tabs SET total = total - ? WHERE id = ?",
+		subTotal, tabId,
+	)
+	if err != nil {
+		return fmt.Errorf("failed to update tab total: %w", err)
+	}
+
+	return tx.Commit()
 }

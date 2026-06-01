@@ -24,7 +24,9 @@ type Round struct {
 	TabId     int
 	RoundNum  int // 1-based, incremental per tab
 	WaiterId  int
+	Status    string // "active" | "paid"
 	CreatedAt time.Time
+	ClosedAt  *time.Time
 	Items     []RoundItem
 	SubTotal  int // cents
 }

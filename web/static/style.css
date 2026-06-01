@@ -544,5 +544,27 @@ button {
 .toast.show {
     bottom: 24px;
     opacity: 1;
+
+.badge-paid {
+  display: inline-block;
+  font-size: 0.65rem;
+  background: var(--success);
+  color: #fff;
+  padding: 2px 6px;
+  border-radius: 10px;
+  vertical-align: middle;
+  margin-left: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.round-subtotal.paid {
+  color: var(--text-dim);
+  text-decoration: line-through;
+}
+
+.round-item.paid {
+  opacity: 0.45;
+  text-decoration: line-through;
 }
 

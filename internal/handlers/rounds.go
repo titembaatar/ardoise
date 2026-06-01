@@ -50,3 +50,20 @@ func (h *Handler) CreateRound(w http.ResponseWriter, r *http.Request) {
 		go h.printer.PrintRound(round, tab.Name, waiter.Name)
 	}
 }
+
+func (h *Handler) CloseRound(w http.ResponseWriter, r *http.Request) {
+	roundIdStr := r.PathValue("round_id")
+	roundId, err := strconv.Atoi(roundIdStr)
+	if err != nil {
+		http.Error(w, "invalid round id", http.StatusBadRequest)
+		return
+	}
+
+	err = db.CloseRound(h.db, roundId)
+	if err != nil {
+		http.Error(w, "failed to close round", http.StatusInternalServerError)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}

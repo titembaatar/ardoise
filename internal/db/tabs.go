@@ -42,7 +42,7 @@ func GetTab(db *sql.DB, tabId int) (models.Tab, error) {
 	}
 
 	rows, err := db.Query(
-		"SELECT id, round_num, waiter_id, created_at, sub_total FROM rounds WHERE tab_id = ? ORDER BY round_num",
+		"SELECT id, round_num, waiter_id, status, created_at, sub_total FROM rounds WHERE tab_id = ? ORDER BY round_num",
 		tabId,
 	)
 	if err != nil {
@@ -54,7 +54,7 @@ func GetTab(db *sql.DB, tabId int) (models.Tab, error) {
 	for rows.Next() {
 		var r models.Round
 		r.TabId = tabId
-		err := rows.Scan(&r.Id, &r.RoundNum, &r.WaiterId, &r.CreatedAt, &r.SubTotal)
+		err := rows.Scan(&r.Id, &r.RoundNum, &r.WaiterId, &r.Status, &r.CreatedAt, &r.SubTotal)
 		if err != nil {
 			return models.Tab{}, fmt.Errorf("failed to scan round: %w", err)
 		}
@@ -130,6 +130,14 @@ func CreateTab(db *sql.DB, name string, waiterId int) (models.Tab, error) {
 
 func CloseTab(db *sql.DB, tabId int) error {
 	now := time.Now()
+	_, err := db.Exec(
+		"UPDATE rounds SET status = 'paid', closed_at = ? WHERE tab_id = ? AND status = 'active'",
+		now, tabId,
+	)
+	if err != nil {
+		return fmt.Errorf("failed to update status of tab %d rounds: %w", tabId, err)
+	}
+
 	result, err := db.Exec(
 		"UPDATE tabs SET status = 'paid', closed_at = ? WHERE id = ? AND status = 'active'",
 		now, tabId,

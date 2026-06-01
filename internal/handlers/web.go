@@ -3,6 +3,7 @@ package handlers
 import (
 	"fmt"
 	"html/template"
+	"log"
 	"net/http"
 	"strconv"
 	"time"
@@ -80,28 +81,28 @@ func (h *Handler) render(w http.ResponseWriter, name string, data templateData) 
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := t.ExecuteTemplate(w, name, data); err != nil {
-		http.Error(w, "template error: "+err.Error(), http.StatusInternalServerError)
+		log.Printf("template error rendering %s: %v", name, err)
 	}
 }
 
 func (h *Handler) PageSetup(w http.ResponseWriter, r *http.Request) {
-    waiters, err := db.GetWaiters(h.db)
-    if err != nil {
-        http.Error(w, "internal server error", http.StatusInternalServerError)
-        return
-    }
+	waiters, err := db.GetWaiters(h.db)
+	if err != nil {
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return
+	}
 
-    t, err := template.ParseFiles("web/templates/setup.html")
-    if err != nil {
-        http.Error(w, "template error: "+err.Error(), http.StatusInternalServerError)
-        return
-    }
+	t, err := template.ParseFiles("web/templates/setup.html")
+	if err != nil {
+		http.Error(w, "template error: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
 
-    w.Header().Set("Content-Type", "text/html; charset=utf-8")
-    t.ExecuteTemplate(w, "setup.html", templateData{
-        BarName: h.barName,
-        Waiters: waiters,
-    })
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	t.ExecuteTemplate(w, "setup.html", templateData{
+		BarName: h.barName,
+		Waiters: waiters,
+	})
 }
 
 func (h *Handler) PostSetup(w http.ResponseWriter, r *http.Request) {
@@ -123,31 +124,31 @@ func (h *Handler) PostSetup(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) PageTabs(w http.ResponseWriter, r *http.Request) {
-    if _, ok := getWaiterIdFromCookie(r); !ok {
-        http.Redirect(w, r, "/setup", http.StatusSeeOther)
-        return
-    }
+	if _, ok := getWaiterIdFromCookie(r); !ok {
+		http.Redirect(w, r, "/setup", http.StatusSeeOther)
+		return
+	}
 
-    tabs, err := db.GetActiveTabs(h.db)
-    if err != nil {
-        http.Error(w, "internal server error", http.StatusInternalServerError)
-        return
-    }
+	tabs, err := db.GetActiveTabs(h.db)
+	if err != nil {
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return
+	}
 
-    waiters, err := db.GetWaiters(h.db)
-    if err != nil {
-        http.Error(w, "internal server error", http.StatusInternalServerError)
-        return
-    }
+	waiters, err := db.GetWaiters(h.db)
+	if err != nil {
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return
+	}
 
-    activeWaiterId, _ := getWaiterIdFromCookie(r)
+	activeWaiterId, _ := getWaiterIdFromCookie(r)
 
-    h.render(w, "tabs.html", templateData{
-        Title:          "Ardoises",
-        Tabs:           tabs,
-        Waiters:        waiters,
-        ActiveWaiterId: activeWaiterId,
-    })
+	h.render(w, "tabs.html", templateData{
+		Title:          "Ardoises",
+		Tabs:           tabs,
+		Waiters:        waiters,
+		ActiveWaiterId: activeWaiterId,
+	})
 }
 
 func (h *Handler) PageTab(w http.ResponseWriter, r *http.Request) {
@@ -237,8 +238,14 @@ func (h *Handler) FragmentItems(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	t, err := baseTmpl.Clone()
+	if err != nil {
+		http.Error(w, "template error: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := baseTmpl.ExecuteTemplate(w, "items-fragment", templateData{Items: items}); err != nil {
+	if err := t.ExecuteTemplate(w, "items-fragment", templateData{Items: items}); err != nil {
 		http.Error(w, "template error", http.StatusInternalServerError)
 	}
 }
