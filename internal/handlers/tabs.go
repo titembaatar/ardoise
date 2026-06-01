@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
+	"fmt"
 	"strconv"
 
 	"ardoise/internal/db"
@@ -53,9 +54,7 @@ func (h *Handler) CreateTab(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusCreated)
-	json.NewEncoder(w).Encode(tab)
+	http.Redirect(w, r, fmt.Sprintf("/tabs/%d/rounds/new", tab.Id), http.StatusSeeOther)
 }
 
 func (h *Handler) CloseTab(w http.ResponseWriter, r *http.Request) {
