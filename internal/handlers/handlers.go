@@ -48,4 +48,15 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 
 	mux.HandleFunc("PATCH /api/tabs/{id}/close", h.CloseTab)
 	mux.HandleFunc("PATCH /api/tabs/{id}/rounds/{round_id}/close", h.CloseRound)
+
+	mux.HandleFunc("GET /admin", h.basicAuth(h.PageAdmin))
+	mux.HandleFunc("GET /fragments/admin/waiters", h.basicAuth(h.FragmentAdminWaiters))
+	mux.HandleFunc("GET /fragments/admin/categories", h.basicAuth(h.FragmentAdminCategories))
+	mux.HandleFunc("GET /fragments/admin/items", h.basicAuth(h.FragmentAdminItems))
+
+	mux.HandleFunc("POST /api/admin/items/{id}/toggle", h.basicAuth(h.ToggleItem))
+	mux.HandleFunc("POST /api/admin/waiters/{id}/toggle", h.basicAuth(h.ToggleWaiter))
+	mux.HandleFunc("DELETE /api/admin/items/{id}", h.basicAuth(h.AdminDeleteItem))
+	mux.HandleFunc("DELETE /api/admin/waiters/{id}", h.basicAuth(h.AdminDeleteWaiter))
+	mux.HandleFunc("DELETE /api/admin/categories/{id}", h.basicAuth(h.AdminDeleteCategory))
 }
