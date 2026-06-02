@@ -148,4 +148,3 @@ func CloseRound(db *sql.DB, roundId int) error {
 
 	return tx.Commit()
 }
-

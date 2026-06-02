@@ -3,9 +3,9 @@ package models
 import "time"
 
 type Waiter struct {
-    Id      int
-    Name    string
-    IsAdmin bool
+	Id      int
+	Name    string
+	IsAdmin bool
 }
 
 type Tab struct {

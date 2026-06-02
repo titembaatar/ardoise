@@ -148,4 +148,3 @@ func CloseTab(db *sql.DB, tabId int) error {
 
 	return checkRowsAffected(result, "tab", tabId)
 }
-

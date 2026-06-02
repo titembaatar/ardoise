@@ -16,9 +16,9 @@ type Handler struct {
 
 func New(db *sql.DB, p *printer.Printer, barName string, adminPassword string) *Handler {
 	return &Handler{
-		db: db,
-		printer: p,
-		barName: barName,
+		db:            db,
+		printer:       p,
+		barName:       barName,
 		adminPassword: adminPassword,
 	}
 }

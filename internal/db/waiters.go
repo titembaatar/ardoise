@@ -54,8 +54,8 @@ func CreateWaiter(db *sql.DB, name string, isAdmin bool) (models.Waiter, error) 
 	}
 
 	return models.Waiter{
-		Id:   int(id),
-		Name: name,
+		Id:      int(id),
+		Name:    name,
 		IsAdmin: isAdmin,
 	}, nil
 }
