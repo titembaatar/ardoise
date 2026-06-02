@@ -90,6 +90,9 @@ func (h *Handler) CreateCategory(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "failed to create category", http.StatusInternalServerError)
 		return
 	}
+
+	slog.Info("category created", "id", category.Id, "name", category.Name)
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(category)
@@ -114,6 +117,8 @@ func (h *Handler) CreateSubCategory(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "failed to create subcategory", http.StatusInternalServerError)
 		return
 	}
+
+	slog.Info("subcategory created", "id", subCategory.Id, "name", subCategory.Name, "category_id", categoryId)
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
@@ -160,10 +165,12 @@ func (h *Handler) CreateItem(w http.ResponseWriter, r *http.Request) {
 
 	item, err := db.CreateItem(h.db, name, categoryId, subCatId, price)
 	if err != nil {
-		slog.Error("failed to create item", "name", name, "error", err)
+		slog.Error("failed to create item", "name", name, "category_id", categoryId, "error", err)
 		http.Error(w, "failed to create item", http.StatusInternalServerError)
 		return
 	}
+
+	slog.Info("item created", "id", item.Id, "name", item.Name, "price", item.Price)
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)

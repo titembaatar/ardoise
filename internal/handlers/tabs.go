@@ -56,6 +56,8 @@ func (h *Handler) CreateTab(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	slog.Info("tab created", "id", tab.Id, "display_id", tab.DisplayId, "name", tab.Name)
+
 	http.Redirect(w, r, fmt.Sprintf("/tabs/%d/rounds/new", tab.Id), http.StatusSeeOther)
 }
 
@@ -71,6 +73,8 @@ func (h *Handler) CloseTab(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "failed to close tab", http.StatusInternalServerError)
 		return
 	}
+
+	slog.Info("tab closed", "tab_id", tabId)
 
 	w.WriteHeader(http.StatusNoContent)
 }

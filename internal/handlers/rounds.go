@@ -36,10 +36,12 @@ func (h *Handler) CreateRound(w http.ResponseWriter, r *http.Request) {
 
 	round, err := db.CreateRound(h.db, tabId, input.WaiterId, input.Items)
 	if err != nil {
-		slog.Error("failed to create round", "tab_id", tabId, "error", err)
+		slog.Error("failed to create round", "tab_id", tabId, "waiter_id", input.WaiterId, "error", err)
 		http.Error(w, "failed to create round", http.StatusInternalServerError)
 		return
 	}
+
+	slog.Info("round created", "tab_id", tabId, "round_id", round.Id, "round_num", round.RoundNum, "sub_total", round.SubTotal)
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
@@ -75,5 +77,6 @@ func (h *Handler) CloseRound(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	slog.Info("round closed", "round_id", roundId)
 	w.WriteHeader(http.StatusNoContent)
 }

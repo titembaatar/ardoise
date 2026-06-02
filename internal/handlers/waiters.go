@@ -40,6 +40,8 @@ func (h *Handler) CreateWaiter(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	slog.Info("waiter created", "id", waiter.Id, "name", waiter.Name)
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(waiter)
