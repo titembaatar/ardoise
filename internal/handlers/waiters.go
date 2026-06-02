@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"log/slog"
 	"net/http"
+	"strings"
 
 	"ardoise/internal/db"
 )
@@ -29,6 +30,11 @@ func (h *Handler) CreateWaiter(w http.ResponseWriter, r *http.Request) {
 
 	waiter, err := db.CreateWaiter(h.db, name, false)
 	if err != nil {
+		if strings.Contains(err.Error(), "UNIQUE constraint") {
+			http.Error(w, "a waiter with that name already exists", http.StatusConflict)
+			return
+		}
+
 		slog.Error("failed to create waiter", "name", name, "error", err)
 		http.Error(w, "failed to create waiter", http.StatusInternalServerError)
 		return

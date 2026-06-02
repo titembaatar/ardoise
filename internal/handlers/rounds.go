@@ -25,6 +25,15 @@ func (h *Handler) CreateRound(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if input.WaiterId <= 0 {
+		http.Error(w, "invalid waiter_id", http.StatusBadRequest)
+		return
+	}
+	if len(input.Items) == 0 {
+		http.Error(w, "round must contain at least one item", http.StatusBadRequest)
+		return
+	}
+
 	round, err := db.CreateRound(h.db, tabId, input.WaiterId, input.Items)
 	if err != nil {
 		slog.Error("failed to create round", "tab_id", tabId, "error", err)

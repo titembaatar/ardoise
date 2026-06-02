@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"ardoise/internal/db"
 )
@@ -81,6 +82,10 @@ func (h *Handler) CreateCategory(w http.ResponseWriter, r *http.Request) {
 	}
 	category, err := db.CreateCategory(h.db, name)
 	if err != nil {
+		if strings.Contains(err.Error(), "UNIQUE constraint") {
+			http.Error(w, "a category with that name already exists", http.StatusConflict)
+			return
+		}
 		slog.Error("failed to create category", "name", name, "error", err)
 		http.Error(w, "failed to create category", http.StatusInternalServerError)
 		return
@@ -135,6 +140,11 @@ func (h *Handler) CreateItem(w http.ResponseWriter, r *http.Request) {
 	price, err := strconv.Atoi(priceStr)
 	if err != nil {
 		http.Error(w, "invalid price", http.StatusBadRequest)
+		return
+	}
+
+	if price <= 0 {
+		http.Error(w, "price must be greater than 0", http.StatusBadRequest)
 		return
 	}
 
