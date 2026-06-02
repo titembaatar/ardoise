@@ -32,7 +32,6 @@ func main() {
 
 	h := handlers.New(database, p, cfg.BarName, cfg.AdminPassword)
 	h.RegisterRoutes(mux)
-	log.Printf("ardoise listening on port: %s", cfg.Port)
 
 	mux.Handle("GET /static/",
 		http.StripPrefix("/static/",
@@ -43,6 +42,9 @@ func main() {
 		log.Printf("%s %s", r.Method, r.URL.Path)
 		mux.ServeHTTP(w, r)
 	})
-	http.ListenAndServe(":"+cfg.Port, loggedMux)
-	http.ListenAndServe(":"+cfg.Port, mux)
+
+	log.Printf("ardoise listening on port: %s", cfg.Port)
+	if err := http.ListenAndServe(":"+cfg.Port, loggedMux); err != nil {
+		log.Fatalf("server error: %v", err)
+	}
 }
