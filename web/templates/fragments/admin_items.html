@@ -4,7 +4,7 @@
         hx-get="/fragments/admin/items/filter"
         hx-target="#admin-items-section"
         hx-swap="innerHTML"
-        onclick="setAdminActiveCategory(this)">
+        onclick="setAdminActiveCategory(this, '')">
         Tous
     </button>
     {{range .Categories}}
@@ -12,7 +12,7 @@
         hx-get="/fragments/admin/items/filter?category_id={{.Id}}"
         hx-target="#admin-items-section"
         hx-swap="innerHTML"
-        onclick="setAdminActiveCategory(this)"
+        onclick="setAdminActiveCategory(this, {{.Id}})"
         data-cat-id="{{.Id}}">
         {{.Name}}
     </button>
@@ -61,48 +61,77 @@
 </form>
 
 <script>
-    function setAdminActiveCategory(btn) {
+    function setAdminActiveCategory(btn, catId) {
         document.querySelectorAll('#admin-cat-bar .cat-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
+        const catSelect = document.getElementById('admin-cat-select');
+        if (catSelect) {
+            catSelect.value = catId || '';
+            filterAdminSubCats(catId ? String(catId) : '');
+        }
     }
 
-    function setAdminActiveSubCategory(btn) {
+    function setAdminActiveSubCategory(btn, subCatId) {
         document.querySelectorAll('#admin-subcat-bar .cat-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
+        const subCatSelect = document.getElementById('admin-sub-cat-select');
+        if (subCatSelect && subCatId) {
+            subCatSelect.value = subCatId;
+        }
     }
 
     function filterAdminSubCats(categoryId) {
         const select = document.getElementById('admin-sub-cat-select');
-        const options = select.querySelectorAll('option[data-cat]');
-        options.forEach(opt => {
-            opt.hidden = opt.dataset.cat !== categoryId;
+        if (!select) return;
+        select.querySelectorAll('option[data-cat]').forEach(opt => {
+            opt.hidden = opt.dataset.cat !== String(categoryId);
         });
         select.value = '';
     }
 
-    // When HTMX swaps admin-items-section, sync the form selects
-    // to match the active filter
-    document.addEventListener('htmx:afterSwap', (e) => {
-        if (!e.detail.target.id === 'admin-items-section') return;
-        const activeCat = document.querySelector('#admin-cat-bar .cat-btn.active');
-        const catSelect = document.getElementById('admin-cat-select');
-        const subCatSelect = document.getElementById('admin-sub-cat-select');
-        if (!activeCat || !catSelect) return;
+    let _pendingCatRestore = null;
+    let _pendingSubCatRestore = null;
+    let _pendingSubCatBarRestore = null;
 
-        // sync category select
-        const catId = activeCat.dataset.catId;
-        if (catId) {
-            catSelect.value = catId;
-            filterAdminSubCats(catId);
-        } else {
-            catSelect.value = '';
+    document.addEventListener('htmx:afterRequest', (e) => {
+        if (e.detail.elt.tagName === 'FORM' && e.detail.successful) {
+            const catSelect = document.getElementById('admin-cat-select');
+            _pendingCatRestore = catSelect ? catSelect.value : '';
+            _pendingSubCatRestore = document.getElementById('admin-sub-cat-select')?.value || '';
+            const activeSubCat = document.querySelector('#admin-subcat-bar .cat-btn.active');
+            _pendingSubCatBarRestore = activeSubCat ? activeSubCat.dataset.subCatId : null;
+            e.detail.elt.reset();
+        }
+    });
+
+    document.addEventListener('htmx:afterSwap', (e) => {
+        if (e.detail.target.id !== 'admin-items-section') return;
+        if (_pendingCatRestore === null) return;
+
+        const catSelect = document.getElementById('admin-cat-select');
+        if (catSelect && _pendingCatRestore) {
+            catSelect.value = _pendingCatRestore;
+            filterAdminSubCats(_pendingCatRestore);
+            const subCatSelect = document.getElementById('admin-sub-cat-select');
+            if (subCatSelect && _pendingSubCatRestore) {
+                subCatSelect.value = _pendingSubCatRestore;
+            }
         }
 
-        // sync subcat select
-        const activeSubCat = document.querySelector('#admin-subcat-bar .cat-btn.active');
-        if (activeSubCat && subCatSelect) {
-            const subCatId = activeSubCat.dataset.subCatId;
-            if (subCatId) subCatSelect.value = subCatId;
+        const subCatToRestore = _pendingSubCatBarRestore;
+        _pendingCatRestore = null;
+        _pendingSubCatRestore = null;
+        _pendingSubCatBarRestore = null;
+
+        if (subCatToRestore) {
+            setTimeout(() => {
+                const subCatBtn = document.querySelector(
+                    `#admin-subcat-bar .cat-btn[data-sub-cat-id="${subCatToRestore}"]`
+                );
+                if (subCatBtn) {
+                    htmx.trigger(subCatBtn, 'click');
+                }
+            }, 25);
         }
     });
 </script>
@@ -115,7 +144,7 @@
         hx-get="/fragments/admin/items/filter?category_id={{.ActiveCatId}}"
         hx-target="#admin-items-list"
         hx-swap="innerHTML"
-        onclick="setAdminActiveSubCategory(this)"
+        onclick="setAdminActiveSubCategory(this, '')"
         data-sub-cat-id="">
         Tous
     </button>
@@ -124,7 +153,7 @@
         hx-get="/fragments/admin/items/filter?category_id={{$.ActiveCatId}}&sub_cat_id={{.Id}}"
         hx-target="#admin-items-list"
         hx-swap="innerHTML"
-        onclick="setAdminActiveSubCategory(this)"
+        onclick="setAdminActiveSubCategory(this, {{.Id}})"
         data-sub-cat-id="{{.Id}}">
         {{.Name}}
     </button>
