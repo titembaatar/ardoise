@@ -23,8 +23,7 @@ func (h *Handler) ListTabs(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) GetTab(w http.ResponseWriter, r *http.Request) {
-	idStr := r.PathValue("id")
-	tabId, err := strconv.Atoi(idStr)
+	tabId, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
 		http.Error(w, "invalid tab id", http.StatusBadRequest)
 		return
@@ -43,9 +42,7 @@ func (h *Handler) GetTab(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) CreateTab(w http.ResponseWriter, r *http.Request) {
 	name := r.FormValue("name")
-	waiterIdStr := r.FormValue("waiter_id")
-
-	waiterId, err := strconv.Atoi(waiterIdStr)
+	waiterId, err := strconv.Atoi(r.FormValue("waiter_id"))
 	if err != nil {
 		http.Error(w, "invalid waiter id", http.StatusBadRequest)
 		return
@@ -62,8 +59,7 @@ func (h *Handler) CreateTab(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) CloseTab(w http.ResponseWriter, r *http.Request) {
-	idStr := r.PathValue("id")
-	tabId, err := strconv.Atoi(idStr)
+	tabId, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
 		http.Error(w, "invalid tab id", http.StatusBadRequest)
 		return

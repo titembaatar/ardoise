@@ -24,8 +24,7 @@ func (h *Handler) ListCategories(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) ListSubCategories(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
-	idStr := r.PathValue("id")
-	id, err := strconv.Atoi(idStr)
+	id, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
 		http.Error(w, "invalid category id", http.StatusBadRequest)
 		return
@@ -91,8 +90,7 @@ func (h *Handler) CreateCategory(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) CreateSubCategory(w http.ResponseWriter, r *http.Request) {
-	idStr := r.PathValue("id")
-	categoryId, err := strconv.Atoi(idStr)
+	categoryId, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
 		http.Error(w, "invalid category id", http.StatusBadRequest)
 		return

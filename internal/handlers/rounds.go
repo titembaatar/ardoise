@@ -10,8 +10,7 @@ import (
 )
 
 func (h *Handler) CreateRound(w http.ResponseWriter, r *http.Request) {
-	idStr := r.PathValue("id")
-	tabId, err := strconv.Atoi(idStr)
+	tabId, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
 		http.Error(w, "invalid tab id", http.StatusBadRequest)
 		return
@@ -53,8 +52,7 @@ func (h *Handler) CreateRound(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) CloseRound(w http.ResponseWriter, r *http.Request) {
-	roundIdStr := r.PathValue("round_id")
-	roundId, err := strconv.Atoi(roundIdStr)
+	roundId, err := strconv.Atoi(r.PathValue("round_id"))
 	if err != nil {
 		http.Error(w, "invalid round id", http.StatusBadRequest)
 		return
