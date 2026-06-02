@@ -24,6 +24,14 @@ func main() {
 	}
 	defer cleanup()
 
+	if cfg.AdminPassword == "" {
+		slog.Warn("admin password not set. Admin is unprotected")
+	}
+
+	if cfg.PrinterIP == "" {
+		slog.Warn("printer IP not set")
+	}
+
 	database, err := db.Open(cfg.DBPath)
 	if err != nil {
 		slog.Error("failed to open database", "error", err)

@@ -51,12 +51,6 @@ func (c Config) validate() error {
 		return fmt.Errorf("ARDOISE_DB_PATH cannot be empty")
 	}
 
-	if c.AdminPassword == "" {
-		fmt.Println("WARNING: ARDOISE_ADMIN_PASSWORD is not set. Admin is unprotected")
-	}
-
-	if c.PrinterIP == "" {
-		fmt.Println("WARNING: ARDOISE_PRINTER_IP is not set.")
 	switch c.LogLevel {
 	case "debug", "info", "warn", "error":
 	default:
