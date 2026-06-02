@@ -1,33 +1,42 @@
 package main
 
 import (
-	"log"
+	"log/slog"
 	"net/http"
+	"os"
 
 	"ardoise/internal/config"
 	"ardoise/internal/db"
 	"ardoise/internal/handlers"
+	"ardoise/internal/logger"
 	"ardoise/internal/printer"
 )
 
 func main() {
 	cfg, err := config.Load()
 	if err != nil {
-		log.Fatalf("failed to load config: %v", err)
+		panic("failed to load config: " + err.Error())
 	}
+
+	_, cleanup, err := logger.Init(cfg.LogLevel, cfg.LogFile)
+	if err != nil {
+		panic("failed to init logger: " + err.Error())
+	}
+	defer cleanup()
 
 	database, err := db.Open(cfg.DBPath)
 	if err != nil {
-		log.Fatalf("failed to open database: %v", err)
+		slog.Error("failed to open database", "error", err)
+		os.Exit(1)
 	}
-
 	defer database.Close()
-	log.Println("database opened successfully")
+	slog.Info("database opened successfully")
 
 	mux := http.NewServeMux()
 	p := printer.New(cfg.PrinterIP, cfg.PrinterPort, cfg.BarName)
 	if err := handlers.InitTemplates(); err != nil {
-		log.Fatalf("failed to init templates: %v", err)
+		slog.Error("failed to init templates", "error", err)
+		os.Exit(1)
 	}
 
 	h := handlers.New(database, p, cfg.BarName, cfg.AdminPassword)
@@ -38,13 +47,14 @@ func main() {
 			http.FileServer(http.Dir("web/static")),
 		),
 	)
+	slog.Info("ardoise listening", "port", cfg.Port)
 	loggedMux := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		log.Printf("%s %s", r.Method, r.URL.Path)
+		slog.Debug("request", "method", r.Method, "path", r.URL.Path)
 		mux.ServeHTTP(w, r)
 	})
 
-	log.Printf("ardoise listening on port: %s", cfg.Port)
 	if err := http.ListenAndServe(":"+cfg.Port, loggedMux); err != nil {
-		log.Fatalf("server error: %v", err)
+		slog.Error("server error", "error", err)
+		os.Exit(1)
 	}
 }

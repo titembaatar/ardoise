@@ -1,7 +1,7 @@
 package handlers
 
 import (
-	"log"
+	"log/slog"
 	"net/http"
 	"strconv"
 
@@ -38,6 +38,7 @@ func (h *Handler) PageAdmin(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) FragmentAdminWaiters(w http.ResponseWriter, r *http.Request) {
 	waiters, err := db.GetWaiters(h.db)
 	if err != nil {
+		slog.Error("failed to fetch waiters", "error", err)
 		http.Error(w, "failed to fetch waiters", http.StatusInternalServerError)
 		return
 	}
@@ -50,20 +51,22 @@ func (h *Handler) FragmentAdminWaiters(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := t.ExecuteTemplate(w, "admin-waiters", templateData{Waiters: waiters}); err != nil {
-		log.Printf("template error: %v", err)
+		slog.Error("template error", "template", "admin-waiters", "error", err)
 	}
 }
 
 func (h *Handler) FragmentAdminCategories(w http.ResponseWriter, r *http.Request) {
 	categories, err := db.GetCategories(h.db)
 	if err != nil {
+		slog.Error("failed to fetch categories", "error", err)
 		http.Error(w, "failed to fetch categories", http.StatusInternalServerError)
 		return
 	}
 
 	subCategories, err := db.GetAllSubCategories(h.db)
 	if err != nil {
-		http.Error(w, "failed to fetch sub categories", http.StatusInternalServerError)
+		slog.Error("failed to fetch subcategories", "error", err)
+		http.Error(w, "failed to fetch subcategories", http.StatusInternalServerError)
 		return
 	}
 
@@ -74,30 +77,32 @@ func (h *Handler) FragmentAdminCategories(w http.ResponseWriter, r *http.Request
 	}
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := t.ExecuteTemplate(w, "admin-categories",
-		templateData{
-			Categories:    categories,
-			SubCategories: subCategories,
-		}); err != nil {
-		log.Printf("template error: %v", err)
+	if err := t.ExecuteTemplate(w, "admin-categories", templateData{
+		Categories:    categories,
+		SubCategories: subCategories,
+	}); err != nil {
+		slog.Error("template error", "template", "admin-categories", "error", err)
 	}
 }
 
 func (h *Handler) FragmentAdminItems(w http.ResponseWriter, r *http.Request) {
 	items, err := db.GetItems(h.db, nil, nil, true)
 	if err != nil {
+		slog.Error("failed to fetch items", "error", err)
 		http.Error(w, "failed to fetch items", http.StatusInternalServerError)
 		return
 	}
 
 	categories, err := db.GetCategories(h.db)
 	if err != nil {
+		slog.Error("failed to fetch categories", "error", err)
 		http.Error(w, "failed to fetch categories", http.StatusInternalServerError)
 		return
 	}
 
 	subCategories, err := db.GetAllSubCategories(h.db)
 	if err != nil {
+		slog.Error("failed to fetch subcategories", "error", err)
 		http.Error(w, "failed to fetch subcategories", http.StatusInternalServerError)
 		return
 	}
@@ -114,7 +119,7 @@ func (h *Handler) FragmentAdminItems(w http.ResponseWriter, r *http.Request) {
 		Categories:    categories,
 		SubCategories: subCategories,
 	}); err != nil {
-		log.Printf("template error: %v", err)
+		slog.Error("template error", "template", "admin-items", "error", err)
 	}
 }
 
@@ -126,7 +131,7 @@ func (h *Handler) ToggleItem(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := db.ToggleItemAvailable(h.db, id); err != nil {
-		log.Printf("failed to toggle item: %v", err)
+		slog.Error("failed to toggle item", "id", id, "error", err)
 		http.Error(w, "failed to toggle item", http.StatusInternalServerError)
 		return
 	}
@@ -142,7 +147,7 @@ func (h *Handler) ToggleWaiter(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := db.ToggleWaiterAdmin(h.db, id); err != nil {
-		log.Printf("failed to toggle waiter: %v", err)
+		slog.Error("failed to toggle waiter", "id", id, "error", err)
 		http.Error(w, "failed to toggle waiter", http.StatusInternalServerError)
 		return
 	}
@@ -158,7 +163,7 @@ func (h *Handler) AdminDeleteItem(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := db.DeleteItem(h.db, id); err != nil {
-		log.Printf("failed to delete item: %v", err)
+		slog.Error("failed to delete item", "id", id, "error", err)
 		http.Error(w, "failed to delete item", http.StatusInternalServerError)
 		return
 	}
@@ -174,7 +179,7 @@ func (h *Handler) AdminDeleteWaiter(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := db.DeleteWaiter(h.db, id); err != nil {
-		log.Printf("failed to delete waiter: %v", err)
+		slog.Error("failed to delete waiter", "id", id, "error", err)
 		http.Error(w, "failed to delete waiter", http.StatusInternalServerError)
 		return
 	}
@@ -190,7 +195,7 @@ func (h *Handler) AdminDeleteCategory(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := db.DeleteCategory(h.db, id); err != nil {
-		log.Printf("failed to delete category: %v", err)
+		slog.Error("failed to delete category", "id", id, "error", err)
 		http.Error(w, "failed to delete category", http.StatusInternalServerError)
 		return
 	}
@@ -205,7 +210,7 @@ func (h *Handler) AdminDeleteSubCategory(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	if err := db.DeleteSubCategory(h.db, id); err != nil {
-		log.Printf("failed to delete subcategory: %v", err)
+		slog.Error("failed to delete subcategory", "id", id, "error", err)
 		http.Error(w, "failed to delete subcategory", http.StatusInternalServerError)
 		return
 	}

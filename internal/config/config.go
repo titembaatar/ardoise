@@ -12,6 +12,8 @@ type Config struct {
 	PrinterIP     string
 	PrinterPort   string
 	AdminPassword string
+	LogLevel      string
+	LogFile       string
 }
 
 func getEnv(key, defaultValue string) string {
@@ -30,6 +32,8 @@ func Load() (Config, error) {
 		PrinterIP:     getEnv("ARDOISE_PRINTER_IP", ""),
 		PrinterPort:   getEnv("ARDOISE_PRINTER_PORT", "9100"),
 		AdminPassword: getEnv("ARDOISE_ADMIN_PASSWORD", ""),
+		LogLevel:      getEnv("ARDOISE_LOG_LEVEL", "info"),
+		LogFile:       getEnv("ARDOISE_LOG_FILE", ""),
 	}
 	if err := cfg.validate(); err != nil {
 		return Config{}, err
@@ -53,6 +57,10 @@ func (c Config) validate() error {
 
 	if c.PrinterIP == "" {
 		fmt.Println("WARNING: ARDOISE_PRINTER_IP is not set.")
+	switch c.LogLevel {
+	case "debug", "info", "warn", "error":
+	default:
+		return fmt.Errorf("ARDOISE_LOG_LEVEL must be debug|info|warn|error")
 	}
 
 	return nil

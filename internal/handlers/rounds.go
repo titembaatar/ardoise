@@ -2,7 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
-	"log"
+	"log/slog"
 	"net/http"
 	"strconv"
 
@@ -28,6 +28,7 @@ func (h *Handler) CreateRound(w http.ResponseWriter, r *http.Request) {
 
 	round, err := db.CreateRound(h.db, tabId, input.WaiterId, input.Items)
 	if err != nil {
+		slog.Error("failed to create round", "tab_id", tabId, "error", err)
 		http.Error(w, "failed to create round", http.StatusInternalServerError)
 		return
 	}
@@ -39,12 +40,12 @@ func (h *Handler) CreateRound(w http.ResponseWriter, r *http.Request) {
 	if h.printer != nil {
 		tab, err := db.GetTab(h.db, tabId)
 		if err != nil {
-			log.Printf("print: failed to fetch tab: %v", err)
+			slog.Error("print: failed to fetch tab", "tab_id", tabId, "error", err)
 			return
 		}
 		waiter, err := db.GetWaiter(h.db, input.WaiterId)
 		if err != nil {
-			log.Printf("print: failed to fetch waiter: %v", err)
+			slog.Error("print: failed to fetch waiter", "waiter_id", input.WaiterId, "error", err)
 			return
 		}
 		go h.printer.PrintRound(round, tab.Name, waiter.Name)
@@ -59,8 +60,8 @@ func (h *Handler) CloseRound(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = db.CloseRound(h.db, roundId)
-	if err != nil {
+	if err := db.CloseRound(h.db, roundId); err != nil {
+		slog.Error("failed to close round", "round_id", roundId, "error", err)
 		http.Error(w, "failed to close round", http.StatusInternalServerError)
 		return
 	}

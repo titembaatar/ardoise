@@ -2,7 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
-	"log"
+	"log/slog"
 	"net/http"
 
 	"ardoise/internal/db"
@@ -13,6 +13,7 @@ func (h *Handler) ListWaiters(w http.ResponseWriter, r *http.Request) {
 
 	waiters, err := db.GetWaiters(h.db)
 	if err != nil {
+		slog.Error("failed to fetch waiters", "error", err)
 		http.Error(w, "failed to fetch waiters", http.StatusInternalServerError)
 		return
 	}
@@ -28,7 +29,7 @@ func (h *Handler) CreateWaiter(w http.ResponseWriter, r *http.Request) {
 
 	waiter, err := db.CreateWaiter(h.db, name, false)
 	if err != nil {
-		log.Printf("failed to create waiter: %v", err)
+		slog.Error("failed to create waiter", "name", name, "error", err)
 		http.Error(w, "failed to create waiter", http.StatusInternalServerError)
 		return
 	}

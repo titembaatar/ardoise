@@ -2,7 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
-	"log"
+	"log/slog"
 	"net/http"
 	"strconv"
 
@@ -14,6 +14,7 @@ func (h *Handler) ListCategories(w http.ResponseWriter, r *http.Request) {
 
 	categogies, err := db.GetCategories(h.db)
 	if err != nil {
+		slog.Error("failed to fetch categories", "error", err)
 		http.Error(w, "failed to fetch categories", http.StatusInternalServerError)
 		return
 	}
@@ -32,7 +33,8 @@ func (h *Handler) ListSubCategories(w http.ResponseWriter, r *http.Request) {
 
 	subCategories, err := db.GetSubCategories(h.db, id)
 	if err != nil {
-		http.Error(w, "failed to fetch sub categories", http.StatusInternalServerError)
+		slog.Error("failed to fetch subcategories", "category_id", id, "error", err)
+		http.Error(w, "failed to fetch subcategories", http.StatusInternalServerError)
 		return
 	}
 	json.NewEncoder(w).Encode(subCategories)
@@ -64,6 +66,7 @@ func (h *Handler) ListItems(w http.ResponseWriter, r *http.Request) {
 
 	items, err := db.GetItems(h.db, categoryId, subCatId, false)
 	if err != nil {
+		slog.Error("failed to fetch items", "error", err)
 		http.Error(w, "failed to fetch items", http.StatusInternalServerError)
 		return
 	}
@@ -78,7 +81,7 @@ func (h *Handler) CreateCategory(w http.ResponseWriter, r *http.Request) {
 	}
 	category, err := db.CreateCategory(h.db, name)
 	if err != nil {
-		log.Printf("failed to create category: %v", err)
+		slog.Error("failed to create category", "name", name, "error", err)
 		http.Error(w, "failed to create category", http.StatusInternalServerError)
 		return
 	}
@@ -103,7 +106,8 @@ func (h *Handler) CreateSubCategory(w http.ResponseWriter, r *http.Request) {
 
 	subCategory, err := db.CreateSubCategory(h.db, categoryId, name)
 	if err != nil {
-		http.Error(w, "failed to create sub category", http.StatusInternalServerError)
+		slog.Error("failed to create subcategory", "category_id", categoryId, "name", name, "error", err)
+		http.Error(w, "failed to create subcategory", http.StatusInternalServerError)
 		return
 	}
 
@@ -147,6 +151,7 @@ func (h *Handler) CreateItem(w http.ResponseWriter, r *http.Request) {
 
 	item, err := db.CreateItem(h.db, name, categoryId, subCatId, price)
 	if err != nil {
+		slog.Error("failed to create item", "name", name, "error", err)
 		http.Error(w, "failed to create item", http.StatusInternalServerError)
 		return
 	}

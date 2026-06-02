@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"strconv"
 
@@ -14,6 +15,7 @@ func (h *Handler) ListTabs(w http.ResponseWriter, r *http.Request) {
 
 	tabs, err := db.GetActiveTabs(h.db)
 	if err != nil {
+		slog.Error("failed to fetch tabs", "error", err)
 		http.Error(w, "failed to fetch tabs", http.StatusInternalServerError)
 		return
 	}
@@ -30,6 +32,7 @@ func (h *Handler) GetTab(w http.ResponseWriter, r *http.Request) {
 
 	tab, err := db.GetTab(h.db, tabId)
 	if err != nil {
+		slog.Error("failed to fetch tab", "tab_id", tabId, "error", err)
 		http.Error(w, "failed to fetch tab", http.StatusInternalServerError)
 		return
 	}
@@ -50,6 +53,7 @@ func (h *Handler) CreateTab(w http.ResponseWriter, r *http.Request) {
 
 	tab, err := db.CreateTab(h.db, name, waiterId)
 	if err != nil {
+		slog.Error("failed to create tab", "name", name, "waiter_id", waiterId, "error", err)
 		http.Error(w, "failed to create tab", http.StatusInternalServerError)
 		return
 	}
@@ -65,8 +69,8 @@ func (h *Handler) CloseTab(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = db.CloseTab(h.db, tabId)
-	if err != nil {
+	if err := db.CloseTab(h.db, tabId); err != nil {
+		slog.Error("failed to close tab", "tab_id", tabId, "error", err)
 		http.Error(w, "failed to close tab", http.StatusInternalServerError)
 		return
 	}

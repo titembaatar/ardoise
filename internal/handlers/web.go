@@ -3,7 +3,7 @@ package handlers
 import (
 	"fmt"
 	"html/template"
-	"log"
+	"log/slog"
 	"net/http"
 	"strconv"
 	"time"
@@ -93,7 +93,7 @@ func (h *Handler) render(w http.ResponseWriter, name string, data templateData) 
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := t.ExecuteTemplate(w, name, data); err != nil {
-		log.Printf("template error rendering %s: %v", name, err)
+		slog.Error("template error rendering %s", name, err)
 	}
 }
 
@@ -279,7 +279,7 @@ func (h *Handler) FragmentItems(w http.ResponseWriter, r *http.Request) {
 		SubCategories: subCategories,
 		ActiveCatId:   catId,
 	}); err != nil {
-		log.Printf("template error: %v", err)
+		slog.Error("template error: ", "error", err)
 	}
 }
 
@@ -314,6 +314,6 @@ func (h *Handler) FragmentItemsFiltered(w http.ResponseWriter, r *http.Request) 
 	if err := t.ExecuteTemplate(w, "items-only", templateData{
 		Items: items,
 	}); err != nil {
-		log.Printf("template error: %v", err)
+		slog.Error("template error", "error", err)
 	}
 }
