@@ -1,6 +1,9 @@
 package config
 
-import "os"
+import (
+	"fmt"
+	"os"
+)
 
 type Config struct {
 	BarName       string
@@ -15,16 +18,42 @@ func getEnv(key, defaultValue string) string {
 	if v, ok := os.LookupEnv(key); ok {
 		return v
 	}
+
 	return defaultValue
 }
 
 func Load() (Config, error) {
-	return Config{
+	cfg := Config{
 		BarName:       getEnv("ARDOISE_BAR_NAME", "ARDOISE"),
 		DBPath:        getEnv("ARDOISE_DB_PATH", "./ardoise.db"),
 		Port:          getEnv("ARDOISE_PORT", "5678"),
 		PrinterIP:     getEnv("ARDOISE_PRINTER_IP", ""),
 		PrinterPort:   getEnv("ARDOISE_PRINTER_PORT", "9100"),
 		AdminPassword: getEnv("ARDOISE_ADMIN_PASSWORD", ""),
-	}, nil
+	}
+	if err := cfg.validate(); err != nil {
+		return Config{}, err
+	}
+
+	return cfg, nil
+}
+
+func (c Config) validate() error {
+	if c.Port == "" {
+		return fmt.Errorf("ARDOISE_PORT cannot be empty")
+	}
+
+	if c.DBPath == "" {
+		return fmt.Errorf("ARDOISE_DB_PATH cannot be empty")
+	}
+
+	if c.AdminPassword == "" {
+		fmt.Println("WARNING: ARDOISE_ADMIN_PASSWORD is not set. Admin is unprotected")
+	}
+
+	if c.PrinterIP == "" {
+		fmt.Println("WARNING: ARDOISE_PRINTER_IP is not set.")
+	}
+
+	return nil
 }
