@@ -29,32 +29,44 @@
 
 <form hx-post="/api/items"
     hx-on::after-request="document.querySelector('.cat-btn.active').click()"
-    style="display:flex;flex-direction:column;gap:8px;">
-    <input type="text" name="name" placeholder="Nom de l'article" class="field-inline" required>
-    <input type="number" name="price" placeholder="Prix (centimes, ex: 350)" class="field-inline" required>
-    <select name="category_id" class="field-inline" required onchange="filterSubCats(this.value)">
-        <option value="">— catégorie —</option>
-        {{range .Categories}}
-        <option value="{{.Id}}">{{.Name}}</option>
-        {{end}}
-    </select>
-    <select name="sub_cat_id" id="sub-cat-select" class="field-inline">
-        <option value="">— sous-catégorie (optionnel) —</option>
-        {{range .SubCategories}}
-        <option value="{{.Id}}" data-cat="{{.CategoryId}}">{{.Name}}</option>
-        {{end}}
-    </select>
+    class="form-col">
+    <div class="field">
+        <label>Nom</label>
+        <input type="text" name="name" placeholder="ex: Pinte, Verre rouge…" class="field-inline" required>
+    </div>
+    <div class="field">
+        <label>Prix (centimes)</label>
+        <input type="number" name="price" placeholder="ex: 350 pour 3.50 €" class="field-inline" required>
+    </div>
+    <div class="field">
+        <label>Catégorie</label>
+        <select name="category_id" class="field-inline" required onchange="filterSubCats(this.value)">
+            <option value="">— choisir —</option>
+            {{range .Categories}}
+            <option value="{{.Id}}">{{.Name}}</option>
+            {{end}}
+        </select>
+    </div>
+    <div class="field">
+        <label>Sous-catégorie <span class="text-dim">(optionnel)</span></label>
+        <select name="sub_cat_id" id="sub-cat-select" class="field-inline">
+            <option value="">— choisir —</option>
+            {{range .SubCategories}}
+            <option value="{{.Id}}" data-cat="{{.CategoryId}}">{{.Name}}</option>
+            {{end}}
+        </select>
+    </div>
     <button type="submit" class="btn btn-primary">Ajouter l'article</button>
 </form>
 
 <script>
-    function filterSubCats(categoryId) {
-        const select = document.getElementById('sub-cat-select');
-        const options = select.querySelectorAll('option[data-cat]');
-        options.forEach(opt => {
-            opt.hidden = opt.dataset.cat !== categoryId;
-        });
-        select.value = '';
-    }
+function filterSubCats(categoryId) {
+    const select = document.getElementById('sub-cat-select');
+    const options = select.querySelectorAll('option[data-cat]');
+    options.forEach(opt => {
+        opt.hidden = opt.dataset.cat !== categoryId;
+    });
+    select.value = '';
+}
 </script>
 {{end}}

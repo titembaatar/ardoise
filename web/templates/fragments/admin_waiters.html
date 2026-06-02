@@ -27,8 +27,8 @@
 
 <form hx-post="/api/waiters"
     hx-on::after-request="document.querySelector('.cat-btn.active').click()"
-    style="display:flex;gap:8px;">
+    class="form-row">
     <input type="text" name="name" placeholder="Nouveau serveur" class="field-inline" required>
-    <button type="submit" class="btn btn-primary" style="width:auto;padding:0 16px;">+</button>
+    <button type="submit" class="btn btn-primary" style="width:auto;padding:0 20px;">+</button>
 </form>
 {{end}}

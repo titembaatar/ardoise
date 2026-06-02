@@ -4,7 +4,7 @@
     <div class="card" style="flex-direction:column;align-items:stretch;gap:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
             <div class="card-name">{{.Name}}</div>
-            <button class="btn-icon danger"
+            <button class="btn-icon-sm danger"
                 hx-delete="/api/admin/categories/{{.Id}}"
                 hx-confirm="Supprimer {{.Name}} ?"
                 hx-on::after-request="document.querySelector('.cat-btn.active').click()">
@@ -13,13 +13,12 @@
         </div>
 
         {{$catId := .Id}}
-
-        <div style="display:flex;flex-direction:column;gap:6px;padding-left:12px;border-left:2px solid var(--border);">
+        <div class="subcat-indent">
             {{range $.SubCategories}}
             {{if eq .CategoryId $catId}}
-            <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="subcat-row">
                 <span class="text-dim" style="font-size:0.9rem;">{{.Name}}</span>
-                <button class="btn-icon danger" style="width:28px;height:28px;font-size:0.75rem;"
+                <button class="btn-icon-sm danger"
                     hx-delete="/api/admin/subcategories/{{.Id}}"
                     hx-confirm="Supprimer {{.Name}} ?"
                     hx-on::after-request="document.querySelector('.cat-btn.active').click()">
@@ -31,17 +30,13 @@
 
             <form hx-post="/api/categories/{{.Id}}/subcategories"
                 hx-on::after-request="document.querySelector('.cat-btn.active').click()"
-                style="display:flex;gap:6px;margin-top:4px;">
+                class="form-row">
                 <input type="text" name="name"
-                placeholder="Nouvelle sous-catégorie"
-                class="field-inline"
-                style="height:36px;font-size:0.85rem;"
-                required>
-                <button type="submit"
-                    class="btn btn-primary"
-                    style="width:auto;padding:0 12px;height:36px;font-size:0.85rem;">
-                    +
-                </button>
+                    placeholder="Nouvelle sous-catégorie"
+                    class="field-inline"
+                    style="height:36px;font-size:0.85rem;"
+                    required>
+                <button type="submit" class="btn btn-primary btn-sm">+</button>
             </form>
         </div>
     </div>
@@ -52,8 +47,8 @@
 
 <form hx-post="/api/categories"
     hx-on::after-request="document.querySelector('.cat-btn.active').click()"
-    style="display:flex;gap:8px;">
+    class="form-row">
     <input type="text" name="name" placeholder="Nouvelle catégorie" class="field-inline" required>
-    <button type="submit" class="btn btn-primary" style="width:auto;padding:0 16px;">+</button>
+    <button type="submit" class="btn btn-primary" style="width:auto;padding:0 20px;">+</button>
 </form>
 {{end}}
