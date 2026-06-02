@@ -1,0 +1,20 @@
+services:
+  ardoise:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      ARDOISE_BAR_NAME: "ARDOISE"
+      ARDOISE_PORT: "5678"
+      ARDOISE_DB_PATH: "/data/ardoise.db"
+      ARDOISE_PRINTER_IP: ""
+      ARDOISE_PRINTER_PORT: "9100"
+      ARDOISE_ADMIN_PASSWORD: ""
+      ARDOISE_LOG_LEVEL: "info"
+      ARDOISE_LOG_FILE: ""
+    volumes:
+      - ardoise_data:/data
+
+volumes:
+  ardoise_data:

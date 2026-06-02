@@ -1,0 +1,7 @@
+ardoise.db
+ardoise.db-shm
+ardoise.db-wal
+scripts/
+*.md
+.git/
+.gitignore

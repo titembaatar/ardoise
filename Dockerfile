@@ -1,0 +1,28 @@
+FROM golang:1.25-alpine AS builder
+
+WORKDIR /build
+
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+RUN go build -o ardoise ./cmd/ardoise
+
+FROM alpine:3.21
+
+RUN addgroup -S ardoise && adduser -S ardoise -G ardoise
+
+WORKDIR /app
+
+COPY --from=builder /build/ardoise .
+COPY web/ web/
+
+RUN mkdir -p /data && chown ardoise:ardoise /data
+
+USER ardoise
+
+EXPOSE 5678
+
+ENV ARDOISE_DB_PATH=/data/ardoise.db
+
+CMD ["./ardoise"]
