@@ -29,6 +29,7 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /tabs/{id}", h.PageTab)
 	mux.HandleFunc("GET /tabs/{id}/rounds/new", h.PageNewRound)
 	mux.HandleFunc("GET /fragments/items", h.FragmentItems)
+	mux.HandleFunc("GET /fragments/items/filter", h.FragmentItemsFiltered)
 
 	mux.HandleFunc("POST /setup", h.PostSetup)
 

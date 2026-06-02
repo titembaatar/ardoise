@@ -14,7 +14,7 @@
     {{range .Categories}}
     <button class="cat-btn {{if eq .Id $.ActiveCatId}}active{{end}}"
         hx-get="/fragments/items?category_id={{.Id}}"
-        hx-target="#article-list"
+        hx-target="#items-section"
         hx-swap="innerHTML"
         onclick="setActiveCategory(this)">
         {{.Name}}
@@ -22,7 +22,7 @@
     {{end}}
 </div>
 
-<div id="article-list" class="article-list">
+<div id="items-section">
     {{template "items-fragment" .}}
 </div>
 
@@ -42,6 +42,11 @@
 
     function setActiveCategory(btn) {
         document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    function setActiveSubCategory(btn) {
+        document.querySelectorAll('#subcat-bar .cat-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
     }
 

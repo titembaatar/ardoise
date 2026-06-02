@@ -1,4 +1,24 @@
 {{define "items-fragment"}}
+{{if .SubCategories}}
+<div class="cat-bar" id="subcat-bar">
+    {{range .SubCategories}}
+    <button class="cat-btn {{if eq .Id $.ActiveSubCatId}}active{{end}}"
+        hx-get="/fragments/items/filter?category_id={{$.ActiveCatId}}&sub_cat_id={{.Id}}"
+        hx-target="#items-wrapper"
+        hx-swap="innerHTML"
+        onclick="setActiveSubCategory(this)">
+        {{.Name}}
+    </button>
+    {{end}}
+</div>
+{{end}}
+
+<div id="items-wrapper" class="article-list">
+    {{template "items-only" .}}
+</div>
+{{end}}
+
+{{define "items-only"}}
 {{if .Items}}
 {{range .Items}}
 <div class="article-row">
@@ -6,10 +26,10 @@
     <span class="article-price text-mono">{{formatPrice .Price}}</span>
     <div class="article-controls">
         <button class="qty-btn"
-                onclick="updateQty({{.Id}}, {{.Name | js}}, {{.Price}}, -1)">−</button>
+            onclick="updateQty({{.Id}}, {{.Name | js}}, {{.Price}}, -1)">−</button>
         <span class="qty-display zero" id="qty-{{.Id}}">0</span>
         <button class="qty-btn"
-                onclick="updateQty({{.Id}}, {{.Name | js}}, {{.Price}}, 1)">+</button>
+            onclick="updateQty({{.Id}}, {{.Name | js}}, {{.Price}}, 1)">+</button>
     </div>
 </div>
 {{end}}
