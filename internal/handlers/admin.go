@@ -61,6 +61,12 @@ func (h *Handler) FragmentAdminCategories(w http.ResponseWriter, r *http.Request
 		return
 	}
 
+	subCategories, err := db.GetAllSubCategories(h.db)
+	if err != nil {
+		http.Error(w, "failed to fetch sub categories", http.StatusInternalServerError)
+		return
+	}
+
 	t, err := baseTmpl.Clone()
 	if err != nil {
 		http.Error(w, "template error", http.StatusInternalServerError)
@@ -68,7 +74,11 @@ func (h *Handler) FragmentAdminCategories(w http.ResponseWriter, r *http.Request
 	}
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := t.ExecuteTemplate(w, "admin-categories", templateData{Categories: categories}); err != nil {
+	if err := t.ExecuteTemplate(w, "admin-categories",
+		templateData{
+			Categories:    categories,
+			SubCategories: subCategories,
+		}); err != nil {
 		log.Printf("template error: %v", err)
 	}
 }
@@ -185,5 +195,19 @@ func (h *Handler) AdminDeleteCategory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *Handler) AdminDeleteSubCategory(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "invalid id", http.StatusBadRequest)
+		return
+	}
+	if err := db.DeleteSubCategory(h.db, id); err != nil {
+		log.Printf("failed to delete subcategory: %v", err)
+		http.Error(w, "failed to delete subcategory", http.StatusInternalServerError)
+		return
+	}
 	w.WriteHeader(http.StatusNoContent)
 }

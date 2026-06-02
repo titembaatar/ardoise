@@ -95,16 +95,13 @@ func (h *Handler) CreateSubCategory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var input struct {
-		Name string `json:"name"`
-	}
-
-	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
-		http.Error(w, "invalid request body", http.StatusBadRequest)
+	name := r.FormValue("name")
+	if name == "" {
+		http.Error(w, "name required", http.StatusBadRequest)
 		return
 	}
 
-	subCategory, err := db.CreateSubCategory(h.db, categoryId, input.Name)
+	subCategory, err := db.CreateSubCategory(h.db, categoryId, name)
 	if err != nil {
 		http.Error(w, "failed to create sub category", http.StatusInternalServerError)
 		return

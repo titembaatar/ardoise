@@ -55,3 +55,11 @@ func DeleteCategory(db *sql.DB, id int) error {
 
 	return checkRowsAffected(result, "category", id)
 }
+
+func DeleteSubCategory(db *sql.DB, id int) error {
+	result, err := db.Exec("DELETE FROM sub_categories WHERE id = ?", id)
+	if err != nil {
+		return fmt.Errorf("failed to delete subcategory %d: %w", id, err)
+	}
+	return checkRowsAffected(result, "subcategory", id)
+}
