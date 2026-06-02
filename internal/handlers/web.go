@@ -21,6 +21,7 @@ type templateData struct {
 	Waiters        any
 	Categories     any
 	SubCategories  any
+	SubCatBar      any
 	Items          any
 	ActiveCatId    int
 	ActiveSubCatId int

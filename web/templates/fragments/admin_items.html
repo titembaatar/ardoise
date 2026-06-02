@@ -1,34 +1,32 @@
 {{define "admin-items"}}
-<div class="card-list">
-    {{range .Items}}
-    <div class="card {{if not .Available}}dimmed{{end}}">
-        <div>
-            <div class="card-name {{if not .Available}}text-dim{{end}}">{{.Name}}</div>
-            <div class="card-meta text-mono">
-                {{.CategoryName}}{{if .SubCatName}} · {{.SubCatName}}{{end}} · {{formatPrice .Price}}
-            </div>
-        </div>
-        <div style="display:flex;gap:8px;">
-            <button class="btn-icon {{if .Available}}active{{end}}"
-                hx-post="/api/admin/items/{{.Id}}/toggle"
-                hx-on::after-request="document.querySelector('.cat-btn.active').click()">
-                {{if .Available}}✓{{else}}✗{{end}}
-            </button>
-            <button class="btn-icon danger"
-                hx-delete="/api/admin/items/{{.Id}}"
-                hx-confirm="Supprimer {{.Name}} ?"
-                hx-on::after-request="document.querySelector('.cat-btn.active').click()">
-                ✕
-            </button>
-        </div>
-    </div>
+<div class="cat-bar" id="admin-cat-bar">
+    <button class="cat-btn {{if eq .ActiveCatId 0}}active{{end}}"
+        hx-get="/fragments/admin/items/filter"
+        hx-target="#admin-items-section"
+        hx-swap="innerHTML"
+        onclick="setAdminActiveCategory(this)">
+        Tous
+    </button>
+    {{range .Categories}}
+    <button class="cat-btn {{if eq .Id $.ActiveCatId}}active{{end}}"
+        hx-get="/fragments/admin/items/filter?category_id={{.Id}}"
+        hx-target="#admin-items-section"
+        hx-swap="innerHTML"
+        onclick="setAdminActiveCategory(this)"
+        data-cat-id="{{.Id}}">
+        {{.Name}}
+    </button>
     {{end}}
+</div>
+
+<div id="admin-items-section">
+    {{template "admin-items-section" .}}
 </div>
 
 <div class="divider"></div>
 
 <form hx-post="/api/items"
-    hx-on::after-request="document.querySelector('.cat-btn.active').click()"
+    hx-on::after-request="document.querySelector('#admin-cat-bar .cat-btn.active').click()"
     class="form-col">
     <div class="field">
         <label>Nom</label>
@@ -40,19 +38,21 @@
     </div>
     <div class="field">
         <label>Catégorie</label>
-        <select name="category_id" class="field-inline" required onchange="filterSubCats(this.value)">
+        <select name="category_id" id="admin-cat-select" class="field-inline" required
+            onchange="filterAdminSubCats(this.value)">
             <option value="">— choisir —</option>
             {{range .Categories}}
-            <option value="{{.Id}}">{{.Name}}</option>
+            <option value="{{.Id}}" {{if eq .Id $.ActiveCatId}}selected{{end}}>{{.Name}}</option>
             {{end}}
         </select>
     </div>
     <div class="field">
         <label>Sous-catégorie <span class="text-dim">(optionnel)</span></label>
-        <select name="sub_cat_id" id="sub-cat-select" class="field-inline">
+        <select name="sub_cat_id" id="admin-sub-cat-select" class="field-inline">
             <option value="">— choisir —</option>
             {{range .SubCategories}}
-            <option value="{{.Id}}" data-cat="{{.CategoryId}}">{{.Name}}</option>
+            <option value="{{.Id}}" data-cat="{{.CategoryId}}"
+            {{if eq .Id $.ActiveSubCatId}}selected{{end}}>{{.Name}}</option>
             {{end}}
         </select>
     </div>
@@ -60,13 +60,112 @@
 </form>
 
 <script>
-function filterSubCats(categoryId) {
-    const select = document.getElementById('sub-cat-select');
-    const options = select.querySelectorAll('option[data-cat]');
-    options.forEach(opt => {
-        opt.hidden = opt.dataset.cat !== categoryId;
+    function setAdminActiveCategory(btn) {
+        document.querySelectorAll('#admin-cat-bar .cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    function setAdminActiveSubCategory(btn) {
+        document.querySelectorAll('#admin-subcat-bar .cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    function filterAdminSubCats(categoryId) {
+        const select = document.getElementById('admin-sub-cat-select');
+        const options = select.querySelectorAll('option[data-cat]');
+        options.forEach(opt => {
+            opt.hidden = opt.dataset.cat !== categoryId;
+        });
+        select.value = '';
+    }
+
+    // When HTMX swaps admin-items-section, sync the form selects
+    // to match the active filter
+    document.addEventListener('htmx:afterSwap', (e) => {
+        if (!e.detail.target.id === 'admin-items-section') return;
+        const activeCat = document.querySelector('#admin-cat-bar .cat-btn.active');
+        const catSelect = document.getElementById('admin-cat-select');
+        const subCatSelect = document.getElementById('admin-sub-cat-select');
+        if (!activeCat || !catSelect) return;
+
+        // sync category select
+        const catId = activeCat.dataset.catId;
+        if (catId) {
+            catSelect.value = catId;
+            filterAdminSubCats(catId);
+        } else {
+            catSelect.value = '';
+        }
+
+        // sync subcat select
+        const activeSubCat = document.querySelector('#admin-subcat-bar .cat-btn.active');
+        if (activeSubCat && subCatSelect) {
+            const subCatId = activeSubCat.dataset.subCatId;
+            if (subCatId) subCatSelect.value = subCatId;
+        }
     });
-    select.value = '';
-}
 </script>
+{{end}}
+
+{{define "admin-items-section"}}
+{{if .SubCatBar}}
+<div class="cat-bar" id="admin-subcat-bar">
+    <button class="cat-btn {{if eq .ActiveSubCatId 0}}active{{end}}"
+        hx-get="/fragments/admin/items/filter?category_id={{.ActiveCatId}}"
+        hx-target="#admin-items-list"
+        hx-swap="innerHTML"
+        onclick="setAdminActiveSubCategory(this)"
+        data-sub-cat-id="">
+        Tous
+    </button>
+    {{range .SubCatBar}}
+    <button class="cat-btn {{if eq .Id $.ActiveSubCatId}}active{{end}}"
+        hx-get="/fragments/admin/items/filter?category_id={{$.ActiveCatId}}&sub_cat_id={{.Id}}"
+        hx-target="#admin-items-list"
+        hx-swap="innerHTML"
+        onclick="setAdminActiveSubCategory(this)"
+        data-sub-cat-id="{{.Id}}">
+        {{.Name}}
+    </button>
+    {{end}}
+</div>
+{{end}}
+
+<div id="admin-items-list">
+    {{template "admin-items-list" .}}
+</div>
+{{end}}
+
+{{define "admin-items-list"}}
+<div class="card-list" style="margin-bottom:0;">
+    {{range .Items}}
+    <div class="card {{if not .Available}}dimmed{{end}}">
+        <div>
+            <div class="card-name {{if not .Available}}text-dim{{end}}">{{.Name}}</div>
+            <div class="card-meta text-mono">
+                {{.CategoryName}}{{if .SubCatName}} · {{.SubCatName}}{{end}} · {{formatPrice .Price}}
+            </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+            <button class="btn-icon {{if .Available}}active{{end}}"
+                hx-post="/api/admin/items/{{.Id}}/toggle"
+                hx-on::after-request="document.querySelector('#admin-cat-bar .cat-btn.active').click()">
+                {{if .Available}}✓{{else}}✗{{end}}
+            </button>
+            <button class="btn-icon danger"
+                hx-delete="/api/admin/items/{{.Id}}"
+                hx-confirm="Supprimer {{.Name}} ?"
+                hx-on::after-request="document.querySelector('#admin-cat-bar .cat-btn.active').click()">
+                ✕
+            </button>
+        </div>
+    </div>
+    {{end}}
+    {{if not .Items}}
+    <div class="empty">
+        <div class="empty-icon">🍷</div>
+        Aucun article
+    </div>
+    {{end}}
+</div>
 {{end}}

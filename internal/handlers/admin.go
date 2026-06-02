@@ -118,6 +118,7 @@ func (h *Handler) FragmentAdminItems(w http.ResponseWriter, r *http.Request) {
 		Items:         items,
 		Categories:    categories,
 		SubCategories: subCategories,
+		ActiveCatId:   0,
 	}); err != nil {
 		slog.Error("template error", "template", "admin-items", "error", err)
 	}
@@ -215,4 +216,69 @@ func (h *Handler) AdminDeleteSubCategory(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *Handler) FragmentAdminItemsFilter(w http.ResponseWriter, r *http.Request) {
+	var categoryId *int
+	var subCatId *int
+	var activeCatId int
+	var activeSubCatId int
+
+	if v := r.URL.Query().Get("category_id"); v != "" {
+		id, err := strconv.Atoi(v)
+		if err != nil {
+			http.Error(w, "invalid category_id", http.StatusBadRequest)
+			return
+		}
+		categoryId = &id
+		activeCatId = id
+	}
+
+	if v := r.URL.Query().Get("sub_cat_id"); v != "" {
+		id, err := strconv.Atoi(v)
+		if err != nil {
+			http.Error(w, "invalid sub_cat_id", http.StatusBadRequest)
+			return
+		}
+		subCatId = &id
+		activeSubCatId = id
+	}
+
+	items, err := db.GetItems(h.db, categoryId, subCatId, true)
+	if err != nil {
+		slog.Error("failed to fetch items", "error", err)
+		http.Error(w, "failed to fetch items", http.StatusInternalServerError)
+		return
+	}
+
+	var subCategories any
+	if activeCatId != 0 {
+		subCategories, err = db.GetSubCategories(h.db, activeCatId)
+		if err != nil {
+			slog.Error("failed to fetch subcategories", "error", err)
+			http.Error(w, "failed to fetch subcategories", http.StatusInternalServerError)
+			return
+		}
+	}
+
+	templateName := "admin-items-section"
+	if activeSubCatId != 0 {
+		templateName = "admin-items-list"
+	}
+
+	t, err := baseTmpl.Clone()
+	if err != nil {
+		http.Error(w, "template error", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	if err := t.ExecuteTemplate(w, templateName, templateData{
+		Items:          items,
+		SubCatBar:      subCategories,
+		ActiveCatId:    activeCatId,
+		ActiveSubCatId: activeSubCatId,
+	}); err != nil {
+		slog.Error("template error", "template", templateName, "error", err)
+	}
 }
