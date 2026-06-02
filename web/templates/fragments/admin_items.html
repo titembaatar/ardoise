@@ -1,0 +1,60 @@
+{{define "admin-items"}}
+<div class="card-list">
+    {{range .Items}}
+    <div class="card {{if not .Available}}dimmed{{end}}">
+        <div>
+            <div class="card-name {{if not .Available}}text-dim{{end}}">{{.Name}}</div>
+            <div class="card-meta text-mono">
+                {{.CategoryName}}{{if .SubCatName}} · {{.SubCatName}}{{end}} · {{formatPrice .Price}}
+            </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+            <button class="btn-icon {{if .Available}}active{{end}}"
+                hx-post="/api/admin/items/{{.Id}}/toggle"
+                hx-on::after-request="document.querySelector('.cat-btn.active').click()">
+                {{if .Available}}✓{{else}}✗{{end}}
+            </button>
+            <button class="btn-icon danger"
+                hx-delete="/api/admin/items/{{.Id}}"
+                hx-confirm="Supprimer {{.Name}} ?"
+                hx-on::after-request="document.querySelector('.cat-btn.active').click()">
+                ✕
+            </button>
+        </div>
+    </div>
+    {{end}}
+</div>
+
+<div class="divider"></div>
+
+<form hx-post="/api/items"
+    hx-on::after-request="document.querySelector('.cat-btn.active').click()"
+    style="display:flex;flex-direction:column;gap:8px;">
+    <input type="text" name="name" placeholder="Nom de l'article" class="field-inline" required>
+    <input type="number" name="price" placeholder="Prix (centimes, ex: 350)" class="field-inline" required>
+    <select name="category_id" class="field-inline" required onchange="filterSubCats(this.value)">
+        <option value="">— catégorie —</option>
+        {{range .Categories}}
+        <option value="{{.Id}}">{{.Name}}</option>
+        {{end}}
+    </select>
+    <select name="sub_cat_id" id="sub-cat-select" class="field-inline">
+        <option value="">— sous-catégorie (optionnel) —</option>
+        {{range .SubCategories}}
+        <option value="{{.Id}}" data-cat="{{.CategoryId}}">{{.Name}}</option>
+        {{end}}
+    </select>
+    <button type="submit" class="btn btn-primary">Ajouter l'article</button>
+</form>
+
+<script>
+    function filterSubCats(categoryId) {
+        const select = document.getElementById('sub-cat-select');
+        const options = select.querySelectorAll('option[data-cat]');
+        options.forEach(opt => {
+            opt.hidden = opt.dataset.cat !== categoryId;
+        });
+        select.value = '';
+    }
+</script>
+{{end}}

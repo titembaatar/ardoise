@@ -577,3 +577,43 @@ button {
     font-weight: 600;
 }
 
+.btn-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--bg-raised);
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+}
+
+.btn-icon.active {
+    border-color: var(--success);
+    color: var(--success);
+}
+
+.btn-icon.danger {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+.dimmed {
+    opacity: 0.5;
+}
+
+.field-inline {
+    flex: 1;
+    height: var(--tap);
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 1rem;
+    padding: 0 14px;
+}
+

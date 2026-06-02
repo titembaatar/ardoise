@@ -1,0 +1,34 @@
+{{define "admin-waiters"}}
+<div class="card-list">
+    {{range .Waiters}}
+    <div class="card">
+        <div>
+            <div class="card-name">{{.Name}}</div>
+            <div class="card-meta">{{if .IsAdmin}}Admin{{else}}Serveur{{end}}</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+            <button class="btn-icon {{if .IsAdmin}}active{{end}}"
+                hx-post="/api/admin/waiters/{{.Id}}/toggle"
+                hx-on::after-request="document.querySelector('.cat-btn.active').click()">
+                ⭐
+            </button>
+            <button class="btn-icon danger"
+                hx-delete="/api/admin/waiters/{{.Id}}"
+                hx-confirm="Supprimer {{.Name}} ?"
+                hx-on::after-request="document.querySelector('.cat-btn.active').click()">
+                ✕
+            </button>
+        </div>
+    </div>
+    {{end}}
+</div>
+
+<div class="divider"></div>
+
+<form hx-post="/api/waiters"
+    hx-on::after-request="document.querySelector('.cat-btn.active').click()"
+    style="display:flex;gap:8px;">
+    <input type="text" name="name" placeholder="Nouveau serveur" class="field-inline" required>
+    <button type="submit" class="btn btn-primary" style="width:auto;padding:0 16px;">+</button>
+</form>
+{{end}}

@@ -1,0 +1,36 @@
+{{template "base.html" .}}
+
+{{define "content"}}
+<div class="cat-bar">
+    <button class="cat-btn active"
+        hx-get="/fragments/admin/waiters"
+        hx-target="#admin-content"
+        onclick="setActiveSection(this)">
+        Serveurs
+    </button>
+    <button class="cat-btn"
+        hx-get="/fragments/admin/categories"
+        hx-target="#admin-content"
+        onclick="setActiveSection(this)">
+        Catégories
+    </button>
+    <button class="cat-btn"
+        hx-get="/fragments/admin/items"
+        hx-target="#admin-content"
+        onclick="setActiveSection(this)">
+        Articles
+    </button>
+</div>
+
+<div id="admin-content"
+    hx-get="/fragments/admin/waiters"
+    hx-trigger="load">
+</div>
+
+<script>
+    function setActiveSection(btn) {
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+</script>
+{{end}}
