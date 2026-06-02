@@ -31,12 +31,12 @@ var baseTmpl *template.Template
 const waiterCookie = "waiter_id"
 
 func (h *Handler) getIsAdmin(r *http.Request) bool {
-    id, ok := getWaiterIdFromCookie(r)
-    if !ok {
-        return false
-    }
-    waiter, err := db.GetWaiter(h.db, id)
-    return err == nil && waiter.IsAdmin
+	id, ok := getWaiterIdFromCookie(r)
+	if !ok {
+		return false
+	}
+	waiter, err := db.GetWaiter(h.db, id)
+	return err == nil && waiter.IsAdmin
 }
 
 func getWaiterIdFromCookie(r *http.Request) (int, bool) {
