@@ -12,13 +12,13 @@ import (
 func (h *Handler) ListCategories(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
-	categogies, err := db.GetCategories(h.db)
+	categories, err := db.GetCategories(h.db)
 	if err != nil {
 		slog.Error("failed to fetch categories", "error", err)
 		http.Error(w, "failed to fetch categories", http.StatusInternalServerError)
 		return
 	}
-	json.NewEncoder(w).Encode(categogies)
+	json.NewEncoder(w).Encode(categories)
 }
 
 func (h *Handler) ListSubCategories(w http.ResponseWriter, r *http.Request) {
