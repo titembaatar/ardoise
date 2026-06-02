@@ -29,6 +29,7 @@
             {{end}}
 
             <form hx-post="/api/categories/{{.Id}}/subcategories"
+                hx-swap="none"
                 hx-on::after-request="document.querySelector('.cat-btn.active').click()"
                 class="form-row">
                 <input type="text" name="name"
@@ -46,6 +47,7 @@
 <div class="divider"></div>
 
 <form hx-post="/api/categories"
+    hx-swap="none"
     hx-on::after-request="document.querySelector('.cat-btn.active').click()"
     class="form-row">
     <input type="text" name="name" placeholder="Nouvelle catégorie" class="field-inline" required>

@@ -26,6 +26,7 @@
 <div class="divider"></div>
 
 <form hx-post="/api/items"
+    hx-swap="none"
     hx-on::after-request="document.querySelector('#admin-cat-bar .cat-btn.active').click()"
     class="form-col">
     <div class="field">

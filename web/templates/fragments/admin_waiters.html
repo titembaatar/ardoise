@@ -26,6 +26,7 @@
 <div class="divider"></div>
 
 <form hx-post="/api/waiters"
+    hx-swap="none"
     hx-on::after-request="document.querySelector('.cat-btn.active').click()"
     class="form-row">
     <input type="text" name="name" placeholder="Nouveau serveur" class="field-inline" required>
