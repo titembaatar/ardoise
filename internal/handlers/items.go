@@ -62,7 +62,7 @@ func (h *Handler) ListItems(w http.ResponseWriter, r *http.Request) {
 		subCatId = &id
 	}
 
-	items, err := db.GetItems(h.db, categoryId, subCatId)
+	items, err := db.GetItems(h.db, categoryId, subCatId, false)
 	if err != nil {
 		http.Error(w, "failed to fetch items", http.StatusInternalServerError)
 		return
@@ -71,22 +71,17 @@ func (h *Handler) ListItems(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) CreateCategory(w http.ResponseWriter, r *http.Request) {
-	var input struct {
-		Name string `json:"name"`
-	}
-
-	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
-		http.Error(w, "invalid request body", http.StatusBadRequest)
+	name := r.FormValue("name")
+	if name == "" {
+		http.Error(w, "name required", http.StatusBadRequest)
 		return
 	}
-
-	category, err := db.CreateCategory(h.db, input.Name)
+	category, err := db.CreateCategory(h.db, name)
 	if err != nil {
 		log.Printf("failed to create category: %v", err)
 		http.Error(w, "failed to create category", http.StatusInternalServerError)
 		return
 	}
-
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(category)
@@ -121,18 +116,39 @@ func (h *Handler) CreateSubCategory(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) CreateItem(w http.ResponseWriter, r *http.Request) {
-	var input struct {
-		Name       string `json:"name"`
-		CategoryId int    `json:"category_id"`
-		SubCatId   *int   `json:"sub_cat_id"`
-		Price      int    `json:"price"`
-	}
-	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
-		http.Error(w, "invalid request body", http.StatusBadRequest)
+	name := r.FormValue("name")
+	categoryIdStr := r.FormValue("category_id")
+	priceStr := r.FormValue("price")
+	subCatIdStr := r.FormValue("sub_cat_id")
+
+	if name == "" || categoryIdStr == "" || priceStr == "" {
+		http.Error(w, "name, category_id and price required", http.StatusBadRequest)
 		return
 	}
 
-	item, err := db.CreateItem(h.db, input.Name, input.CategoryId, input.SubCatId, input.Price)
+	categoryId, err := strconv.Atoi(categoryIdStr)
+	if err != nil {
+		http.Error(w, "invalid category_id", http.StatusBadRequest)
+		return
+	}
+
+	price, err := strconv.Atoi(priceStr)
+	if err != nil {
+		http.Error(w, "invalid price", http.StatusBadRequest)
+		return
+	}
+
+	var subCatId *int
+	if subCatIdStr != "" {
+		id, err := strconv.Atoi(subCatIdStr)
+		if err != nil {
+			http.Error(w, "invalid sub_cat_id", http.StatusBadRequest)
+			return
+		}
+		subCatId = &id
+	}
+
+	item, err := db.CreateItem(h.db, name, categoryId, subCatId, price)
 	if err != nil {
 		http.Error(w, "failed to create item", http.StatusInternalServerError)
 		return

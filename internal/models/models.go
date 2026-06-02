@@ -43,12 +43,14 @@ type RoundItem struct {
 }
 
 type Item struct {
-	Id         int
-	Name       string
-	CategoryId int
-	SubCatId   *int
-	Price      int  // cents
-	Available  bool // soft delete / out of stock toggle
+	Id           int
+	Name         string
+	CategoryId   int
+	CategoryName string
+	SubCatId     *int
+	SubCatName   string
+	Price        int  // cents
+	Available    bool // soft delete / out of stock toggle
 }
 
 type Category struct {

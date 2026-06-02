@@ -20,6 +20,7 @@ type templateData struct {
 	Tab            any
 	Waiters        any
 	Categories     any
+	SubCategories  any
 	Items          any
 	ActiveCatId    int
 	ActiveWaiterId int
@@ -214,7 +215,7 @@ func (h *Handler) PageNewRound(w http.ResponseWriter, r *http.Request) {
 	var items any
 	if len(categories) > 0 {
 		activeCatId = categories[0].Id
-		items, err = db.GetItems(h.db, &activeCatId, nil)
+		items, err = db.GetItems(h.db, &activeCatId, nil, false)
 		if err != nil {
 			http.Error(w, "erreur serveur", http.StatusInternalServerError)
 			return
@@ -245,7 +246,7 @@ func (h *Handler) FragmentItems(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	items, err := db.GetItems(h.db, &catId, nil)
+	items, err := db.GetItems(h.db, &catId, nil, false)
 	if err != nil {
 		http.Error(w, "erreur serveur", http.StatusInternalServerError)
 		return

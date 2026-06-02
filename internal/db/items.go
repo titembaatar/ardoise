@@ -3,6 +3,7 @@ package db
 import (
 	"database/sql"
 	"fmt"
+	"strings"
 
 	"ardoise/internal/models"
 )
@@ -48,18 +49,48 @@ func GetSubCategories(db *sql.DB, categoryId int) ([]models.SubCategory, error) 
 	return subCategories, rows.Err()
 }
 
-func GetItems(db *sql.DB, categoryId *int, subCatId *int) ([]models.Item, error) {
-	query := "SELECT id, name, category_id, sub_cat_id, price, available FROM items WHERE available = 1"
-	args := []any{}
-
-	if categoryId != nil {
-		query += " AND category_id = ?"
-		args = append(args, *categoryId)
+func GetAllSubCategories(db *sql.DB) ([]models.SubCategory, error) {
+	rows, err := db.Query("SELECT id, category_id, name FROM sub_categories ORDER BY category_id")
+	if err != nil {
+		return nil, fmt.Errorf("failed to select sub categories: %w", err)
 	}
 
+	defer rows.Close()
+
+	subCategories := []models.SubCategory{}
+	for rows.Next() {
+		var t models.SubCategory
+		if err := rows.Scan(&t.Id, &t.CategoryId, &t.Name); err != nil {
+			return nil, fmt.Errorf("failed to scan rows: %w", err)
+		}
+
+		subCategories = append(subCategories, t)
+	}
+	return subCategories, rows.Err()
+}
+
+func GetItems(db *sql.DB, categoryId *int, subCatId *int, includeUnavailable bool) ([]models.Item, error) {
+	query := `SELECT i.id, i.name, i.category_id, c.name, i.sub_cat_id, sc.name, i.price, i.available
+	FROM items i
+	JOIN categories c ON c.id = i.category_id
+	LEFT JOIN sub_categories sc ON sc.id = i.sub_cat_id`
+
+	conditions := []string{}
+	args := []any{}
+
+	if !includeUnavailable {
+		conditions = append(conditions, "i.available = 1")
+	}
+	if categoryId != nil {
+		conditions = append(conditions, "i.category_id = ?")
+		args = append(args, *categoryId)
+	}
 	if subCatId != nil {
-		query += " AND sub_cat_id = ?"
+		conditions = append(conditions, "i.sub_cat_id = ?")
 		args = append(args, *subCatId)
+	}
+	if len(conditions) > 0 {
+		query += " WHERE " + strings.Join(conditions, " AND ")
 	}
 
 	rows, err := db.Query(query, args...)
@@ -72,11 +103,14 @@ func GetItems(db *sql.DB, categoryId *int, subCatId *int) ([]models.Item, error)
 	for rows.Next() {
 		var t models.Item
 		var subCat sql.NullInt64
+		var subCatName sql.NullString
 		err := rows.Scan(
 			&t.Id,
 			&t.Name,
 			&t.CategoryId,
+			&t.CategoryName,
 			&subCat,
+			&subCatName,
 			&t.Price,
 			&t.Available,
 		)
@@ -88,6 +122,11 @@ func GetItems(db *sql.DB, categoryId *int, subCatId *int) ([]models.Item, error)
 			id := int(subCat.Int64)
 			t.SubCatId = &id
 		}
+
+		if subCatName.Valid {
+			t.SubCatName = subCatName.String
+		}
+
 		items = append(items, t)
 	}
 	return items, rows.Err()
