@@ -71,6 +71,7 @@ func (h *Handler) ListItems(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "failed to fetch items", http.StatusInternalServerError)
 		return
 	}
+
 	json.NewEncoder(w).Encode(items)
 }
 
@@ -80,12 +81,14 @@ func (h *Handler) CreateCategory(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "name required", http.StatusBadRequest)
 		return
 	}
+
 	category, err := db.CreateCategory(h.db, name)
 	if err != nil {
 		if strings.Contains(err.Error(), "UNIQUE constraint") {
 			http.Error(w, "a category with that name already exists", http.StatusConflict)
 			return
 		}
+
 		slog.Error("failed to create category", "name", name, "error", err)
 		http.Error(w, "failed to create category", http.StatusInternalServerError)
 		return
