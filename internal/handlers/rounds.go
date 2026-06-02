@@ -42,11 +42,13 @@ func (h *Handler) CreateRound(w http.ResponseWriter, r *http.Request) {
 			slog.Error("print: failed to fetch tab", "tab_id", tabId, "error", err)
 			return
 		}
+
 		waiter, err := db.GetWaiter(h.db, input.WaiterId)
 		if err != nil {
 			slog.Error("print: failed to fetch waiter", "waiter_id", input.WaiterId, "error", err)
 			return
 		}
+
 		go h.printer.PrintRound(round, tab.Name, waiter.Name)
 	}
 }

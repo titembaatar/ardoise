@@ -36,6 +36,7 @@ func (h *Handler) ListSubCategories(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "failed to fetch subcategories", http.StatusInternalServerError)
 		return
 	}
+
 	json.NewEncoder(w).Encode(subCategories)
 }
 

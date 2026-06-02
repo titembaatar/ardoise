@@ -56,6 +56,5 @@ func (c Config) validate() error {
 	default:
 		return fmt.Errorf("ARDOISE_LOG_LEVEL must be debug|info|warn|error")
 	}
-
 	return nil
 }

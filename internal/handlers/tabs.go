@@ -19,6 +19,7 @@ func (h *Handler) ListTabs(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "failed to fetch tabs", http.StatusInternalServerError)
 		return
 	}
+
 	json.NewEncoder(w).Encode(tabs)
 }
 

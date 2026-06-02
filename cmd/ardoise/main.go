@@ -50,11 +50,11 @@ func main() {
 	h := handlers.New(database, p, cfg.BarName, cfg.AdminPassword)
 	h.RegisterRoutes(mux)
 
-	mux.Handle("GET /static/",
-		http.StripPrefix("/static/",
-			http.FileServer(http.Dir("web/static")),
-		),
+	mux.Handle(
+		"GET /static/",
+		http.StripPrefix("/static/", http.FileServer(http.Dir("web/static"))),
 	)
+
 	slog.Info("ardoise listening", "port", cfg.Port)
 	loggedMux := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		slog.Debug("request", "method", r.Method, "path", r.URL.Path)
