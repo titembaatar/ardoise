@@ -15,7 +15,6 @@ type templateData struct {
 	Title          string
 	BarName        string
 	BackURL        string
-	WithBasket     bool
 	Tabs           any
 	Tab            any
 	Waiters        any
@@ -26,7 +25,9 @@ type templateData struct {
 	ActiveCatId    int
 	ActiveSubCatId int
 	ActiveWaiterId int
+	WithBasket     bool
 	IsAdmin        bool
+	HasPrinter     bool
 }
 
 var baseTmpl *template.Template
@@ -180,10 +181,11 @@ func (h *Handler) PageTab(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h.render(w, "tab.html", templateData{
-		Title:   tab.Name,
-		BackURL: "/",
-		Tab:     tab,
-		IsAdmin: h.getIsAdmin(r),
+		Title:      tab.Name,
+		BackURL:    "/",
+		Tab:        tab,
+		IsAdmin:    h.getIsAdmin(r),
+		HasPrinter: h.printer != nil,
 	})
 }
 

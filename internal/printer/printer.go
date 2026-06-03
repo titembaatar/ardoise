@@ -25,6 +25,22 @@ type Printer struct {
 	barName string
 }
 
+type printBuf struct {
+	buf []byte
+}
+
+func (b *printBuf) write(data []byte) {
+	b.buf = append(b.buf, data...)
+}
+
+func (b *printBuf) writeln(s string) {
+	b.buf = fmt.Appendf(b.buf, "%s\n", s)
+}
+
+func (b *printBuf) writefln(format string, args ...any) {
+	b.buf = fmt.Appendf(b.buf, format+"\n", args...)
+}
+
 func New(ip, port, barName string) *Printer {
 	return &Printer{
 		address: net.JoinHostPort(ip, port),
@@ -39,55 +55,102 @@ func (p *Printer) PrintRound(round models.Round, tabName string, waiterName stri
 	}
 	defer conn.Close()
 
-	var buf []byte
-
-	write := func(b []byte) {
-		buf = append(buf, b...)
-	}
-	writeln := func(s string) {
-		buf = fmt.Appendf(buf, "%s\n", s)
-	}
-	writefln := func(format string, args ...any) {
-		buf = fmt.Appendf(buf, format+"\n", args...)
-	}
+	b := &printBuf{}
 
 	// Init
-	write(cmdInit)
+	b.write(cmdInit)
 
 	// Header
-	write(cmdAlignCenter)
-	write(cmdBoldOn)
-	writeln(p.barName)
-	write(cmdBoldOff)
-	writeln(tabName)
+	b.write(cmdAlignCenter)
+	b.write(cmdBoldOn)
+	b.writeln(p.barName)
+	b.write(cmdBoldOff)
+	b.writeln(tabName)
 
 	// Round info
-	write(cmdAlignLeft)
-	writefln("Tournée #%d", round.RoundNum)
-	writefln("Serveur: %s", waiterName)
-	writefln("Heure:   %s", round.CreatedAt.Format("15:04"))
-	writeln(strings.Repeat("-", 32))
+	b.write(cmdAlignLeft)
+	b.writefln("Tournée #%d", round.RoundNum)
+	b.writefln("Serveur: %s", waiterName)
+	b.writefln("Heure:   %s", round.CreatedAt.Format("15:04"))
+	b.writeln(strings.Repeat("-", 32))
 
 	// Items
 	for _, item := range round.Items {
 		label := fmt.Sprintf("%dx %s", item.Quantity, item.ItemName)
 		price := fmt.Sprintf("%d.%02d", item.LineTotal/100, item.LineTotal%100)
-		writefln("%-24s%5s", label, price)
+		b.writefln("%-24s%5s", label, price)
 	}
 
-	writeln(strings.Repeat("-", 32))
+	b.writeln(strings.Repeat("-", 32))
 
 	// Total
-	write(cmdBoldOn)
+	b.write(cmdBoldOn)
 	total := fmt.Sprintf("%d.%02d", round.SubTotal/100, round.SubTotal%100)
-	writefln("%-24s%5s", "TOTAL", total)
-	write(cmdBoldOff)
+	b.writefln("%-24s%5s", "TOTAL", total)
+	b.write(cmdBoldOff)
 
 	for range 4 {
-		write(cmdFeed)
+		b.write(cmdFeed)
 	}
-	write(cmdCut)
+	b.write(cmdCut)
 
-	_, err = conn.Write(buf)
+	_, err = conn.Write(b.buf)
+	return err
+}
+
+func (p *Printer) PrintTab(tab models.Tab, waiterName string) error {
+	conn, err := net.DialTimeout("tcp", p.address, 5*time.Second)
+	if err != nil {
+		return fmt.Errorf("failed to connect to printer: %w", err)
+	}
+	defer conn.Close()
+
+	b := &printBuf{}
+
+	b.write(cmdInit)
+
+	// Header
+	b.write(cmdAlignCenter)
+	b.write(cmdBoldOn)
+	b.writeln(p.barName)
+	b.write(cmdBoldOff)
+	b.writeln(tab.Name)
+	b.writeln(tab.DisplayId)
+	b.write(cmdAlignLeft)
+	b.writefln("Serveur : %s", waiterName)
+	b.writeln(strings.Repeat("-", 32))
+
+	// Unpaid rounds only
+	var grandTotal int
+	for _, round := range tab.Rounds {
+		if round.Status != "active" {
+			continue
+		}
+
+		b.writefln("Tournée #%d · %s", round.RoundNum, round.CreatedAt.Format("15:04"))
+		for _, item := range round.Items {
+			label := fmt.Sprintf("  %dx %s", item.Quantity, item.ItemName)
+			price := fmt.Sprintf("%d.%02d", item.LineTotal/100, item.LineTotal%100)
+			b.writefln("%-24s%5s", label, price)
+		}
+		subtotal := fmt.Sprintf("%d.%02d", round.SubTotal/100, round.SubTotal%100)
+		b.writefln("%-24s%5s", "  Sous-total", subtotal)
+		b.writeln(strings.Repeat("-", 32))
+
+		grandTotal += round.SubTotal
+	}
+
+	// Grand total
+	b.write(cmdBoldOn)
+	total := fmt.Sprintf("%d.%02d", grandTotal/100, grandTotal%100)
+	b.writefln("%-24s%5s", "TOTAL", total)
+	b.write(cmdBoldOff)
+
+	for range 4 {
+		b.write(cmdFeed)
+	}
+	b.write(cmdCut)
+
+	_, err = conn.Write(b.buf)
 	return err
 }

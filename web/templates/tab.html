@@ -74,16 +74,44 @@
     Régler l'ardoise
 </button>
 
+{{if .HasPrinter}}
+<button class="btn btn-ghost"
+    style="width:100%;margin-top:8px;"
+    hx-post="/api/tabs/{{.Tab.Id}}/print"
+    hx-on::after-request="showToast('Impression envoyée ✓')">
+    🖨 Imprimer l'addition
+</button>
+{{end}}
+
 <a class="fab" href="/tabs/{{.Tab.Id}}/rounds/new">
     <span class="fab-icon">+</span> Tournée
 </a>
 {{end}}
 
 <script>
-    function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function openModal(id) {
+        document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+    }
+
+    function showToast(msg) {
+        const t = document.createElement('div');
+        t.className = 'toast';
+        t.textContent = msg;
+        document.body.appendChild(t);
+        requestAnimationFrame(() => t.classList.add('show'));
+        setTimeout(() => {
+            t.classList.remove('show');
+            setTimeout(() => t.remove(), 300);
+        }, 1400);
+    }
+
     document.querySelectorAll('.modal-backdrop').forEach(el => {
         el.addEventListener('click', e => { if (e.target === el) closeModal(el.id); });
     });
+
 </script>
 {{end}}

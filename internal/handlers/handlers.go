@@ -43,6 +43,7 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/tabs", h.CreateTab)
 	mux.HandleFunc("POST /api/waiters", h.CreateWaiter)
 	mux.HandleFunc("POST /api/tabs/{id}/rounds", h.CreateRound)
+	mux.HandleFunc("POST /api/tabs/{id}/print", h.PrintTab)
 	mux.HandleFunc("POST /api/categories", h.CreateCategory)
 	mux.HandleFunc("POST /api/categories/{id}/subcategories", h.CreateSubCategory)
 	mux.HandleFunc("POST /api/items", h.CreateItem)
