@@ -3,17 +3,23 @@ package config
 import (
 	"fmt"
 	"os"
+	"strconv"
+	"time"
 )
 
 type Config struct {
-	BarName       string
-	DBPath        string
-	Port          string
-	PrinterIP     string
-	PrinterPort   string
-	AdminPassword string
-	LogLevel      string
-	LogFile       string
+	BarName        string
+	DBPath         string
+	Port           string
+	PrinterIP      string
+	PrinterPort    string
+	AdminPassword  string
+	LogLevel       string
+	LogFile        string
+	Backup         bool
+	BackupDir      string
+	BackupInterval time.Duration
+	BackupKeep     int
 }
 
 func getEnv(key, defaultValue string) string {
@@ -25,15 +31,29 @@ func getEnv(key, defaultValue string) string {
 }
 
 func Load() (Config, error) {
+	backupKeep, err := strconv.Atoi(getEnv("ARDOISE_BACKUP_KEEP", "7"))
+	if err != nil {
+		backupKeep = 7
+	}
+
+	backupInterval, err := time.ParseDuration(getEnv("ARDOISE_BACKUP_INTERVAL", "24h"))
+	if err != nil {
+		backupInterval = 24 * time.Hour
+	}
+
 	cfg := Config{
-		BarName:       getEnv("ARDOISE_BAR_NAME", "ARDOISE"),
-		DBPath:        getEnv("ARDOISE_DB_PATH", "./ardoise.db"),
-		Port:          getEnv("ARDOISE_PORT", "5678"),
-		PrinterIP:     getEnv("ARDOISE_PRINTER_IP", ""),
-		PrinterPort:   getEnv("ARDOISE_PRINTER_PORT", "9100"),
-		AdminPassword: getEnv("ARDOISE_ADMIN_PASSWORD", ""),
-		LogLevel:      getEnv("ARDOISE_LOG_LEVEL", "info"),
-		LogFile:       getEnv("ARDOISE_LOG_FILE", ""),
+		BarName:        getEnv("ARDOISE_BAR_NAME", "ARDOISE"),
+		DBPath:         getEnv("ARDOISE_DB_PATH", "./ardoise.db"),
+		Port:           getEnv("ARDOISE_PORT", "5678"),
+		PrinterIP:      getEnv("ARDOISE_PRINTER_IP", ""),
+		PrinterPort:    getEnv("ARDOISE_PRINTER_PORT", "9100"),
+		AdminPassword:  getEnv("ARDOISE_ADMIN_PASSWORD", ""),
+		LogLevel:       getEnv("ARDOISE_LOG_LEVEL", "info"),
+		LogFile:        getEnv("ARDOISE_LOG_FILE", ""),
+		Backup:         getEnv("ARDOISE_BACKUP", "true") != "false",
+		BackupDir:      getEnv("ARDOISE_BACKUP_DIR", "/data/backup"),
+		BackupInterval: backupInterval,
+		BackupKeep:     backupKeep,
 	}
 	if err := cfg.validate(); err != nil {
 		return Config{}, err

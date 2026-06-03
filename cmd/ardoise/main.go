@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"os"
 
+	"ardoise/internal/backup"
 	"ardoise/internal/config"
 	"ardoise/internal/db"
 	"ardoise/internal/handlers"
@@ -39,6 +40,12 @@ func main() {
 	}
 	defer database.Close()
 	slog.Info("database opened successfully")
+
+	if cfg.Backup {
+		backup.Start(database, cfg.BackupDir, cfg.BackupInterval, cfg.BackupKeep)
+	} else {
+		slog.Info("backup disabled")
+	}
 
 	mux := http.NewServeMux()
 	p := printer.New(cfg.PrinterIP, cfg.PrinterPort, cfg.BarName)

@@ -13,8 +13,14 @@ services:
       ARDOISE_ADMIN_PASSWORD: ""
       ARDOISE_LOG_LEVEL: "info"
       ARDOISE_LOG_FILE: ""
+      ARDOISE_BACKUP: "true"
+      ARDOISE_BACKUP_DIR: "/data/backup"
+      ARDOISE_BACKUP_INTERVAL: "24h"
+      ARDOISE_BACKUP_KEEP: "7"
     volumes:
       - ardoise_data:/data
+      - ardoise_backup:/data/backup
 
 volumes:
   ardoise_data:
+  ardoise_backup:
