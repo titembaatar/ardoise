@@ -46,3 +46,120 @@ All configuration is via environment variables. Set them in `docker-compose.yml`
 | `ARDOISE_BACKUP_DIR` | `/data/backup` | Directory where to backup the database |
 | `ARDOISE_BACKUP_INTERVAL` | `24h` | Interval between backup (in hour) |
 | `ARDOISE_BACKUP_KEEP` | `7` | Number of backups to keep |
+
+## API
+### Tabs
+List active tabs
+```sh
+curl http://localhost:5678/api/tabs
+```
+
+Get a tab with all rounds and items
+```sh
+curl http://localhost:5678/api/tabs/1
+```
+
+Create a tab
+```sh
+curl -X POST http://localhost:5678/api/tabs \
+  -d "name=Terrasse&waiter_id=1"
+```
+
+Close a tab (marks all remaining rounds as paid)
+```sh
+curl -X PATCH http://localhost:5678/api/tabs/1/close
+```
+
+### Rounds
+Create a round (triggers printer if configured)
+```sh
+curl -X POST http://localhost:5678/api/tabs/1/rounds \
+  -H "Content-Type: application/json" \
+  -d '{"waiter_id": 1, "items": [{"item_id": 1, "quantity": 2}]}'
+```
+
+Mark a round as paid
+```sh
+curl -X PATCH http://localhost:5678/api/tabs/1/rounds/1/close
+```
+
+### Waiters
+List waiters
+```sh
+curl http://localhost:5678/api/waiters
+```
+
+Create a waiter
+```sh
+curl -X POST http://localhost:5678/api/waiters \
+  -d "name=Patrick"
+```
+
+### Categories & Items
+List categories
+```sh
+curl http://localhost:5678/api/categories
+```
+
+Create a category
+```sh
+curl -X POST http://localhost:5678/api/categories \
+  -d "name=Beer"
+```
+
+List subcategories for a category
+```sh
+curl http://localhost:5678/api/categories/1/subcategories
+```
+
+Create a subcategory
+```sh
+curl -X POST http://localhost:5678/api/categories/1/subcategories \
+  -d "name=Bottle"
+```
+
+List items (optionally filtered)
+```sh
+curl http://localhost:5678/api/items                              # all items
+curl http://localhost:5678/api/items?category_id=1                # by category
+curl "http://localhost:5678/api/items?category_id=1&sub_cat_id=2" # by subcategory
+```
+
+Create an item
+```sh
+curl -X POST http://localhost:5678/api/items \
+  -d "name=Pint&category_id=1&sub_cat_id=1&price=550"
+```
+
+### Admin
+Admin routes require HTTP Basic Auth if `ARDOISE_ADMIN_PASSWORD` is set.
+
+Toggle item availability
+```sh
+curl -X POST http://localhost:5678/api/admin/items/1/toggle
+```
+
+Toggle waiter admin status
+```sh
+curl -X POST http://localhost:5678/api/admin/waiters/1/toggle
+```
+
+Delete an item
+```sh
+curl -X DELETE http://localhost:5678/api/admin/items/1
+```
+
+Delete a waiter
+```sh
+curl -X DELETE http://localhost:5678/api/admin/waiters/1
+```
+
+Delete a category
+```sh
+curl -X DELETE http://localhost:5678/api/admin/categories/1
+```
+
+Delete a subcategory
+```sh
+curl -X DELETE http://localhost:5678/api/admin/subcategories/1
+```
