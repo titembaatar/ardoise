@@ -44,7 +44,7 @@ All configuration is via environment variables. Set them in `docker-compose.yml`
 | `ARDOISE_LOG_FILE` | *(empty)* | Log file path. Logs to stderr only if not set |
 | `ARDOISE_BACKUP` | `true` | Enable database backup automation |
 | `ARDOISE_BACKUP_DIR` | `/data/backup` | Directory where to backup the database |
-| `ARDOISE_BACKUP_INTERVAL` | `24h` | Interval between backup (in hour) |
+| `ARDOISE_BACKUP_INTERVAL` | `24h` | Interval between backup (time.Duration) |
 | `ARDOISE_BACKUP_KEEP` | `7` | Number of backups to keep |
 
 ## API
