@@ -11,3 +11,11 @@
 A self-hosted bar tab management app for small venues. Waiters open tabs, add
 rounds of drinks, and orders print automatically to a thermal printer.
 Built for simplicity, no cloud, no subscriptions.
+
+## Features
+- Open and manage tabs per waiter
+- Add rounds of drinks with a category/subcategory item picker
+- Automatic ESC/POS receipt printing on round submission
+- Pay individual rounds or settle the full tab
+- Admin panel to manage waiters, categories, subcategories and items
+- Automatic database backup
