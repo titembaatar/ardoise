@@ -8,3 +8,6 @@
 </p>
 
 # ardoise
+A self-hosted bar tab management app for small venues. Waiters open tabs, add
+rounds of drinks, and orders print automatically to a thermal printer.
+Built for simplicity, no cloud, no subscriptions.
