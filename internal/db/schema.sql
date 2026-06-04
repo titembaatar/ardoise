@@ -64,3 +64,4 @@ CREATE TABLE IF NOT EXISTS round_items (
 	FOREIGN KEY (item_id) REFERENCES items(id)
 );
 
+INSERT OR IGNORE INTO waiters (name, is_admin) VALUES ('Admin', 1);
