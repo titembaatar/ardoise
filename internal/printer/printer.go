@@ -41,6 +41,13 @@ func (b *printBuf) writefln(format string, args ...any) {
 	b.buf = fmt.Appendf(b.buf, format+"\n", args...)
 }
 
+func truncate(s string, max int) string {
+	if len(s) <= max {
+		return s
+	}
+	return s[:max-1] + "..."
+}
+
 func New(ip, port, barName string) *Printer {
 	return &Printer{
 		address: net.JoinHostPort(ip, port),
@@ -145,6 +152,70 @@ func (p *Printer) PrintTab(tab models.Tab, waiterName string) error {
 	total := fmt.Sprintf("%d.%02d", grandTotal/100, grandTotal%100)
 	b.writefln("%-24s%5s", "TOTAL", total)
 	b.write(cmdBoldOff)
+
+	for range 4 {
+		b.write(cmdFeed)
+	}
+	b.write(cmdCut)
+
+	_, err = conn.Write(b.buf)
+	return err
+}
+
+func (p *Printer) PrintStats(stats models.PeriodStats, periodLabel string) error {
+	conn, err := net.DialTimeout("tcp", p.address, 5*time.Second)
+	if err != nil {
+		return fmt.Errorf("failed to connect to printer: %w", err)
+	}
+	defer conn.Close()
+
+	b := &printBuf{}
+
+	b.write(cmdInit)
+
+	// Header
+	b.write(cmdAlignCenter)
+	b.write(cmdBoldOn)
+	b.writeln(p.barName)
+	b.write(cmdBoldOff)
+	b.writeln(periodLabel)
+	b.write(cmdAlignLeft)
+	b.writeln(strings.Repeat("-", 32))
+
+	// Total revenue
+	b.write(cmdBoldOn)
+	b.writefln("%-20s%8s", "TOTAL", fmt.Sprintf("%d.%02d", stats.TotalRevenue/100, stats.TotalRevenue%100))
+	b.write(cmdBoldOff)
+	b.writeln(strings.Repeat("-", 32))
+
+	// Top 3 by quantity
+	if len(stats.TopByQty) > 0 {
+		b.writeln("TOP 3 QUANTITE")
+		for i, s := range stats.TopByQty {
+			b.writefln("%d. %-18s%5dx", i+1, truncate(s.Name, 18), s.Quantity)
+		}
+		b.writeln(strings.Repeat("-", 32))
+	}
+
+	// Top 3 by revenue
+	if len(stats.TopByRevenue) > 0 {
+		b.writeln("TOP 3 CA")
+		for i, s := range stats.TopByRevenue {
+			price := fmt.Sprintf("%d.%02d", s.Revenue/100, s.Revenue%100)
+			b.writefln("%d. %-18s%6s", i+1, truncate(s.Name, 18), price)
+		}
+		b.writeln(strings.Repeat("-", 32))
+	}
+
+	// By category
+	if len(stats.ByCategory) > 0 {
+		b.writeln("PAR CATEGORIE")
+		for _, s := range stats.ByCategory {
+			price := fmt.Sprintf("%d.%02d", s.Revenue/100, s.Revenue%100)
+			b.writefln("%-22s%8s", truncate(s.Name, 22), price)
+		}
+		b.writeln(strings.Repeat("-", 32))
+	}
 
 	for range 4 {
 		b.write(cmdFeed)

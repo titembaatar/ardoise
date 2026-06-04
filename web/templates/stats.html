@@ -10,6 +10,30 @@
         href="/stats?period=month">Ce mois</a>
 </div>
 
+{{if .HasPrinter}}
+<button class="btn btn-ghost"
+    style="width:100%;margin-bottom:16px;"
+    hx-post="/api/stats/print?period={{.ActivePeriod}}"
+    hx-swap="none"
+    hx-on::after-request="showToast('Impression envoyée ✓')">
+    🖨 Imprimer le récap
+</button>
+
+<script>
+    function showToast(msg) {
+        const t = document.createElement('div');
+        t.className = 'toast';
+        t.textContent = msg;
+        document.body.appendChild(t);
+        requestAnimationFrame(() => t.classList.add('show'));
+        setTimeout(() => {
+            t.classList.remove('show');
+            setTimeout(() => t.remove(), 300);
+        }, 1400);
+    }
+</script>
+{{end}}
+
 {{if .Stats}}
 
 <div class="card" style="margin-bottom:16px;">
