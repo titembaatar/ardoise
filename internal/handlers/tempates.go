@@ -27,6 +27,7 @@ type templateData struct {
 	HasPrinter     bool
 	ActiveNav      string
 	ShowNav        bool
+	Date           time.Time
 }
 
 var baseTmpl *template.Template
@@ -37,6 +38,12 @@ func InitTemplates() error {
 			return fmt.Sprintf("%d.%02d €", cents/100, cents%100)
 		},
 		"formatTime": func(t time.Time) string {
+			return t.Format("15:04")
+		},
+		"formatTimePtr": func(t *time.Time) string {
+			if t == nil {
+				return ""
+			}
 			return t.Format("15:04")
 		},
 	}

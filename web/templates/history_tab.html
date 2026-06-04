@@ -1,0 +1,56 @@
+{{template "base.html" .}}
+
+{{define "content"}}
+<div class="tab-header">
+    <div>
+        <div class="tab-header-name">{{.Tab.Name}}</div>
+        <div class="card-meta text-mono">{{.Tab.DisplayId}}</div>
+    </div>
+    <div class="tab-header-total">{{formatPrice .Tab.Total}}</div>
+</div>
+
+{{if .Tab.Rounds}}
+{{range .Tab.Rounds}}
+<div class="round-block">
+    <div class="round-header" onclick="toggleRound({{.Id}})" style="cursor:pointer;">
+        <span class="round-label">
+            Tournée #{{.RoundNum}} · {{formatTime .CreatedAt}}
+            {{if eq .Status "paid"}}
+            <span class="badge-paid">Payé</span>
+            {{end}}
+        </span>
+        <div style="display:flex;align-items:center;gap:8px;">
+            <span class="round-subtotal {{if eq .Status "paid"}}paid{{end}}">
+                {{formatPrice .SubTotal}}
+            </span>
+            <span class="text-dim" style="font-size:0.8rem;" id="round-icon-{{.Id}}">▾</span>
+        </div>
+    </div>
+    <div id="round-items-{{.Id}}" style="display:none;">
+        {{range .Items}}
+        <div class="round-item">
+            <span class="round-item-qty">{{.Quantity}}×</span>
+            <span class="round-item-name">{{.ItemName}}</span>
+            <span class="round-item-price">{{formatPrice .LineTotal}}</span>
+        </div>
+        {{end}}
+    </div>
+</div>
+{{end}}
+{{else}}
+<div class="empty">
+    <div class="empty-icon">🧾</div>
+    Aucune tournée
+</div>
+{{end}}
+
+<script>
+    function toggleRound(id) {
+        const items = document.getElementById('round-items-' + id);
+        const icon = document.getElementById('round-icon-' + id);
+        const isOpen = items.style.display !== 'none';
+        items.style.display = isOpen ? 'none' : 'block';
+        icon.textContent = isOpen ? '▾' : '▴';
+    }
+</script>
+{{end}}
