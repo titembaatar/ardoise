@@ -31,7 +31,7 @@
             <div class="field">
                 <label>Serveur</label>
                 <select name="waiter_id" required>
-                    <option value="">— choisir —</option>
+                    <option value="">choisir</option>
                     {{range .Waiters}}
                     <option value="{{.Id}}" {{if eq .Id $.ActiveWaiterId}}selected{{end}}>{{.Name}}</option>
                     {{end}}

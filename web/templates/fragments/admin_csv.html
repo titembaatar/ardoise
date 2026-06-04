@@ -46,7 +46,7 @@
         }
         const data = JSON.parse(e.detail.xhr.responseText);
         el.style.color = 'var(--success)';
-        el.textContent = `${data.imported} article(s) importé(s), ${data.skipped} ignoré(s)${data.warned > 0 ? ', ' + data.warned + ' avertissement(s) — voir les logs' : ''}.`;
+        el.textContent = `${data.imported} article(s) importé(s), ${data.skipped} ignoré(s)${data.warned > 0 ? ', ' + data.warned + ' avertissement(s); voir les logs' : ''}.`;
     }
 </script>
 {{end}}

@@ -167,5 +167,5 @@ curl -X DELETE http://localhost:5678/api/admin/subcategories/1
 ```
 
 ## License
-AGPL-3.0 — see [LICENSE](LICENSE).
+AGPL-3.0 - see [LICENSE](LICENSE).
 
