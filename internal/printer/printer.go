@@ -79,21 +79,21 @@ func (p *Printer) PrintRound(round models.Round, tabName string, waiterName stri
 	b.writefln("Tournée #%d", round.RoundNum)
 	b.writefln("Serveur: %s", waiterName)
 	b.writefln("Heure:   %s", round.CreatedAt.Format("15:04"))
-	b.writeln(strings.Repeat("-", 32))
+	b.writeln(strings.Repeat("-", 48))
 
 	// Items
 	for _, item := range round.Items {
 		label := fmt.Sprintf("%dx %s", item.Quantity, item.ItemName)
 		price := fmt.Sprintf("%d.%02d", item.LineTotal/100, item.LineTotal%100)
-		b.writefln("%-24s%5s", label, price)
+		b.writefln("%-38s%8s", label, price)
 	}
 
-	b.writeln(strings.Repeat("-", 32))
+	b.writeln(strings.Repeat("-", 48))
 
 	// Total
 	b.write(cmdBoldOn)
 	total := fmt.Sprintf("%d.%02d", round.SubTotal/100, round.SubTotal%100)
-	b.writefln("%-24s%5s", "TOTAL", total)
+	b.writefln("%-38s%8s", "TOTAL", total)
 	b.write(cmdBoldOff)
 
 	for range 4 {
@@ -125,7 +125,7 @@ func (p *Printer) PrintTab(tab models.Tab, waiterName string) error {
 	b.writeln(tab.DisplayId)
 	b.write(cmdAlignLeft)
 	b.writefln("Serveur : %s", waiterName)
-	b.writeln(strings.Repeat("-", 32))
+	b.writeln(strings.Repeat("-", 48))
 
 	// Unpaid rounds only
 	var grandTotal int
@@ -138,11 +138,11 @@ func (p *Printer) PrintTab(tab models.Tab, waiterName string) error {
 		for _, item := range round.Items {
 			label := fmt.Sprintf("  %dx %s", item.Quantity, item.ItemName)
 			price := fmt.Sprintf("%d.%02d", item.LineTotal/100, item.LineTotal%100)
-			b.writefln("%-24s%5s", label, price)
+			b.writefln("%-38s%8s", label, price)
 		}
 		subtotal := fmt.Sprintf("%d.%02d", round.SubTotal/100, round.SubTotal%100)
-		b.writefln("%-24s%5s", "  Sous-total", subtotal)
-		b.writeln(strings.Repeat("-", 32))
+		b.writefln("%-38s%8s", "  Sous-total", subtotal)
+		b.writeln(strings.Repeat("-", 48))
 
 		grandTotal += round.SubTotal
 	}
@@ -150,7 +150,7 @@ func (p *Printer) PrintTab(tab models.Tab, waiterName string) error {
 	// Grand total
 	b.write(cmdBoldOn)
 	total := fmt.Sprintf("%d.%02d", grandTotal/100, grandTotal%100)
-	b.writefln("%-24s%5s", "TOTAL", total)
+	b.writefln("%-38s%8s", "TOTAL", total)
 	b.write(cmdBoldOff)
 
 	for range 4 {
@@ -180,21 +180,21 @@ func (p *Printer) PrintStats(stats models.PeriodStats, periodLabel string) error
 	b.write(cmdBoldOff)
 	b.writeln(periodLabel)
 	b.write(cmdAlignLeft)
-	b.writeln(strings.Repeat("-", 32))
+	b.writeln(strings.Repeat("-", 48))
 
 	// Total revenue
 	b.write(cmdBoldOn)
-	b.writefln("%-20s%8s", "TOTAL", fmt.Sprintf("%d.%02d", stats.TotalRevenue/100, stats.TotalRevenue%100))
+	b.writefln("%-32s%14s", "TOTAL", fmt.Sprintf("%d.%02d", stats.TotalRevenue/100, stats.TotalRevenue%100))
 	b.write(cmdBoldOff)
-	b.writeln(strings.Repeat("-", 32))
+	b.writeln(strings.Repeat("-", 48))
 
 	// Top 3 by quantity
 	if len(stats.TopByQty) > 0 {
 		b.writeln("TOP 3 QUANTITE")
 		for i, s := range stats.TopByQty {
-			b.writefln("%d. %-18s%5dx", i+1, truncate(s.Name, 18), s.Quantity)
+			b.writefln("%d. %-26s%8dx", i+1, truncate(s.Name, 18), s.Quantity)
 		}
-		b.writeln(strings.Repeat("-", 32))
+		b.writeln(strings.Repeat("-", 48))
 	}
 
 	// Top 3 by revenue
@@ -202,9 +202,9 @@ func (p *Printer) PrintStats(stats models.PeriodStats, periodLabel string) error
 		b.writeln("TOP 3 CA")
 		for i, s := range stats.TopByRevenue {
 			price := fmt.Sprintf("%d.%02d", s.Revenue/100, s.Revenue%100)
-			b.writefln("%d. %-18s%6s", i+1, truncate(s.Name, 18), price)
+			b.writefln("%d. %-26s%8s", i+1, truncate(s.Name, 18), price)
 		}
-		b.writeln(strings.Repeat("-", 32))
+		b.writeln(strings.Repeat("-", 48))
 	}
 
 	// By category
@@ -212,9 +212,9 @@ func (p *Printer) PrintStats(stats models.PeriodStats, periodLabel string) error
 		b.writeln("PAR CATEGORIE")
 		for _, s := range stats.ByCategory {
 			price := fmt.Sprintf("%d.%02d", s.Revenue/100, s.Revenue%100)
-			b.writefln("%-22s%8s", truncate(s.Name, 22), price)
+			b.writefln("%-34s%12s", truncate(s.Name, 22), price)
 		}
-		b.writeln(strings.Repeat("-", 32))
+		b.writeln(strings.Repeat("-", 48))
 	}
 
 	for range 4 {
