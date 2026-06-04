@@ -694,3 +694,44 @@ button {
     font-size: 0.85rem;
     width: auto;
 }
+
+.collapsible {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    overflow: hidden;
+}
+
+.collapsible-toggle {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+    background: var(--bg-raised);
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    font-family: var(--font-ui);
+}
+
+.collapsible-toggle:active {
+    background: var(--bg-card);
+}
+
+.collapsible-icon {
+    color: var(--text-dim);
+    font-size: 0.8rem;
+}
+
+.collapsible-body {
+    display: none;
+    padding: 16px;
+}
+
+.collapsible-body.open {
+    display: block;
+}
