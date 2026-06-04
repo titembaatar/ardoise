@@ -25,6 +25,8 @@ type templateData struct {
 	WithBasket     bool
 	IsAdmin        bool
 	HasPrinter     bool
+	ActiveNav      string
+    ShowNav        bool
 }
 
 var baseTmpl *template.Template

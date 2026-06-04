@@ -72,6 +72,8 @@ func (h *Handler) PageTabs(w http.ResponseWriter, r *http.Request) {
 		Waiters:        waiters,
 		ActiveWaiterId: activeWaiterId,
 		IsAdmin:        h.getIsAdmin(r),
+		ShowNav:   true,
+		ActiveNav: "tabs",
 	})
 }
 

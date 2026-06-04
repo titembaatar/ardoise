@@ -1,0 +1,26 @@
+{{define "bottom-nav"}}
+<nav class="bottom-nav">
+    <a class="bottom-nav-item {{if eq .ActiveNav "tabs"}}active{{end}}"
+        href="/">
+        <span class="bottom-nav-icon">🍺</span>
+        <span>Ardoises</span>
+    </a>
+    <a class="bottom-nav-item {{if eq .ActiveNav "history"}}active{{end}}"
+        href="/history">
+        <span class="bottom-nav-icon">📋</span>
+        <span>Historique</span>
+    </a>
+    {{if .IsAdmin}}
+    <a class="bottom-nav-item {{if eq .ActiveNav "stats"}}active{{end}}"
+        href="/stats">
+        <span class="bottom-nav-icon">📊</span>
+        <span>Stats</span>
+    </a>
+    <a class="bottom-nav-item {{if eq .ActiveNav "admin"}}active{{end}}"
+        href="/admin">
+        <span class="bottom-nav-icon">⚙️</span>
+        <span>Admin</span>
+    </a>
+    {{end}}
+</nav>
+{{end}}

@@ -35,5 +35,8 @@
         <main class="main">
             {{template "content" .}}
         </main>
+        {{if .ShowNav}}
+        {{template "bottom-nav" .}}
+        {{end}}
     </body>
 </html>
