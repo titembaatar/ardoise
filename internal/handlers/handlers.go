@@ -63,6 +63,8 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/admin/csv/import", h.basicAuth(h.ImportCSV))
 	mux.HandleFunc("GET /api/admin/csv/export", h.basicAuth(h.ExportCSV))
 
+	mux.HandleFunc("PATCH /api/admin/items/{id}", h.basicAuth(h.UpdateItem))
+
 	mux.HandleFunc("DELETE /api/admin/items/{id}", h.basicAuth(h.AdminDeleteItem))
 	mux.HandleFunc("DELETE /api/admin/waiters/{id}", h.basicAuth(h.AdminDeleteWaiter))
 	mux.HandleFunc("DELETE /api/admin/categories/{id}", h.basicAuth(h.AdminDeleteCategory))

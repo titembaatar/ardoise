@@ -187,25 +187,48 @@
 {{define "admin-items-list"}}
 <div class="card-list" style="margin-bottom:0;">
     {{range .Items}}
-    <div class="card {{if not .Available}}dimmed{{end}}">
-        <div>
-            <div class="card-name {{if not .Available}}text-dim{{end}}">{{.Name}}</div>
-            <div class="card-meta text-mono">
-                {{.CategoryName}}{{if .SubCatName}} · {{.SubCatName}}{{end}} · {{formatPrice .Price}}
+    <div class="card {{if not .Available}}dimmed{{end}}" id="item-{{.Id}}">
+        <div class="item-view" style="display:flex;justify-content:space-between;align-items:center;width:100%;">
+            <div>
+                <div class="card-name {{if not .Available}}text-dim{{end}}">{{.Name}}</div>
+                <div class="card-meta text-mono">
+                    {{.CategoryName}}{{if .SubCatName}} · {{.SubCatName}}{{end}} · {{formatPrice .Price}}
+                </div>
+            </div>
+            <div style="display:flex;gap:8px;">
+                <button class="btn-icon"
+                    onclick="toggleItemEdit({{.Id}})">
+                    ✎
+                </button>
+                <button class="btn-icon {{if .Available}}active{{end}}"
+                    hx-post="/api/admin/items/{{.Id}}/toggle"
+                    hx-on::after-request="document.querySelector('#admin-cat-bar .cat-btn.active').click()">
+                    {{if .Available}}✓{{else}}✗{{end}}
+                </button>
+                <button class="btn-icon danger"
+                    hx-delete="/api/admin/items/{{.Id}}"
+                    hx-confirm="Supprimer {{.Name}} ?"
+                    hx-on::after-request="document.querySelector('#admin-cat-bar .cat-btn.active').click()">
+                    ✕
+                </button>
             </div>
         </div>
-        <div style="display:flex;gap:8px;">
-            <button class="btn-icon {{if .Available}}active{{end}}"
-                hx-post="/api/admin/items/{{.Id}}/toggle"
-                hx-on::after-request="document.querySelector('#admin-cat-bar .cat-btn.active').click()">
-                {{if .Available}}✓{{else}}✗{{end}}
-            </button>
-            <button class="btn-icon danger"
-                hx-delete="/api/admin/items/{{.Id}}"
-                hx-confirm="Supprimer {{.Name}} ?"
-                hx-on::after-request="document.querySelector('#admin-cat-bar .cat-btn.active').click()">
-                ✕
-            </button>
+        <div class="item-edit" style="display:none;width:100%;">
+            <form style="display:flex;flex-direction:column;gap:8px;padding-top:10px;"
+                hx-patch="/api/admin/items/{{.Id}}"
+                hx-swap="none"
+                hx-on::after-request="handleItemUpdate(event, {{.Id}})">
+                <div style="display:flex;gap:8px;">
+                    <input type="text" name="name" value="{{.Name}}"
+                    class="field-inline" style="height:38px;font-size:0.9rem;" required>
+                    <input type="number" name="price" value="{{.Price}}"
+                    class="field-inline" style="height:38px;font-size:0.9rem;max-width:100px;" required>
+                    <button type="submit" class="btn btn-primary btn-sm">✓</button>
+                    <button type="button" class="btn-icon" onclick="toggleItemEdit({{.Id}})">
+                        ✕
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
     {{end}}
@@ -216,4 +239,20 @@
     </div>
     {{end}}
 </div>
+
+<script>
+    function toggleItemEdit(id) {
+        const card = document.getElementById('item-' + id);
+        const view = card.querySelector('.item-view');
+        const edit = card.querySelector('.item-edit');
+        const isEditing = edit.style.display !== 'none';
+        view.style.display = isEditing ? 'flex' : 'none';
+        edit.style.display = isEditing ? 'none' : 'block';
+    }
+
+    function handleItemUpdate(e, id) {
+        if (!e.detail.successful) return;
+        document.querySelector('#admin-cat-bar .cat-btn.active').click();
+    }
+</script>
 {{end}}
