@@ -104,33 +104,33 @@ func (h *Handler) AdminDeleteSubCategory(w http.ResponseWriter, r *http.Request)
 }
 
 func (h *Handler) UpdateItem(w http.ResponseWriter, r *http.Request) {
-    id, err := strconv.Atoi(r.PathValue("id"))
-    if err != nil {
-        http.Error(w, "invalid id", http.StatusBadRequest)
-        return
-    }
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "invalid id", http.StatusBadRequest)
+		return
+	}
 
-    name := r.FormValue("name")
-    if name == "" {
-        http.Error(w, "name required", http.StatusBadRequest)
-        return
-    }
+	name := r.FormValue("name")
+	if name == "" {
+		http.Error(w, "name required", http.StatusBadRequest)
+		return
+	}
 
-    price, err := strconv.Atoi(r.FormValue("price"))
-    if err != nil || price <= 0 {
-        http.Error(w, "invalid price", http.StatusBadRequest)
-        return
-    }
+	price, err := strconv.Atoi(r.FormValue("price"))
+	if err != nil || price <= 0 {
+		http.Error(w, "invalid price", http.StatusBadRequest)
+		return
+	}
 
-    if err := db.UpdateItem(h.db, id, name, price); err != nil {
-        slog.Error("failed to update item", "id", id, "error", err)
-        http.Error(w, "failed to update item", http.StatusInternalServerError)
-        return
-    }
+	if err := db.UpdateItem(h.db, id, name, price); err != nil {
+		slog.Error("failed to update item", "id", id, "error", err)
+		http.Error(w, "failed to update item", http.StatusInternalServerError)
+		return
+	}
 
-    slog.Info("item updated", "id", id, "name", name, "price", price)
+	slog.Info("item updated", "id", id, "name", name, "price", price)
 
-    w.WriteHeader(http.StatusNoContent)
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func (h *Handler) ExportCSV(w http.ResponseWriter, r *http.Request) {

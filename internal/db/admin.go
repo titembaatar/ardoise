@@ -65,13 +65,13 @@ func DeleteSubCategory(db *sql.DB, id int) error {
 }
 
 func UpdateItem(db *sql.DB, id int, name string, price int) error {
-    result, err := db.Exec(
-        "UPDATE items SET name = ?, price = ? WHERE id = ?",
-        name, price, id,
-    )
-    if err != nil {
-        return fmt.Errorf("failed to update item %d: %w", id, err)
-    }
+	result, err := db.Exec(
+		"UPDATE items SET name = ?, price = ? WHERE id = ?",
+		name, price, id,
+	)
+	if err != nil {
+		return fmt.Errorf("failed to update item %d: %w", id, err)
+	}
 
-    return checkRowsAffected(result, "item", id)
+	return checkRowsAffected(result, "item", id)
 }
