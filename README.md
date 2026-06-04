@@ -20,6 +20,7 @@ Built for simplicity, no cloud, no subscriptions.
 - Admin panel to manage waiters, categories, subcategories and items
 - Automatic database backup
 - CSV import/export
+- PWA support
 
 ## Quick start
 ```sh
