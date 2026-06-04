@@ -1,4 +1,47 @@
 {{define "admin-items"}}
+
+<div class="collapsible">
+    <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
+        <span>+ Ajouter un article</span>
+        <span class="collapsible-icon">▾</span>
+    </button>
+    <div class="collapsible-body">
+        <form hx-post="/api/items"
+            hx-swap="none"
+            hx-on::after-request="handleAddItem(event)"
+            class="form-col">
+            <div class="field">
+                <label>Nom</label>
+                <input type="text" name="name" placeholder="ex: Pinte, Verre rouge…" class="field-inline" required>
+            </div>
+            <div class="field">
+                <label>Prix (centimes)</label>
+                <input type="number" name="price" placeholder="ex: 350 pour 3.50 €" class="field-inline" required>
+            </div>
+            <div class="field">
+                <label>Catégorie</label>
+                <select name="category_id" id="admin-cat-select" class="field-inline" required
+                    onchange="filterAdminSubCats(this.value)">
+                    <option value="">— choisir —</option>
+                    {{range .Categories}}
+                    <option value="{{.Id}}" {{if eq .Id $.ActiveCatId}}selected{{end}}>{{.Name}}</option>
+                    {{end}}
+                </select>
+            </div>
+            <div class="field">
+                <label>Sous-catégorie <span class="text-dim">(optionnel)</span></label>
+                <select name="sub_cat_id" id="admin-sub-cat-select" class="field-inline">
+                    <option value="">— choisir —</option>
+                    {{range .SubCategories}}
+                    <option value="{{.Id}}" data-cat="{{.CategoryId}}"
+                    {{if eq .Id $.ActiveSubCatId}}selected{{end}}>{{.Name}}</option>
+                    {{end}}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Ajouter l'article</button>
+        </form>
+    </div>
+</div>
 <div class="cat-bar" id="admin-cat-bar">
     <button class="cat-btn {{if eq .ActiveCatId 0}}active{{end}}"
         hx-get="/fragments/admin/items/filter"
@@ -25,42 +68,19 @@
 
 <div class="divider"></div>
 
-<form hx-post="/api/items"
-    hx-swap="none"
-    hx-on::after-request="document.querySelector('#admin-cat-bar .cat-btn.active').click()"
-    class="form-col">
-    <div class="field">
-        <label>Nom</label>
-        <input type="text" name="name" placeholder="ex: Pinte, Verre rouge…" class="field-inline" required>
-    </div>
-    <div class="field">
-        <label>Prix (centimes)</label>
-        <input type="number" name="price" placeholder="ex: 350 pour 3.50 €" class="field-inline" required>
-    </div>
-    <div class="field">
-        <label>Catégorie</label>
-        <select name="category_id" id="admin-cat-select" class="field-inline" required
-            onchange="filterAdminSubCats(this.value)">
-            <option value="">— choisir —</option>
-            {{range .Categories}}
-            <option value="{{.Id}}" {{if eq .Id $.ActiveCatId}}selected{{end}}>{{.Name}}</option>
-            {{end}}
-        </select>
-    </div>
-    <div class="field">
-        <label>Sous-catégorie <span class="text-dim">(optionnel)</span></label>
-        <select name="sub_cat_id" id="admin-sub-cat-select" class="field-inline">
-            <option value="">— choisir —</option>
-            {{range .SubCategories}}
-            <option value="{{.Id}}" data-cat="{{.CategoryId}}"
-            {{if eq .Id $.ActiveSubCatId}}selected{{end}}>{{.Name}}</option>
-            {{end}}
-        </select>
-    </div>
-    <button type="submit" class="btn btn-primary">Ajouter l'article</button>
-</form>
-
 <script>
+    function toggleCollapsible(btn) {
+        const body = btn.nextElementSibling;
+        const icon = btn.querySelector('.collapsible-icon');
+        const isOpen = body.classList.toggle('open');
+        icon.textContent = isOpen ? '▴' : '▾';
+    }
+
+    function handleAddItem(e) {
+        if (!e.detail.successful) return;
+        document.querySelector('#admin-cat-bar .cat-btn.active').click();
+    }
+
     function setAdminActiveCategory(btn, catId) {
         document.querySelectorAll('#admin-cat-bar .cat-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
@@ -128,10 +148,8 @@
                 const subCatBtn = document.querySelector(
                     `#admin-subcat-bar .cat-btn[data-sub-cat-id="${subCatToRestore}"]`
                 );
-                if (subCatBtn) {
-                    htmx.trigger(subCatBtn, 'click');
-                }
-            }, 25);
+                if (subCatBtn) htmx.trigger(subCatBtn, 'click');
+            }, 50);
         }
     });
 </script>
