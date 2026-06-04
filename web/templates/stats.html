@@ -1,0 +1,75 @@
+{{template "base.html" .}}
+
+{{define "content"}}
+<div class="cat-bar">
+    <a class="cat-btn {{if eq .ActivePeriod "day"}}active{{end}}"
+        href="/stats?period=day">Aujourd'hui</a>
+    <a class="cat-btn {{if eq .ActivePeriod "week"}}active{{end}}"
+        href="/stats?period=week">Cette semaine</a>
+    <a class="cat-btn {{if eq .ActivePeriod "month"}}active{{end}}"
+        href="/stats?period=month">Ce mois</a>
+</div>
+
+{{if .Stats}}
+
+<div class="card" style="margin-bottom:16px;">
+    <div>
+        <div class="card-meta">Chiffre d'affaires</div>
+        <div class="tab-header-name">{{formatPrice .Stats.TotalRevenue}}</div>
+    </div>
+</div>
+
+{{if .Stats.TopByQty}}
+<div class="round-block" style="margin-bottom:16px;">
+    <div class="round-header">
+        <span class="round-label">Top 3 - Quantité</span>
+    </div>
+    {{range $i, $s := .Stats.TopByQty}}
+    <div class="round-item">
+        <span class="round-item-qty">{{inc $i}}.</span>
+        <span class="round-item-name">{{$s.Name}}</span>
+        <span class="round-item-price text-dim">{{$s.Quantity}} vendus</span>
+    </div>
+    {{end}}
+</div>
+{{end}}
+
+{{if .Stats.TopByRevenue}}
+<div class="round-block" style="margin-bottom:16px;">
+    <div class="round-header">
+        <span class="round-label">Top 3 - Chiffre d'affaires</span>
+    </div>
+    {{range $i, $s := .Stats.TopByRevenue}}
+    <div class="round-item">
+        <span class="round-item-qty">{{inc $i}}.</span>
+        <span class="round-item-name">{{$s.Name}}</span>
+        <span class="round-item-price">{{formatPrice $s.Revenue}}</span>
+    </div>
+    {{end}}
+</div>
+{{end}}
+
+{{if .Stats.ByCategory}}
+<div class="round-block" style="margin-bottom:16px;">
+    <div class="round-header">
+        <span class="round-label">Par catégorie</span>
+    </div>
+    {{range $i, $s := .Stats.ByCategory}}
+    <div class="round-item">
+        <span class="round-item-qty">{{inc $i}}.</span>
+        <span class="round-item-name">{{$s.Name}}</span>
+        <span class="round-item-price">{{formatPrice $s.Revenue}}</span>
+    </div>
+    {{end}}
+</div>
+{{end}}
+
+{{if .Stats.TotalRevenue | eq 0}}
+<div class="empty">
+    <div class="empty-icon">📊</div>
+    Aucune donnée pour cette période
+</div>
+{{end}}
+
+{{end}}
+{{end}}

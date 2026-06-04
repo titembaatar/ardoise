@@ -28,6 +28,7 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /setup", h.PageSetup)
 	mux.HandleFunc("GET /history", h.PageHistory)
 	mux.HandleFunc("GET /history/tabs/{id}", h.PageHistoryTab)
+	mux.HandleFunc("GET /stats", h.basicAuth(h.PageStats))
 	mux.HandleFunc("GET /tabs/{id}", h.PageTab)
 	mux.HandleFunc("GET /tabs/{id}/rounds/new", h.PageNewRound)
 	mux.HandleFunc("GET /fragments/items", h.FragmentItems)

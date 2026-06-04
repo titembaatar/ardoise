@@ -572,6 +572,9 @@ button {
   font-weight: 500;
   transition: all 0.15s;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .cat-btn.active {

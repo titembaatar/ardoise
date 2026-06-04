@@ -6,6 +6,8 @@ import (
 	"log/slog"
 	"net/http"
 	"time"
+
+	"ardoise/internal/db"
 )
 
 type templateData struct {
@@ -28,6 +30,8 @@ type templateData struct {
 	ActiveNav      string
 	ShowNav        bool
 	Date           time.Time
+	Stats          *db.PeriodStats
+	ActivePeriod   string
 }
 
 var baseTmpl *template.Template
@@ -45,6 +49,9 @@ func InitTemplates() error {
 				return ""
 			}
 			return t.Format("15:04")
+		},
+		"inc": func(i int) int {
+			return i + 1
 		},
 	}
 
