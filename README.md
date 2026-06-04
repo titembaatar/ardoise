@@ -18,6 +18,8 @@ Built for simplicity, no cloud, no subscriptions.
 - Automatic ESC/POS receipt printing on round submission
 - Pay individual rounds or settle the full tab
 - Admin panel to manage waiters, categories, subcategories and items
+- Order history with per-day filtering
+- Sales reporting
 - Automatic database backup
 - CSV import/export
 - PWA support
@@ -45,8 +47,8 @@ All configuration is via environment variables. Set them in `docker-compose.yml`
 | `ARDOISE_LOG_LEVEL` | `info` | Log level: `debug`, `info`, `warn`, `error` |
 | `ARDOISE_LOG_FILE` | *(empty)* | Log file path. Logs to stderr only if not set |
 | `ARDOISE_BACKUP` | `true` | Enable database backup automation |
-| `ARDOISE_BACKUP_DIR` | `/data/backup` | Directory where to backup the database |
-| `ARDOISE_BACKUP_INTERVAL` | `24h` | Interval between backup (time.Duration) |
+| `ARDOISE_BACKUP_DIR` | `/data/backup` | Directory where to write backups |
+| `ARDOISE_BACKUP_INTERVAL` | `24h` | Interval between backups (time.Duration) |
 | `ARDOISE_BACKUP_KEEP` | `7` | Number of backups to keep |
 
 ## API
@@ -70,6 +72,11 @@ curl -X POST http://localhost:5678/api/tabs \
 Close a tab (marks all remaining rounds as paid)
 ```sh
 curl -X PATCH http://localhost:5678/api/tabs/1/close
+```
+
+Print a tab bill
+```sh
+curl -X POST http://localhost:5678/api/tabs/1/print
 ```
 
 ### Rounds
@@ -146,6 +153,12 @@ Toggle waiter admin status
 curl -X POST http://localhost:5678/api/admin/waiters/1/toggle
 ```
 
+Update item name and price
+```sh
+curl -X PATCH http://localhost:5678/api/admin/items/1 \
+  -d "name=Pinte&price=600"
+```
+
 Delete an item
 ```sh
 curl -X DELETE http://localhost:5678/api/admin/items/1
@@ -164,6 +177,24 @@ curl -X DELETE http://localhost:5678/api/admin/categories/1
 Delete a subcategory
 ```sh
 curl -X DELETE http://localhost:5678/api/admin/subcategories/1
+```
+
+Export items as CSV
+```sh
+curl http://localhost:5678/api/admin/csv/export -o items.csv
+```
+
+Import items from CSV
+```sh
+curl -X POST http://localhost:5678/api/admin/csv/import \
+  -F "file=@items.csv"
+```
+
+Print stats recap (today / week / month)
+```sh
+curl -X POST "http://localhost:5678/api/stats/print?period=day"
+curl -X POST "http://localhost:5678/api/stats/print?period=week"
+curl -X POST "http://localhost:5678/api/stats/print?period=month"
 ```
 
 ## License
