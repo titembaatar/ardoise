@@ -19,6 +19,7 @@ Built for simplicity, no cloud, no subscriptions.
 - Pay individual rounds or settle the full tab
 - Admin panel to manage waiters, categories, subcategories and items
 - Automatic database backup
+- CSV import/export
 
 ## Quick start
 ```sh
