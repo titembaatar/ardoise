@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"time"
 
-	"ardoise/internal/db"
+	"ardoise/internal/models"
 )
 
 type templateData struct {
@@ -30,7 +30,7 @@ type templateData struct {
 	ActiveNav      string
 	ShowNav        bool
 	Date           time.Time
-	Stats          *db.PeriodStats
+	Stats          *models.PeriodStats
 	ActivePeriod   string
 }
 

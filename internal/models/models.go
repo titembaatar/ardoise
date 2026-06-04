@@ -53,13 +53,33 @@ type Item struct {
 	Available    bool // soft delete / out of stock toggle
 }
 
+type ItemStat struct {
+	Name     string
+	Quantity int
+	Revenue  int
+}
+
 type Category struct {
 	Id   int
 	Name string
+}
+
+type CategoryStat struct {
+	Name    string
+	Revenue int
 }
 
 type SubCategory struct {
 	Id         int
 	CategoryId int
 	Name       string
+}
+
+type PeriodStats struct {
+	From         time.Time
+	To           time.Time
+	TotalRevenue int
+	TopByQty     []ItemStat
+	TopByRevenue []ItemStat
+	ByCategory   []CategoryStat
 }
