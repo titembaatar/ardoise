@@ -1,0 +1,52 @@
+{{define "admin-csv"}}
+<div class="card" style="flex-direction:column;align-items:stretch;gap:16px;">
+    <div>
+        <div class="card-name">Exporter</div>
+        <div class="card-meta" style="margin-top:4px;">
+            Télécharger tous les articles au format CSV
+        </div>
+    </div>
+    <a href="/api/admin/csv/export" class="btn btn-primary">
+        ↓ Télécharger ardoise-items.csv
+    </a>
+</div>
+
+<div class="divider"></div>
+
+<div class="card" style="flex-direction:column;align-items:stretch;gap:16px;">
+    <div>
+        <div class="card-name">Importer</div>
+        <div class="card-meta" style="margin-top:4px;">
+            Format attendu : <span class="text-mono">name, category, subcategory, price</span>
+        </div>
+        <div class="card-meta" style="margin-top:4px;">
+            Les catégories et sous-catégories sont créées automatiquement.
+            Les articles existants avec le même nom et la même catégorie sont ignorés.
+        </div>
+    </div>
+    <form hx-post="/api/admin/csv/import"
+        hx-swap="none"
+        hx-encoding="multipart/form-data"
+        hx-on::after-request="showImportResult(event)"
+        class="form-col">
+        <input type="file" name="file" accept=".csv" class="field-inline" required>
+        <button type="submit" class="btn btn-primary">↑ Importer</button>
+    </form>
+    <div id="import-result" style="display:none;" class="card-meta"></div>
+</div>
+
+<script>
+    function showImportResult(e) {
+        const el = document.getElementById('import-result');
+        el.style.display = 'block';
+        if (!e.detail.successful) {
+            el.style.color = 'var(--danger)';
+            el.textContent = 'Erreur lors de l\'import.';
+            return;
+        }
+        const data = JSON.parse(e.detail.xhr.responseText);
+        el.style.color = 'var(--success)';
+        el.textContent = `${data.imported} article(s) importé(s), ${data.skipped} ignoré(s)${data.warned > 0 ? ', ' + data.warned + ' avertissement(s) — voir les logs' : ''}.`;
+    }
+</script>
+{{end}}
