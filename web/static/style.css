@@ -428,7 +428,7 @@ button {
 }
 
 .toast.show {
-  bottom: 24px;
+  bottom: calc(var(--nav-height, 24px) + 24px);
   opacity: 1;
 }
 
