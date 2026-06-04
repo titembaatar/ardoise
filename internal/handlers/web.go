@@ -250,14 +250,6 @@ func (h *Handler) PageNewRound(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-func (h *Handler) PageAdminCSV(w http.ResponseWriter, r *http.Request) {
-	h.render(w, "admin_csv.html", templateData{
-		Title:   "Import / Export",
-		BackURL: "/admin",
-		IsAdmin: true,
-	})
-}
-
 func (h *Handler) FragmentItems(w http.ResponseWriter, r *http.Request) {
 	catIdStr := r.URL.Query().Get("category_id")
 	catId, err := strconv.Atoi(catIdStr)
