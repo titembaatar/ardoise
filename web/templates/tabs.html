@@ -23,9 +23,7 @@
 <div class="modal-backdrop" id="modal-new-tab">
     <div class="modal">
         <div class="modal-title">Nouvelle ardoise</div>
-        <form hx-post="/api/tabs"
-            hx-target="body"
-            hx-on::after-request="window.location.reload()">
+            <form method="POST" action="/api/tabs">
             <div class="field">
                 <label>Nom de l'ardoise</label>
                 <input type="text" name="name" autocomplete="off">
