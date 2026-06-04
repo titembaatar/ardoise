@@ -26,7 +26,7 @@ type templateData struct {
 	IsAdmin        bool
 	HasPrinter     bool
 	ActiveNav      string
-    ShowNav        bool
+	ShowNav        bool
 }
 
 var baseTmpl *template.Template
