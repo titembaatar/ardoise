@@ -7,10 +7,12 @@ import (
 	"time"
 
 	"ardoise/internal/models"
+	"golang.org/x/text/encoding/charmap"
 )
 
 // ESC/POS commands
 var (
+	cmdCodePage    = []byte{0x1B, 0x74, 0x02}
 	cmdInit        = []byte{0x1B, 0x40}
 	cmdAlignLeft   = []byte{0x1B, 0x61, 0x00}
 	cmdAlignCenter = []byte{0x1B, 0x61, 0x01}
@@ -42,10 +44,20 @@ func (b *printBuf) writefln(format string, args ...any) {
 }
 
 func truncate(s string, max int) string {
-	if len(s) <= max {
+	runes := []rune(s)
+	if len(runes) <= max {
 		return s
 	}
-	return s[:max-1] + "..."
+	return string(runes[:max-1]) + "..."
+}
+
+func toCP850(s string) string {
+	encoder := charmap.CodePage850.NewEncoder()
+	encoded, err := encoder.String(s)
+	if err != nil {
+		return s
+	}
+	return encoded
 }
 
 func New(ip, port, barName string) *Printer {
@@ -66,24 +78,25 @@ func (p *Printer) PrintRound(round models.Round, tabName string, waiterName stri
 
 	// Init
 	b.write(cmdInit)
+	b.write(cmdCodePage)
 
 	// Header
 	b.write(cmdAlignCenter)
 	b.write(cmdBoldOn)
-	b.writeln(p.barName)
+	b.writeln(toCP850(p.barName))
 	b.write(cmdBoldOff)
-	b.writeln(tabName)
+	b.writeln(toCP850(tabName))
 
 	// Round info
 	b.write(cmdAlignLeft)
-	b.writefln("Tournée #%d", round.RoundNum)
-	b.writefln("Serveur: %s", waiterName)
+	b.writeln(toCP850(fmt.Sprintf("Tournée #%d", round.RoundNum)))
+	b.writefln("Serveur: %s", toCP850(waiterName))
 	b.writefln("Heure:   %s", round.CreatedAt.Format("15:04"))
 	b.writeln(strings.Repeat("-", 48))
 
 	// Items
 	for _, item := range round.Items {
-		label := fmt.Sprintf("%dx %s", item.Quantity, item.ItemName)
+		label := fmt.Sprintf("%dx %s", item.Quantity, toCP850(item.ItemName))
 		price := fmt.Sprintf("%d.%02d", item.LineTotal/100, item.LineTotal%100)
 		b.writefln("%-38s%8s", label, price)
 	}
@@ -115,16 +128,17 @@ func (p *Printer) PrintTab(tab models.Tab, waiterName string) error {
 	b := &printBuf{}
 
 	b.write(cmdInit)
+	b.write(cmdCodePage)
 
 	// Header
 	b.write(cmdAlignCenter)
 	b.write(cmdBoldOn)
-	b.writeln(p.barName)
+	b.writeln(toCP850(p.barName))
 	b.write(cmdBoldOff)
-	b.writeln(tab.Name)
-	b.writeln(tab.DisplayId)
+	b.writeln(toCP850(tab.Name))
+	b.writeln(toCP850(tab.DisplayId))
 	b.write(cmdAlignLeft)
-	b.writefln("Serveur : %s", waiterName)
+	b.writefln("Serveur : %s", toCP850(waiterName))
 	b.writeln(strings.Repeat("-", 48))
 
 	// Unpaid rounds only
@@ -134,12 +148,14 @@ func (p *Printer) PrintTab(tab models.Tab, waiterName string) error {
 			continue
 		}
 
-		b.writefln("Tournée #%d · %s", round.RoundNum, round.CreatedAt.Format("15:04"))
+		b.writeln(toCP850(fmt.Sprintf("Tournée #%d · %s", round.RoundNum, round.CreatedAt.Format("15:04"))))
 		for _, item := range round.Items {
-			label := fmt.Sprintf("  %dx %s", item.Quantity, item.ItemName)
+			label := fmt.Sprintf("  %dx %s", item.Quantity, toCP850(item.ItemName))
 			price := fmt.Sprintf("%d.%02d", item.LineTotal/100, item.LineTotal%100)
 			b.writefln("%-38s%8s", label, price)
 		}
+
+		b.writeln("")
 		subtotal := fmt.Sprintf("%d.%02d", round.SubTotal/100, round.SubTotal%100)
 		b.writefln("%-38s%8s", "  Sous-total", subtotal)
 		b.writeln(strings.Repeat("-", 48))
@@ -172,13 +188,14 @@ func (p *Printer) PrintStats(stats models.PeriodStats, periodLabel string) error
 	b := &printBuf{}
 
 	b.write(cmdInit)
+	b.write(cmdCodePage)
 
 	// Header
 	b.write(cmdAlignCenter)
 	b.write(cmdBoldOn)
-	b.writeln(p.barName)
+	b.writeln(toCP850(p.barName))
 	b.write(cmdBoldOff)
-	b.writeln(periodLabel)
+	b.writeln(toCP850(periodLabel))
 	b.write(cmdAlignLeft)
 	b.writeln(strings.Repeat("-", 48))
 
