@@ -29,7 +29,7 @@ func getPeriod(key string) statsPeriod {
 	case "month":
 		from := time.Date(today.Year(), today.Month(), 1, 0, 0, 0, 0, today.Location())
 		return statsPeriod{"Ce mois", from, today}
-		default:
+	default:
 		return statsPeriod{"Aujourd'hui", today, today}
 	}
 }
@@ -50,11 +50,11 @@ func (h *Handler) PageStats(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h.render(w, "stats.html", templateData{
-		Title:     "Stats",
-		ShowNav:   true,
-		ActiveNav: "stats",
-		IsAdmin:   true,
-		Stats:     &stats,
+		Title:        "Stats",
+		ShowNav:      true,
+		ActiveNav:    "stats",
+		IsAdmin:      true,
+		Stats:        &stats,
 		ActivePeriod: periodKey,
 	})
 }
