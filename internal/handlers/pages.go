@@ -1,0 +1,160 @@
+package handlers
+
+import (
+	"html/template"
+	"net/http"
+	"strconv"
+
+	"ardoise/internal/db"
+)
+
+func (h *Handler) PageSetup(w http.ResponseWriter, r *http.Request) {
+	waiters, err := db.GetWaiters(h.db)
+	if err != nil {
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	t, err := template.ParseFiles("web/templates/setup.html")
+	if err != nil {
+		http.Error(w, "template error: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	t.ExecuteTemplate(w, "setup.html", templateData{
+		BarName: h.barName,
+		Waiters: waiters,
+	})
+}
+
+func (h *Handler) PostSetup(w http.ResponseWriter, r *http.Request) {
+	waiterIdStr := r.FormValue("waiter_id")
+	if _, err := strconv.Atoi(waiterIdStr); err != nil {
+		http.Redirect(w, r, "/setup", http.StatusSeeOther)
+		return
+	}
+
+	http.SetCookie(w, &http.Cookie{
+		Name:     waiterCookie,
+		Value:    waiterIdStr,
+		Path:     "/",
+		MaxAge:   86400 * 7,
+		HttpOnly: true,
+		SameSite: http.SameSiteLaxMode,
+	})
+	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
+func (h *Handler) PageTabs(w http.ResponseWriter, r *http.Request) {
+	if _, ok := getWaiterIdFromCookie(r); !ok {
+		http.Redirect(w, r, "/setup", http.StatusSeeOther)
+		return
+	}
+
+	tabs, err := db.GetActiveTabs(h.db)
+	if err != nil {
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	waiters, err := db.GetWaiters(h.db)
+	if err != nil {
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return
+	}
+
+	activeWaiterId, _ := getWaiterIdFromCookie(r)
+
+	h.render(w, "tabs.html", templateData{
+		Title:          "Ardoises",
+		Tabs:           tabs,
+		Waiters:        waiters,
+		ActiveWaiterId: activeWaiterId,
+		IsAdmin:        h.getIsAdmin(r),
+	})
+}
+
+func (h *Handler) PageTab(w http.ResponseWriter, r *http.Request) {
+	idStr := r.PathValue("id")
+	tabId, err := strconv.Atoi(idStr)
+	if err != nil {
+		http.Error(w, "identifiant invalide", http.StatusBadRequest)
+		return
+	}
+
+	tab, err := db.GetTab(h.db, tabId)
+	if err != nil {
+		http.Error(w, "ardoise introuvable", http.StatusNotFound)
+		return
+	}
+
+	h.render(w, "tab.html", templateData{
+		Title:      tab.Name,
+		BackURL:    "/",
+		Tab:        tab,
+		IsAdmin:    h.getIsAdmin(r),
+		HasPrinter: h.printer != nil,
+	})
+}
+
+func (h *Handler) PageNewRound(w http.ResponseWriter, r *http.Request) {
+	idStr := r.PathValue("id")
+	tabId, err := strconv.Atoi(idStr)
+	if err != nil {
+		http.Error(w, "identifiant invalide", http.StatusBadRequest)
+		return
+	}
+
+	tab, err := db.GetTab(h.db, tabId)
+	if err != nil {
+		http.Error(w, "ardoise introuvable", http.StatusNotFound)
+		return
+	}
+
+	categories, err := db.GetCategories(h.db)
+	if err != nil {
+		http.Error(w, "erreur serveur", http.StatusInternalServerError)
+		return
+	}
+
+	waiters, err := db.GetWaiters(h.db)
+	if err != nil {
+		http.Error(w, "erreur serveur", http.StatusInternalServerError)
+		return
+	}
+
+	var activeCatId int
+	var subCategories any
+	var items any
+	if len(categories) > 0 {
+		activeCatId = categories[0].Id
+		items, err = db.GetItems(h.db, &activeCatId, nil, false)
+		if err != nil {
+			http.Error(w, "erreur serveur", http.StatusInternalServerError)
+			return
+		}
+
+		subCategories, err = db.GetSubCategories(h.db, activeCatId)
+		if err != nil {
+			http.Error(w, "erreur serveur", http.StatusInternalServerError)
+			return
+		}
+	}
+
+	activeWaiterId, _ := getWaiterIdFromCookie(r)
+
+	h.render(w, "round.html", templateData{
+		Title:          "Nouvelle tournée",
+		BackURL:        "/tabs/" + idStr,
+		WithBasket:     true,
+		Tab:            tab,
+		Categories:     categories,
+		SubCategories:  subCategories,
+		Waiters:        waiters,
+		Items:          items,
+		ActiveCatId:    activeCatId,
+		ActiveWaiterId: activeWaiterId,
+		IsAdmin:        h.getIsAdmin(r),
+	})
+}

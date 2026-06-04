@@ -1,0 +1,74 @@
+package handlers
+
+import (
+	"fmt"
+	"html/template"
+	"log/slog"
+	"net/http"
+	"time"
+)
+
+type templateData struct {
+	Title          string
+	BarName        string
+	BackURL        string
+	Tabs           any
+	Tab            any
+	Waiters        any
+	Categories     any
+	SubCategories  any
+	SubCatBar      any
+	Items          any
+	ActiveCatId    int
+	ActiveSubCatId int
+	ActiveWaiterId int
+	WithBasket     bool
+	IsAdmin        bool
+	HasPrinter     bool
+}
+
+var baseTmpl *template.Template
+
+func InitTemplates() error {
+	funcMap := template.FuncMap{
+		"formatPrice": func(cents int) string {
+			return fmt.Sprintf("%d.%02d €", cents/100, cents%100)
+		},
+		"formatTime": func(t time.Time) string {
+			return t.Format("15:04")
+		},
+	}
+
+	var err error
+	baseTmpl, err = template.New("").Funcs(funcMap).ParseFiles("web/templates/base.html")
+	if err != nil {
+		return fmt.Errorf("failed to parse base template: %w", err)
+	}
+
+	_, err = baseTmpl.ParseGlob("web/templates/fragments/*.html")
+	if err != nil {
+		return fmt.Errorf("failed to parse fragment templates: %w", err)
+	}
+
+	return nil
+}
+
+func (h *Handler) render(w http.ResponseWriter, name string, data templateData) {
+	data.BarName = h.barName
+	t, err := baseTmpl.Clone()
+	if err != nil {
+		http.Error(w, "template error: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	t, err = t.ParseFiles("web/templates/" + name)
+	if err != nil {
+		http.Error(w, "template error: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	if err := t.ExecuteTemplate(w, name, data); err != nil {
+		slog.Error("template error rendering %s", name, err)
+	}
+}
