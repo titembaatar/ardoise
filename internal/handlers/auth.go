@@ -6,7 +6,6 @@ import (
 
 func (h *Handler) basicAuth(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		// FIXME: if password is empty, auth is skipped for dev
 		if h.adminPassword == "" {
 			next(w, r)
 			return
