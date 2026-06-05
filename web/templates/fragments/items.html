@@ -1,38 +1,82 @@
 {{define "items-fragment"}}
 {{if .SubCategories}}
 <div class="cat-bar" id="subcat-bar">
+    <button class="cat-btn active"
+        hx-get="/fragments/items?category_id={{.ActiveCatId}}"
+        hx-target="#items-section"
+        hx-swap="innerHTML"
+        onclick="setActiveCategory(this)"
+        data-cat-id="{{.ActiveCatId}}">
+        Tous
+    </button>
     {{range .SubCategories}}
-    <button class="cat-btn {{if eq .Id $.ActiveSubCatId}}active{{end}}"
+    <button class="cat-btn"
         hx-get="/fragments/items/filter?category_id={{$.ActiveCatId}}&sub_cat_id={{.Id}}"
         hx-target="#items-wrapper"
         hx-swap="innerHTML"
-        onclick="setActiveSubCategory(this)">
+        onclick="setActiveSubCategory(this)"
+        data-sub-cat-id="{{.Id}}">
         {{.Name}}
     </button>
     {{end}}
 </div>
 {{end}}
 
-<div id="items-wrapper" class="article-list">
+<div id="items-wrapper">
     {{template "items-only" .}}
 </div>
 {{end}}
 
 {{define "items-only"}}
 {{if .Items}}
-{{range .Items}}
-<div class="article-row">
-    <span class="article-name">{{.Name}}</span>
-    <span class="article-price text-mono">{{formatPrice .Price}}</span>
-    <div class="article-controls">
-        <button class="qty-btn"
-            onclick="updateQty({{.Id}}, {{.Name | js}}, {{.Price}}, -1)">−</button>
-        <span class="qty-display zero" id="qty-{{.Id}}">0</span>
-        <button class="qty-btn"
-            onclick="updateQty({{.Id}}, {{.Name | js}}, {{.Price}}, 1)">+</button>
+<div class="article-list">
+    {{range .Items}}
+    {{$item := .}}
+    <div class="article-row {{if $item.Variants}}has-variants{{end}}" id="article-{{$item.Id}}">
+        {{if $item.Variants}}
+        {{$default := defaultVariant $item.Variants}}
+        <div class="article-main" style="display:flex;align-items:center;width:100%;">
+            <span class="article-name" onclick="toggleVariantExpand({{$item.Id}})" style="cursor:pointer;flex:1;">
+                {{$item.Name}} <i class="ph ph-caret-down" style="font-size:0.75rem;color:var(--text-dim);" id="expand-icon-{{$item.Id}}"></i>
+            </span>
+            <span class="article-price">{{formatPrice $item.Price}}</span>
+            {{if $default}}
+            <div class="article-controls">
+                <button class="qty-btn" onclick="updateQty({{$item.Id}}, {{$default.Id}}, {{variantLabel $item.Name $default.Name | js}}, {{variantPrice $default $item.Price}}, -1)">−</button>
+                <span class="qty-display zero" id="qty-{{$item.Id}}-{{$default.Id}}">0</span>
+                <button class="qty-btn" onclick="updateQty({{$item.Id}}, {{$default.Id}}, {{variantLabel $item.Name $default.Name | js}}, {{variantPrice $default $item.Price}}, 1)">+</button>
+            </div>
+            {{end}}
+        </div>
+        <div id="variant-expand-{{$item.Id}}" style="display:none;width:100%;">
+            {{range $item.Variants}}
+            {{if not .IsDefault}}
+            <div class="variant-expand-row">
+                <span class="variant-expand-name">
+                    {{.Name}}
+                    {{if .Price}}<span class="text-mono" style="font-size:0.8rem;">· {{formatPrice .Price}}</span>{{end}}
+                </span>
+                <div class="article-controls">
+                    <button class="qty-btn" onclick="updateQty({{$item.Id}}, {{.Id}}, {{variantLabel $item.Name .Name | js}}, {{variantPrice . $item.Price}}, -1)">−</button>
+                    <span class="qty-display zero" id="qty-{{$item.Id}}-{{.Id}}">0</span>
+                    <button class="qty-btn" onclick="updateQty({{$item.Id}}, {{.Id}}, {{variantLabel $item.Name .Name | js}}, {{variantPrice . $item.Price}}, 1)">+</button>
+                </div>
+            </div>
+            {{end}}
+            {{end}}
+        </div>
+        {{else}}
+        <span class="article-name">{{$item.Name}}</span>
+        <span class="article-price">{{formatPrice $item.Price}}</span>
+        <div class="article-controls">
+            <button class="qty-btn" onclick="updateQty({{$item.Id}}, null, {{$item.Name | js}}, {{$item.Price}}, -1)">−</button>
+            <span class="qty-display zero" id="qty-{{$item.Id}}-0">0</span>
+            <button class="qty-btn" onclick="updateQty({{$item.Id}}, null, {{$item.Name | js}}, {{$item.Price}}, 1)">+</button>
+        </div>
+        {{end}}
     </div>
+    {{end}}
 </div>
-{{end}}
 {{else}}
 <div class="empty">
     <div class="empty-icon"><i class="ph ph-wine"></i></div>

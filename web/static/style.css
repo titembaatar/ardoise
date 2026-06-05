@@ -133,6 +133,16 @@ button {
   }
 }
 
+.card.has-variants {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.admin-item-card {
+  flex-direction: column;
+  align-items: stretch;
+}
+
 .card-name {
   font-size: 1rem;
   font-weight: 600;
@@ -150,6 +160,13 @@ button {
   font-size: 1.1rem;
   color: var(--accent);
   font-weight: 500;
+}
+
+.item-view {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
 }
 
 .empty {
@@ -587,6 +604,16 @@ button {
   font-weight: 600;
 }
 
+.article-main {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.article-main .article-name {
+  flex: 1;
+}
+
 .article-list {
   display: flex;
   flex-direction: column;
@@ -603,6 +630,11 @@ button {
   border-radius: var(--radius);
   padding: 12px 14px;
   min-height: var(--tap);
+}
+
+.article-row.has-variants {
+  flex-direction: column;
+  align-items: stretch;
 }
 
 .article-name {
@@ -826,4 +858,23 @@ button {
 
 .variant-row:last-child {
   border-bottom: none;
+}
+
+.variant-expand-row {
+  display: flex;
+  align-items: center;
+  padding: 6px 0;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.variant-expand-row:first-child {
+  margin-top: 4px;
+}
+
+.variant-expand-name {
+  flex: 1;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  padding-left: 8px;
 }

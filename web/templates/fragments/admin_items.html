@@ -115,25 +115,24 @@
     let _pendingSubCatRestore = null;
     let _pendingSubCatBarRestore = null;
 
-        document.addEventListener('htmx:afterRequest', (e) => {
-            const form = e.detail.elt;
-            if (form.tagName !== 'FORM') return;
-            if (!e.detail.successful) return;
-            if (!form.action.endsWith('/api/items')) return;
+    document.addEventListener('htmx:afterRequest', (e) => {
+        const form = e.detail.elt;
+        if (form.tagName !== 'FORM') return;
+        if (!e.detail.successful) return;
+        if (!form.action.endsWith('/api/items')) return;
 
-            const catSelect = document.getElementById('admin-cat-select');
-            _pendingCatRestore = catSelect ? catSelect.value : '';
-            _pendingSubCatRestore = document.getElementById('admin-sub-cat-select')?.value || '';
-            const activeSubCat = document.querySelector('#admin-subcat-bar .cat-btn.active');
-            _pendingSubCatBarRestore = activeSubCat ? activeSubCat.dataset.subCatId : null;
-            e.detail.elt.reset();
+        const catSelect = document.getElementById('admin-cat-select');
+        _pendingCatRestore = catSelect ? catSelect.value : '';
+        _pendingSubCatRestore = document.getElementById('admin-sub-cat-select')?.value || '';
+        const activeSubCat = document.querySelector('#admin-subcat-bar .cat-btn.active');
+        _pendingSubCatBarRestore = activeSubCat ? activeSubCat.dataset.subCatId : null;
+        e.detail.elt.reset();
 
-            const activeCat = document.querySelector('#admin-cat-bar .cat-btn.active');
-            if (activeSubCat && activeSubCat.dataset.subCatId) {
-                htmx.trigger(activeSubCat, 'click');
-            } else if (activeCat) {
-                activeCat.click();
-            }
+        const activeCat = document.querySelector('#admin-cat-bar .cat-btn.active');
+        if (activeSubCat && activeSubCat.dataset.subCatId) {
+            htmx.trigger(activeSubCat, 'click');
+        } else if (activeCat) {
+            activeCat.click();
         }
     });
 
@@ -190,7 +189,8 @@
 {{define "admin-items-list"}}
 <div class="card-list" style="margin-bottom:0;">
     {{range .Items}}
-    <div class="card {{if not .Available}}dimmed{{end}}" id="item-{{.Id}}">
+    {{$item := .}}
+        <div class="card admin-item-card {{if not .Available}}dimmed{{end}}" id="item-{{.Id}}">
         <div class="item-view" style="display:flex;justify-content:space-between;align-items:center;width:100%;">
             <div>
                 <div class="card-name {{if not .Available}}text-dim{{end}}">{{.Name}}</div>
@@ -232,7 +232,7 @@
                     </button>
                     {{if not .IsDefault}}
                     <button class="btn-icon-sm"
-                        hx-patch="/api/admin/items/{{$.Id}}/variants/{{.Id}}/default"
+                        hx-patch="/api/admin/items/{{$item.Id}}/variants/{{.Id}}/default"
                         hx-swap="none"
                         hx-on::after-request="refreshAdminItems()"
                         title="Définir par défaut">
@@ -240,15 +240,15 @@
                     </button>
                     {{else}}
                     <button class="btn-icon-sm"
-                        hx-delete="/api/admin/items/{{$.Id}}/variants/default"
+                        hx-delete="/api/admin/items/{{$item.Id}}/variants/default"
                         hx-swap="none"
                         hx-on::after-request="refreshAdminItems()"
                         title="Retirer le défaut">
-                        <i class="ph ph-star-fill" style="color:var(--accent);"></i>
+                        <i class="ph ph-star" style="color:var(--accent);"></i>
                     </button>
                     {{end}}
                     <button class="btn-icon-sm danger"
-                        hx-delete="/api/admin/items/{{$.Id}}/variants/{{.Id}}"
+                        hx-delete="/api/admin/items/{{$item.Id}}/variants/{{.Id}}"
                         hx-confirm="Supprimer {{.Name}} ?"
                         hx-swap="none"
                         hx-on::after-request="refreshAdminItems()">
@@ -257,7 +257,7 @@
                 </div>
                 <div class="variant-edit" id="variant-edit-{{.Id}}" style="display:none;">
                     <form style="display:flex;gap:8px;padding:6px 0;"
-                        hx-patch="/api/admin/items/{{$.Id}}/variants/{{.Id}}"
+                        hx-patch="/api/admin/items/{{$item.Id}}/variants/{{.Id}}"
                         hx-swap="none"
                         hx-on::after-request="handleVariantUpdate(event, {{.Id}})">
                         <input type="text" name="name" value="{{.Name}}"
@@ -278,22 +278,28 @@
         </div>
         {{end}}
 
-        <button class="btn-icon-sm" style="margin-top:6px;"
-            onclick="toggleVariantAdd({{.Id}})" title="Ajouter un variant">
-            <i class="ph ph-plus"></i>
-        </button>
-        <form id="variant-add-{{.Id}}" style="display:none;gap:8px;padding:6px 0;margin-top:4px;"
-            hx-post="/api/admin/items/{{.Id}}/variants"
-            hx-swap="none"
-            hx-on::after-request="handleVariantAdd(event, {{.Id}})">
-            <input type="text" name="name" placeholder="Nouveau variant"
-            class="field-inline" style="height:34px;font-size:0.85rem;" required>
-            <input type="number" name="price" placeholder="Prix (vide = item)"
-            class="field-inline" style="height:34px;font-size:0.85rem;max-width:120px;">
-            <button type="submit" class="btn btn-primary btn-sm">
-                <i class="ph ph-plus"></i>
+        <div style="margin-top:8px;">
+            <button class="btn btn-ghost btn-sm"
+                style="width:100%;justify-content:center;"
+                onclick="toggleVariantAdd({{$item.Id}})">
+                <i class="ph ph-plus"></i> Ajouter un variant
             </button>
-        </form>
+            <form id="variant-add-{{$item.Id}}"
+                style="display:none;flex-direction:column;gap:8px;margin-top:8px;"
+                hx-post="/api/admin/items/{{$item.Id}}/variants"
+                hx-swap="none"
+                hx-on::after-request="handleVariantAdd(event, {{$item.Id}})">
+                <div style="display:flex;gap:8px;">
+                    <input type="text" name="name" placeholder="Nom du variant"
+                    class="field-inline" style="height:34px;font-size:0.85rem;" required>
+                    <input type="number" name="price" placeholder="Prix (vide = item)"
+                    class="field-inline" style="height:34px;font-size:0.85rem;max-width:120px;">
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i class="ph ph-check"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
         <div class="item-edit" style="display:none;width:100%;">
             <form style="display:flex;flex-direction:column;gap:8px;padding-top:10px;"
                 hx-patch="/api/admin/items/{{.Id}}"
@@ -349,6 +355,13 @@
         }
     }
 
+    function toggleVariantAdd(id) {
+        const form = document.getElementById('variant-add-' + id);
+        const isOpen = form.style.display !== 'none';
+        form.style.display = isOpen ? 'none' : 'flex';
+        form.style.flexDirection = 'column';
+    }
+
     function toggleVariantEdit(id) {
         const display = document.getElementById('variant-display-' + id);
         const edit = document.getElementById('variant-edit-' + id);
@@ -361,12 +374,6 @@
         if (!e.detail.successful) return;
         toggleVariantEdit(id);
         refreshAdminItems();
-    }
-
-    function toggleVariantAdd(id) {
-        const form = document.getElementById('variant-add-' + id);
-        const isOpen = form.style.display !== 'none';
-        form.style.display = isOpen ? 'none' : 'flex';
     }
 
     function handleVariantAdd(e, itemId) {
