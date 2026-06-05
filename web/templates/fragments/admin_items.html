@@ -210,7 +210,7 @@
                 <button class="btn-icon danger"
                     hx-delete="/api/admin/items/{{.Id}}"
                     hx-confirm="Supprimer {{.Name}} ?"
-                    hx-on::after-request="refreshAdminItems()">
+                    hx-on::after-request="if(event.detail.failed) alert(event.detail.xhr.responseText); else refreshAdminItems()">
                     <i class="ph ph-trash"></i>
                 </button>
             </div>

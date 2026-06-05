@@ -66,7 +66,14 @@
             {{end}}
         </div>
         {{else}}
-        <span class="article-name">{{$item.Name}}</span>
+        <span class="article-name"
+            {{if hasNonDefaultVariants $item.Variants}}onclick="toggleVariantExpand({{$item.Id}})" style="cursor:pointer;"{{end}}
+            style="flex:1;">
+            {{$item.Name}}
+            {{if hasNonDefaultVariants $item.Variants}}
+            <i class="ph ph-caret-down" style="font-size:0.75rem;color:var(--text-dim);" id="expand-icon-{{$item.Id}}"></i>
+            {{end}}
+        </span>
         <span class="article-price">{{formatPrice $item.Price}}</span>
         <div class="article-controls">
             <button class="qty-btn" onclick="updateQty({{$item.Id}}, null, {{$item.Name | js}}, {{$item.Price}}, -1)">−</button>
