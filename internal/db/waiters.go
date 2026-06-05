@@ -8,7 +8,7 @@ import (
 )
 
 func GetWaiters(db *sql.DB) ([]models.Waiter, error) {
-	rows, err := db.Query("SELECT id, name, is_admin FROM waiters")
+	rows, err := db.Query("SELECT id, name, is_admin, sort_alpha FROM waiters")
 	if err != nil {
 		return nil, fmt.Errorf("failed to select waiters: %w", err)
 	}
@@ -17,7 +17,7 @@ func GetWaiters(db *sql.DB) ([]models.Waiter, error) {
 	waiters := []models.Waiter{}
 	for rows.Next() {
 		var t models.Waiter
-		err := rows.Scan(&t.Id, &t.Name, &t.IsAdmin)
+		err := rows.Scan(&t.Id, &t.Name, &t.IsAdmin, &t.SortAlpha)
 		if err != nil {
 			return nil, fmt.Errorf("failed to scan rows: %w", err)
 		}
@@ -28,8 +28,9 @@ func GetWaiters(db *sql.DB) ([]models.Waiter, error) {
 
 func GetWaiter(db *sql.DB, id int) (models.Waiter, error) {
 	var w models.Waiter
-	err := db.QueryRow("SELECT id, name, is_admin FROM waiters WHERE id = ?", id).
-		Scan(&w.Id, &w.Name, &w.IsAdmin)
+	err := db.QueryRow(
+		"SELECT id, name, is_admin, sort_alpha FROM waiters WHERE id = ?", id,
+	).Scan(&w.Id, &w.Name, &w.IsAdmin, &w.SortAlpha)
 	if err == sql.ErrNoRows {
 		return models.Waiter{}, fmt.Errorf("waiter %d not found", id)
 	}
@@ -58,4 +59,14 @@ func CreateWaiter(db *sql.DB, name string, isAdmin bool) (models.Waiter, error) 
 		Name:    name,
 		IsAdmin: isAdmin,
 	}, nil
+}
+
+func ToggleWaiterSortAlpha(db *sql.DB, id int) error {
+	_, err := db.Exec(
+		"UPDATE waiters SET sort_alpha = NOT sort_alpha WHERE id = ?", id,
+	)
+	if err != nil {
+		return fmt.Errorf("failed to toggle sort_alpha for waiter %d: %w", id, err)
+	}
+	return nil
 }

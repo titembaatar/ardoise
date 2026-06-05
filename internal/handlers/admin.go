@@ -67,7 +67,7 @@ func (h *Handler) FragmentAdminCategories(w http.ResponseWriter, r *http.Request
 }
 
 func (h *Handler) FragmentAdminItems(w http.ResponseWriter, r *http.Request) {
-	items, err := db.GetItems(h.db, nil, nil, true)
+	items, err := db.GetItems(h.db, nil, nil, true, true)
 	if err != nil {
 		slog.Error("failed to fetch items", "error", err)
 		http.Error(w, "failed to fetch items", http.StatusInternalServerError)
@@ -131,7 +131,7 @@ func (h *Handler) FragmentAdminItemsFilter(w http.ResponseWriter, r *http.Reques
 		activeSubCatId = id
 	}
 
-	items, err := db.GetItems(h.db, categoryId, subCatId, true)
+	items, err := db.GetItems(h.db, categoryId, subCatId, true, true)
 	if err != nil {
 		slog.Error("failed to fetch items", "error", err)
 		http.Error(w, "failed to fetch items", http.StatusInternalServerError)

@@ -295,3 +295,19 @@ func (h *Handler) ClearVariantDefault(w http.ResponseWriter, r *http.Request) {
 
 	w.WriteHeader(http.StatusNoContent)
 }
+
+func (h *Handler) ToggleWaiterSortAlpha(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "invalid id", http.StatusBadRequest)
+		return
+	}
+
+	if err := db.ToggleWaiterSortAlpha(h.db, id); err != nil {
+		slog.Error("failed to toggle sort alpha", "id", id, "error", err)
+		http.Error(w, "failed to toggle sort", http.StatusInternalServerError)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}

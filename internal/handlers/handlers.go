@@ -89,6 +89,7 @@ func (h *Handler) registerAdminRoutes(mux *http.ServeMux) {
 
 	// waiters
 	mux.HandleFunc("POST /api/admin/waiters/{id}/toggle", h.basicAuth(h.ToggleWaiter))
+	mux.HandleFunc("POST /api/admin/waiters/{id}/toggle-sort", h.basicAuth(h.ToggleWaiterSortAlpha))
 	mux.HandleFunc("DELETE /api/admin/waiters/{id}", h.basicAuth(h.AdminDeleteWaiter))
 
 	// categories

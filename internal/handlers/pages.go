@@ -131,7 +131,7 @@ func (h *Handler) PageNewRound(w http.ResponseWriter, r *http.Request) {
 	var items any
 	if len(categories) > 0 {
 		activeCatId = categories[0].Id
-		items, err = db.GetItems(h.db, &activeCatId, nil, false)
+		items, err = db.GetItems(h.db, &activeCatId, nil, false, h.getSortAlpha(r))
 		if err != nil {
 			http.Error(w, "erreur serveur", http.StatusInternalServerError)
 			return

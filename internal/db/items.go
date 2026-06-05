@@ -69,7 +69,7 @@ func GetAllSubCategories(db *sql.DB) ([]models.SubCategory, error) {
 	return subCategories, rows.Err()
 }
 
-func GetItems(db *sql.DB, categoryId *int, subCatId *int, includeUnavailable bool) ([]models.Item, error) {
+func GetItems(db *sql.DB, categoryId *int, subCatId *int, includeUnavailable bool, sortAlpha bool) ([]models.Item, error) {
 	query := `SELECT i.id, i.name, i.category_id, c.name, i.sub_cat_id, sc.name,
 	i.price, i.available
 	FROM items i
@@ -92,6 +92,9 @@ func GetItems(db *sql.DB, categoryId *int, subCatId *int, includeUnavailable boo
 	}
 	if len(conditions) > 0 {
 		query += " WHERE " + strings.Join(conditions, " AND ")
+	}
+	if sortAlpha {
+		query += " ORDER BY i.name ASC"
 	}
 
 	rows, err := db.Query(query, args...)

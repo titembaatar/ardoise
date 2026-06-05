@@ -8,6 +8,20 @@ import (
 	"ardoise/internal/db"
 )
 
+func (h *Handler) getSortAlpha(r *http.Request) bool {
+	id, ok := getWaiterIdFromCookie(r)
+	if !ok {
+		return true
+	}
+
+	waiter, err := db.GetWaiter(h.db, id)
+	if err != nil {
+		return true
+	}
+
+	return waiter.SortAlpha
+}
+
 func (h *Handler) FragmentItems(w http.ResponseWriter, r *http.Request) {
 	catIdStr := r.URL.Query().Get("category_id")
 	catId, err := strconv.Atoi(catIdStr)
@@ -16,7 +30,7 @@ func (h *Handler) FragmentItems(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	items, err := db.GetItems(h.db, &catId, nil, false)
+	items, err := db.GetItems(h.db, &catId, nil, false, h.getSortAlpha(r))
 	if err != nil {
 		http.Error(w, "erreur serveur", http.StatusInternalServerError)
 		return
@@ -59,7 +73,7 @@ func (h *Handler) FragmentItemsFiltered(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	items, err := db.GetItems(h.db, &catId, &subCatId, false)
+	items, err := db.GetItems(h.db, &catId, &subCatId, false, h.getSortAlpha(r))
 	if err != nil {
 		http.Error(w, "erreur serveur", http.StatusInternalServerError)
 		return
