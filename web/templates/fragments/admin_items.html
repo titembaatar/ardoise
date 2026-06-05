@@ -203,13 +203,13 @@
                 </button>
                 <button class="btn-icon {{if .Available}}active{{end}}"
                     hx-post="/api/admin/items/{{.Id}}/toggle"
-                    hx-on::after-request="document.querySelector('#admin-cat-bar .cat-btn.active').click()">
+                    hx-on::after-request="refreshAdminItems()">
                     {{if .Available}}<i class="ph ph-check"></i>{{else}}<i class="ph ph-x"></i>{{end}}
                 </button>
                 <button class="btn-icon danger"
                     hx-delete="/api/admin/items/{{.Id}}"
                     hx-confirm="Supprimer {{.Name}} ?"
-                    hx-on::after-request="document.querySelector('#admin-cat-bar .cat-btn.active').click()">
+                    hx-on::after-request="refreshAdminItems()">
                     <i class="ph ph-trash"></i>
                 </button>
             </div>
@@ -256,6 +256,17 @@
     function handleItemUpdate(e, id) {
         if (!e.detail.successful) return;
         document.querySelector('#admin-cat-bar .cat-btn.active').click();
+    }
+
+    function refreshAdminItems() {
+        const activeSubCat = document.querySelector('#admin-subcat-bar .cat-btn.active');
+        const activeCat = document.querySelector('#admin-cat-bar .cat-btn.active');
+
+        if (activeSubCat && activeSubCat.dataset.subCatId) {
+            htmx.trigger(activeSubCat, 'click');
+        } else if (activeCat) {
+            activeCat.click();
+        }
     }
 </script>
 {{end}}
