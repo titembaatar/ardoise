@@ -10,7 +10,7 @@
             <button class="btn-icon {{if .IsAdmin}}active{{end}}"
                 hx-post="/api/admin/waiters/{{.Id}}/toggle"
                 hx-on::after-request="document.querySelector('.cat-btn.active').click()">
-                {{if .IsAdmin}}<i class="ph ph-user-gear"></i>{{else}}<i class="ph ph-user-gear"></i>{{end}}
+                <i class="ph ph-user-gear"></i>
             </button>
             <button class="btn-icon {{if .SortAlpha}}active{{end}}"
                 hx-post="/api/admin/waiters/{{.Id}}/toggle-sort"
