@@ -810,3 +810,20 @@ button {
   font-size: 1.2rem;
   line-height: 1;
 }
+
+/* ============================================================
+   VARIANTS (admin)
+   ============================================================ */
+.variant-list {
+  border-top: 1px solid var(--border);
+  margin-top: 8px;
+  padding-top: 4px;
+}
+
+.variant-row {
+  border-bottom: 1px solid var(--border);
+}
+
+.variant-row:last-child {
+  border-bottom: none;
+}
