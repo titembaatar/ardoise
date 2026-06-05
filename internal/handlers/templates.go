@@ -53,6 +53,23 @@ func InitTemplates() error {
 		"inc": func(i int) int {
 			return i + 1
 		},
+		"defaultVariant": func(variants []models.ItemVariant) *models.ItemVariant {
+			for i := range variants {
+				if variants[i].IsDefault {
+					return &variants[i]
+				}
+			}
+			return nil
+		},
+		"variantPrice": func(v *models.ItemVariant, itemPrice int) int {
+			if v.Price != nil {
+				return *v.Price
+			}
+			return itemPrice
+		},
+		"variantLabel": func(itemName, variantName string) string {
+			return itemName + " " + variantName
+		},
 	}
 
 	var err error
