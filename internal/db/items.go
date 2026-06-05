@@ -218,7 +218,7 @@ func GetVariants(db *sql.DB, itemId int) ([]models.ItemVariant, error) {
 	rows, err := db.Query(
 		`SELECT id, item_id, name, price, is_default
 		FROM item_variants WHERE item_id = ?
-		ORDER BY is_default DESC, id ASC`,
+		ORDER BY is_default DESC, name ASC`,
 		itemId,
 	)
 	if err != nil {
