@@ -65,7 +65,7 @@ func (h *Handler) ListItems(w http.ResponseWriter, r *http.Request) {
 		subCatId = &id
 	}
 
-	items, err := db.GetItems(h.db, categoryId, subCatId, false)
+	items, err := db.GetItems(h.db, categoryId, subCatId, false, true)
 	if err != nil {
 		slog.Error("failed to fetch items", "error", err)
 		http.Error(w, "failed to fetch items", http.StatusInternalServerError)

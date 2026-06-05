@@ -14,7 +14,7 @@ func ExportItems(db *sql.DB, w io.Writer) error {
 	cw := csv.NewWriter(w)
 	cw.Write([]string{"name", "category", "subcategory", "price", "variant", "variant_price", "is_default"})
 
-	items, err := GetItems(db, nil, nil, true)
+	items, err := GetItems(db, nil, nil, true, true)
 	if err != nil {
 		return fmt.Errorf("failed to get items: %w", err)
 	}
