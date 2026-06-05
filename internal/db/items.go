@@ -70,7 +70,8 @@ func GetAllSubCategories(db *sql.DB) ([]models.SubCategory, error) {
 }
 
 func GetItems(db *sql.DB, categoryId *int, subCatId *int, includeUnavailable bool) ([]models.Item, error) {
-	query := `SELECT i.id, i.name, i.category_id, c.name, i.sub_cat_id, sc.name, i.price, i.available
+	query := `SELECT i.id, i.name, i.category_id, c.name, i.sub_cat_id, sc.name,
+	i.price, i.available
 	FROM items i
 	JOIN categories c ON c.id = i.category_id
 	LEFT JOIN sub_categories sc ON sc.id = i.sub_cat_id`
@@ -129,7 +130,23 @@ func GetItems(db *sql.DB, categoryId *int, subCatId *int, includeUnavailable boo
 
 		items = append(items, t)
 	}
-	return items, rows.Err()
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	rows.Close()
+
+	for i, item := range items {
+		variants, err := GetVariants(db, item.Id)
+		if err != nil {
+			return nil, fmt.Errorf("failed to get variants for item %d: %w", item.Id, err)
+		}
+
+		items[i].Variants = variants
+	}
+
+	return items, nil
 }
 
 func CreateCategory(db *sql.DB, name string) (models.Category, error) {
@@ -192,4 +209,103 @@ func CreateItem(db *sql.DB, name string, categoryId int, subCatId *int, price in
 		Price:      price,
 		Available:  true,
 	}, nil
+}
+
+func GetVariants(db *sql.DB, itemId int) ([]models.ItemVariant, error) {
+	rows, err := db.Query(
+		`SELECT id, item_id, name, price, is_default
+		FROM item_variants WHERE item_id = ?
+		ORDER BY is_default DESC, id ASC`,
+		itemId,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get variants: %w", err)
+	}
+	defer rows.Close()
+
+	var variants []models.ItemVariant
+	for rows.Next() {
+		var v models.ItemVariant
+		var price sql.NullInt64
+		if err := rows.Scan(&v.Id, &v.ItemId, &v.Name, &price, &v.IsDefault); err != nil {
+			return nil, fmt.Errorf("failed to scan variant: %w", err)
+		}
+
+		if price.Valid {
+			p := int(price.Int64)
+			v.Price = &p
+		}
+
+		variants = append(variants, v)
+	}
+
+	return variants, rows.Err()
+}
+
+func CreateVariant(db *sql.DB, itemId int, name string, price *int) (models.ItemVariant, error) {
+	result, err := db.Exec(
+		`INSERT INTO item_variants (item_id, name, price, is_default) VALUES (?, ?, ?, 0)`,
+		itemId, name, price,
+	)
+	if err != nil {
+		return models.ItemVariant{}, fmt.Errorf("failed to create variant: %w", err)
+	}
+
+	id, _ := result.LastInsertId()
+	return models.ItemVariant{
+		Id:        int(id),
+		ItemId:    itemId,
+		Name:      name,
+		Price:     price,
+		IsDefault: false,
+	}, nil
+}
+
+func UpdateVariant(db *sql.DB, variantId int, name string, price *int) error {
+	_, err := db.Exec(
+		`UPDATE item_variants SET name = ?, price = ? WHERE id = ?`,
+		name, price, variantId,
+	)
+	if err != nil {
+		return fmt.Errorf("failed to update variant: %w", err)
+	}
+
+	return nil
+}
+
+func DeleteVariant(db *sql.DB, variantId int) error {
+	_, err := db.Exec(`DELETE FROM item_variants WHERE id = ?`, variantId)
+	if err != nil {
+		return fmt.Errorf("failed to delete variant: %w", err)
+	}
+
+	return nil
+}
+
+func SetVariantDefault(db *sql.DB, itemId, variantId int) error {
+	tx, err := db.Begin()
+	if err != nil {
+		return fmt.Errorf("failed to begin transaction: %w", err)
+	}
+	defer tx.Rollback()
+
+	_, err = tx.Exec(
+		`UPDATE item_variants SET is_default = 0 WHERE item_id = ?`,
+		itemId,
+	)
+	if err != nil {
+		return fmt.Errorf("failed to clear defaults: %w", err)
+	}
+
+	if variantId > 0 {
+		_, err = tx.Exec(
+			`UPDATE item_variants SET is_default = 1 WHERE id = ? AND item_id = ?`,
+			variantId, itemId,
+		)
+		if err != nil {
+			return fmt.Errorf("failed to set default: %w", err)
+		}
+	}
+
+	return tx.Commit()
 }

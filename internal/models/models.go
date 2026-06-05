@@ -33,13 +33,15 @@ type Round struct {
 }
 
 type RoundItem struct {
-	Id        int
-	RoundId   int
-	ItemId    int
-	ItemName  string // denormalized snapshot, for history accuracy
-	Price     int    // cents, snapshot at order time
-	Quantity  int
-	LineTotal int // Price * Quantity
+	Id          int
+	RoundId     int
+	ItemId      int
+	ItemName    string // denormalized snapshot, for history accuracy
+	VariantId   *int
+	VariantName string
+	Price       int // cents, snapshot at order time
+	Quantity    int
+	LineTotal   int // Price * Quantity
 }
 
 type Item struct {
@@ -51,6 +53,15 @@ type Item struct {
 	SubCatName   string
 	Price        int  // cents
 	Available    bool // soft delete / out of stock toggle
+	Variants     []ItemVariant
+}
+
+type ItemVariant struct {
+	Id        int
+	ItemId    int
+	Name      string
+	Price     *int // nil = inherit item price
+	IsDefault bool
 }
 
 type ItemStat struct {

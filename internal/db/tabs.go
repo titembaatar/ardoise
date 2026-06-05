@@ -42,7 +42,10 @@ func GetTab(db *sql.DB, tabId int) (models.Tab, error) {
 	}
 
 	rows, err := db.Query(
-		"SELECT id, round_num, waiter_id, status, created_at, sub_total FROM rounds WHERE tab_id = ? ORDER BY round_num",
+		`SELECT id, round_num, waiter_id, status, created_at, sub_total
+		FROM rounds
+		WHERE tab_id = ?
+		ORDER BY round_num`,
 		tabId,
 	)
 	if err != nil {
@@ -60,7 +63,10 @@ func GetTab(db *sql.DB, tabId int) (models.Tab, error) {
 		}
 
 		itemRows, err := db.Query(
-			"SELECT id, item_id, item_name, price, quantity, line_total FROM round_items WHERE round_id = ?",
+			`SELECT id, item_id, item_name, variant_id, variant_name, price,
+			quantity, line_total
+			FROM round_items
+			WHERE round_id = ?`,
 			r.Id,
 		)
 		if err != nil {
@@ -70,12 +76,22 @@ func GetTab(db *sql.DB, tabId int) (models.Tab, error) {
 		r.Items = []models.RoundItem{}
 		for itemRows.Next() {
 			var item models.RoundItem
+			var variantId sql.NullInt64
 			item.RoundId = r.Id
-			err := itemRows.Scan(&item.Id, &item.ItemId, &item.ItemName, &item.Price, &item.Quantity, &item.LineTotal)
+			err := itemRows.Scan(
+				&item.Id, &item.ItemId, &item.ItemName,
+				&variantId, &item.VariantName,
+				&item.Price, &item.Quantity, &item.LineTotal,
+			)
 			if err != nil {
 				itemRows.Close()
 				return models.Tab{}, fmt.Errorf("failed to scan round item: %w", err)
 			}
+			if variantId.Valid {
+				id := int(variantId.Int64)
+				item.VariantId = &id
+			}
+
 			r.Items = append(r.Items, item)
 		}
 		itemRows.Close()

@@ -9,8 +9,9 @@ import (
 )
 
 type RoundInput struct {
-	ItemId   int `json:"item_id"`
-	Quantity int `json:"quantity"`
+	ItemId    int  `json:"item_id"`
+	VariantId *int `json:"variant_id"`
+	Quantity  int  `json:"quantity"`
 }
 
 func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.Round, error) {
@@ -45,16 +46,40 @@ func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.R
 			return models.Round{}, fmt.Errorf("failed to fetch item %d: %w", input.ItemId, err)
 		}
 
-		lineTotal := itemPrice * input.Quantity
-		subTotal += lineTotal
+		var variantId *int
+		var variantName string
+		effectivePrice := itemPrice
+
+		if input.VariantId != nil {
+			var vName string
+			var vPrice sql.NullInt64
+			err := tx.QueryRow(
+				"SELECT name, price FROM item_variants WHERE id = ? AND item_id = ?",
+				input.VariantId, input.ItemId,
+			).Scan(&vName, &vPrice)
+			if err != nil {
+				return models.Round{}, fmt.Errorf("failed to fetch variant %d: %w", *input.VariantId, err)
+			}
+
+			variantId = input.VariantId
+			variantName = vName
+			if vPrice.Valid {
+				effectivePrice = int(vPrice.Int64)
+			}
+		}
+
+		lineTotal := effectivePrice * input.Quantity
 
 		roundItems = append(roundItems, models.RoundItem{
-			ItemId:    input.ItemId,
-			ItemName:  itemName,
-			Price:     itemPrice,
-			Quantity:  input.Quantity,
-			LineTotal: lineTotal,
+			ItemId:      input.ItemId,
+			ItemName:    itemName,
+			VariantId:   variantId,
+			VariantName: variantName,
+			Price:       effectivePrice,
+			Quantity:    input.Quantity,
+			LineTotal:   lineTotal,
 		})
+		subTotal += lineTotal
 	}
 
 	result, err := tx.Exec(
@@ -72,8 +97,11 @@ func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.R
 
 	for i, item := range roundItems {
 		res, err := tx.Exec(
-			"INSERT INTO round_items (round_id, item_id, item_name, price, quantity, line_total) VALUES (?, ?, ?, ?, ?, ?)",
-			roundId, item.ItemId, item.ItemName, item.Price, item.Quantity, item.LineTotal,
+			`INSERT INTO round_items
+			(round_id, item_id, item_name, variant_id, variant_name, price, quantity, line_total)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+			roundId, item.ItemId, item.ItemName, item.VariantId, item.VariantName,
+			item.Price, item.Quantity, item.LineTotal,
 		)
 		if err != nil {
 			return models.Round{}, fmt.Errorf("failed to insert round item: %w", err)

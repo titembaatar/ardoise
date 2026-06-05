@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	_ "embed"
 	"fmt"
+	"log/slog"
 	"strings"
 
 	_ "modernc.org/sqlite"
@@ -32,5 +33,67 @@ func Open(filepath string) (*sql.DB, error) {
 		return nil, fmt.Errorf("failed to run sql schema: %w", err)
 	}
 
+	if err := runMigrations(db); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("failed to run migrations: %w", err)
+	}
+
 	return db, nil
+}
+
+func columnExists(db *sql.DB, table, column string) (bool, error) {
+	rows, err := db.Query(fmt.Sprintf("PRAGMA table_info(%s)", table))
+	if err != nil {
+		return false, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var cid, notnull, pk int
+		var name, typ string
+		var dflt any
+		if err := rows.Scan(&cid, &name, &typ, &notnull, &dflt, &pk); err != nil {
+			return false, err
+		}
+
+		if name == column {
+			return true, nil
+		}
+	}
+	return false, rows.Err()
+}
+
+func runMigrations(db *sql.DB) error {
+	migrations := []struct {
+		table  string
+		column string
+		sql    string
+	}{
+		{
+			table:  "round_items",
+			column: "variant_id",
+			sql:    "ALTER TABLE round_items ADD COLUMN variant_id INTEGER REFERENCES item_variants(id)",
+		},
+		{
+			table:  "round_items",
+			column: "variant_name",
+			sql:    "ALTER TABLE round_items ADD COLUMN variant_name TEXT NOT NULL DEFAULT ''",
+		},
+	}
+
+	for _, m := range migrations {
+		exists, err := columnExists(db, m.table, m.column)
+		if err != nil {
+			return fmt.Errorf("failed to check column %s.%s: %w", m.table, m.column, err)
+		}
+
+		if !exists {
+			if _, err := db.Exec(m.sql); err != nil {
+				return fmt.Errorf("failed to add column %s.%s: %w", m.table, m.column, err)
+			}
+
+			slog.Info("migration applied", "table", m.table, "column", m.column)
+		}
+	}
+	return nil
 }

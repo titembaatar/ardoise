@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS waiters (
-    id       INTEGER PRIMARY KEY AUTOINCREMENT,
-    name     TEXT    NOT NULL UNIQUE,
-    is_admin BOOLEAN NOT NULL DEFAULT 0
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	name TEXT NOT NULL UNIQUE,
+	is_admin INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS categories (
@@ -27,6 +27,15 @@ CREATE TABLE IF NOT EXISTS items (
 	FOREIGN KEY (sub_cat_id) REFERENCES sub_categories(id)
 );
 
+CREATE TABLE IF NOT EXISTS item_variants (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	item_id INTEGER NOT NULL,
+	name TEXT NOT NULL,
+	price INTEGER,
+	is_default INTEGER NOT NULL DEFAULT 0,
+	FOREIGN KEY (item_id) REFERENCES items(id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS tabs (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,
 	display_id TEXT NOT NULL UNIQUE,
@@ -44,9 +53,9 @@ CREATE TABLE IF NOT EXISTS rounds (
 	tab_id INTEGER NOT NULL,
 	round_num INTEGER NOT NULL,
 	waiter_id INTEGER NOT NULL,
-	status TEXT NOT NULL DEFAULT 'active',
 	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 	closed_at DATETIME NULL DEFAULT NULL,
+	status TEXT NOT NULL DEFAULT 'active',
 	sub_total INTEGER NOT NULL DEFAULT 0,
 	FOREIGN KEY (tab_id) REFERENCES tabs(id),
 	FOREIGN KEY (waiter_id) REFERENCES waiters(id)
@@ -57,11 +66,14 @@ CREATE TABLE IF NOT EXISTS round_items (
 	round_id INTEGER NOT NULL,
 	item_id INTEGER NOT NULL,
 	item_name TEXT NOT NULL,
+	variant_id INTEGER,
+	variant_name TEXT NOT NULL DEFAULT '',
 	price INTEGER NOT NULL,
 	quantity INTEGER NOT NULL DEFAULT 1,
 	line_total INTEGER NOT NULL,
 	FOREIGN KEY (round_id) REFERENCES rounds(id),
-	FOREIGN KEY (item_id) REFERENCES items(id)
+	FOREIGN KEY (item_id) REFERENCES items(id),
+	FOREIGN KEY (variant_id) REFERENCES item_variants(id)
 );
 
 INSERT OR IGNORE INTO waiters (name, is_admin) VALUES ('Admin', 1);
