@@ -10,13 +10,13 @@
             <button class="btn-icon {{if .IsAdmin}}active{{end}}"
                 hx-post="/api/admin/waiters/{{.Id}}/toggle"
                 hx-on::after-request="document.querySelector('.cat-btn.active').click()">
-                ⭐
+                {{if .IsAdmin}}<i class="ph ph-user-gear"></i>{{else}}<i class="ph ph-user-gear"></i>{{end}}
             </button>
             <button class="btn-icon danger"
                 hx-delete="/api/admin/waiters/{{.Id}}"
                 hx-confirm="Supprimer {{.Name}} ?"
                 hx-on::after-request="document.querySelector('.cat-btn.active').click()">
-                ✕
+                <i class="ph ph-trash"></i>
             </button>
         </div>
     </div>

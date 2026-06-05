@@ -1,24 +1,20 @@
 {{define "bottom-nav"}}
 <nav class="bottom-nav">
-    <a class="bottom-nav-item {{if eq .ActiveNav "tabs"}}active{{end}}"
-        href="/">
-        <span class="bottom-nav-icon">🍺</span>
+    <a class="bottom-nav-item {{if eq .ActiveNav "tabs"}}active{{end}}" href="/">
+        <i class="ph ph-beer-bottle"></i>
         <span>Ardoises</span>
     </a>
-    <a class="bottom-nav-item {{if eq .ActiveNav "history"}}active{{end}}"
-        href="/history">
-        <span class="bottom-nav-icon">📋</span>
+    <a class="bottom-nav-item {{if eq .ActiveNav "history"}}active{{end}}" href="/history">
+        <i class="ph ph-clock-counter-clockwise"></i>
         <span>Historique</span>
     </a>
     {{if .IsAdmin}}
-    <a class="bottom-nav-item {{if eq .ActiveNav "stats"}}active{{end}}"
-        href="/stats">
-        <span class="bottom-nav-icon">📊</span>
+    <a class="bottom-nav-item {{if eq .ActiveNav "stats"}}active{{end}}" href="/stats">
+        <i class="ph ph-chart-bar"></i>
         <span>Stats</span>
     </a>
-    <a class="bottom-nav-item {{if eq .ActiveNav "admin"}}active{{end}}"
-        href="/admin">
-        <span class="bottom-nav-icon">⚙️</span>
+    <a class="bottom-nav-item {{if eq .ActiveNav "admin"}}active{{end}}" href="/admin">
+        <i class="ph ph-gear"></i>
         <span>Admin</span>
     </a>
     {{end}}

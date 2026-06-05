@@ -3,7 +3,7 @@
 <div class="collapsible">
     <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
         <span>+ Ajouter un article</span>
-        <span class="collapsible-icon">▾</span>
+        <i class="ph ph-caret-down collapsible-icon"></i>
     </button>
     <div class="collapsible-body">
         <form hx-post="/api/items"
@@ -73,7 +73,9 @@
         const body = btn.nextElementSibling;
         const icon = btn.querySelector('.collapsible-icon');
         const isOpen = body.classList.toggle('open');
-        icon.textContent = isOpen ? '▴' : '▾';
+        icon.className = isOpen
+            ? 'ph ph-caret-up collapsible-icon'
+            : 'ph ph-caret-down collapsible-icon';
     }
 
     function handleAddItem(e) {
@@ -196,20 +198,19 @@
                 </div>
             </div>
             <div style="display:flex;gap:8px;">
-                <button class="btn-icon"
-                    onclick="toggleItemEdit({{.Id}})">
-                    ✎
+                <button class="btn-icon" onclick="toggleItemEdit({{.Id}})">
+                    <i class="ph ph-pencil-simple"></i>
                 </button>
                 <button class="btn-icon {{if .Available}}active{{end}}"
                     hx-post="/api/admin/items/{{.Id}}/toggle"
                     hx-on::after-request="document.querySelector('#admin-cat-bar .cat-btn.active').click()">
-                    {{if .Available}}✓{{else}}✗{{end}}
+                    {{if .Available}}<i class="ph ph-check"></i>{{else}}<i class="ph ph-x"></i>{{end}}
                 </button>
                 <button class="btn-icon danger"
                     hx-delete="/api/admin/items/{{.Id}}"
                     hx-confirm="Supprimer {{.Name}} ?"
                     hx-on::after-request="document.querySelector('#admin-cat-bar .cat-btn.active').click()">
-                    ✕
+                    <i class="ph ph-trash"></i>
                 </button>
             </div>
         </div>
@@ -223,9 +224,11 @@
                     class="field-inline" style="height:38px;font-size:0.9rem;" required>
                     <input type="number" name="price" value="{{.Price}}"
                     class="field-inline" style="height:38px;font-size:0.9rem;max-width:100px;" required>
-                    <button type="submit" class="btn btn-primary btn-sm">✓</button>
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i class="ph ph-check"></i>
+                    </button>
                     <button type="button" class="btn-icon" onclick="toggleItemEdit({{.Id}})">
-                        ✕
+                        <i class="ph ph-x"></i>
                     </button>
                 </div>
             </form>
@@ -234,7 +237,7 @@
     {{end}}
     {{if not .Items}}
     <div class="empty">
-        <div class="empty-icon">🍷</div>
+        <div class="empty-icon"><i class="ph ph-wine"></i></div>
         Aucun article
     </div>
     {{end}}

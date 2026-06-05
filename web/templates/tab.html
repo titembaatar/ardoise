@@ -46,7 +46,7 @@
 {{end}}
 {{else}}
 <div class="empty">
-    <div class="empty-icon">🧾</div>
+    <div class="empty-icon"><i class="ph ph-receipt"></i></div>
     Aucune tournée pour l'instant
 </div>
 {{end}}
@@ -78,13 +78,14 @@
 <button class="btn btn-ghost"
     style="width:100%;margin-top:8px;"
     hx-post="/api/tabs/{{.Tab.Id}}/print"
+    hx-swap="none"
     hx-on::after-request="showToast('Impression envoyée ✓')">
-    🖨 Imprimer l'addition
+    <i class="ph ph-printer"></i> Imprimer l'addition
 </button>
 {{end}}
 
 <a class="fab" href="/tabs/{{.Tab.Id}}/rounds/new">
-    <span class="fab-icon">+</span> Tournée
+    <i class="ph ph-plus"></i> Tournée
 </a>
 {{end}}
 

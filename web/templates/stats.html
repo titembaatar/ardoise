@@ -16,7 +16,7 @@
     hx-post="/api/stats/print?period={{.ActivePeriod}}"
     hx-swap="none"
     hx-on::after-request="showToast('Impression envoyée ✓')">
-    🖨 Imprimer le récap
+    <i class="ph ph-printer"></i> Imprimer le récap
 </button>
 
 <script>
@@ -90,7 +90,7 @@
 
 {{if .Stats.TotalRevenue | eq 0}}
 <div class="empty">
-    <div class="empty-icon">📊</div>
+    <div class="empty-icon"><i class="ph ph-chart-bar"></i></div>
     Aucune donnée pour cette période
 </div>
 {{end}}

@@ -7,7 +7,7 @@
         </div>
     </div>
     <a href="/api/admin/csv/export" class="btn btn-primary">
-        ↓ Télécharger ardoise-items.csv
+        <i class="ph ph-download-simple"></i> Télécharger ardoise-items.csv
     </a>
 </div>
 
@@ -30,7 +30,9 @@
         hx-on::after-request="showImportResult(event)"
         class="form-col">
         <input type="file" name="file" accept=".csv" class="field-inline" required>
-        <button type="submit" class="btn btn-primary">↑ Importer</button>
+        <button type="submit" class="btn btn-primary">
+            <i class="ph ph-upload-simple"></i> Importer
+        </button>
     </form>
     <div id="import-result" style="display:none;" class="card-meta"></div>
 </div>

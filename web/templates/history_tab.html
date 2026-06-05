@@ -23,7 +23,7 @@
             <span class="round-subtotal {{if eq .Status "paid"}}paid{{end}}">
                 {{formatPrice .SubTotal}}
             </span>
-            <span class="text-dim" style="font-size:0.8rem;" id="round-icon-{{.Id}}">▾</span>
+            <i class="ph ph-caret-down text-dim" style="font-size:0.9rem;" id="round-icon-{{.Id}}"></i>
         </div>
     </div>
     <div id="round-items-{{.Id}}" style="display:none;">
@@ -39,7 +39,7 @@
 {{end}}
 {{else}}
 <div class="empty">
-    <div class="empty-icon">🧾</div>
+    <div class="empty-icon"><i class="ph ph-receipt"></i></div>
     Aucune tournée
 </div>
 {{end}}
@@ -50,7 +50,9 @@
         const icon = document.getElementById('round-icon-' + id);
         const isOpen = items.style.display !== 'none';
         items.style.display = isOpen ? 'none' : 'block';
-        icon.textContent = isOpen ? '▾' : '▴';
+        icon.className = isOpen
+            ? 'ph ph-caret-down text-dim'
+            : 'ph ph-caret-up text-dim';
     }
 </script>
 {{end}}
