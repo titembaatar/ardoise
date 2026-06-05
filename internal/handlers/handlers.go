@@ -66,12 +66,17 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/admin/items/{id}/toggle", h.basicAuth(h.ToggleItem))
 	mux.HandleFunc("POST /api/admin/waiters/{id}/toggle", h.basicAuth(h.ToggleWaiter))
 	mux.HandleFunc("POST /api/admin/csv/import", h.basicAuth(h.ImportCSV))
+	mux.HandleFunc("POST /api/admin/items/{id}/variants", h.basicAuth(h.CreateVariant))
 	mux.HandleFunc("GET /api/admin/csv/export", h.basicAuth(h.ExportCSV))
 
 	mux.HandleFunc("PATCH /api/admin/items/{id}", h.basicAuth(h.UpdateItem))
+	mux.HandleFunc("PATCH /api/admin/items/{id}/variants/{vid}", h.basicAuth(h.UpdateVariant))
+	mux.HandleFunc("PATCH /api/admin/items/{id}/variants/{vid}/default", h.basicAuth(h.SetVariantDefault))
 
 	mux.HandleFunc("DELETE /api/admin/items/{id}", h.basicAuth(h.AdminDeleteItem))
 	mux.HandleFunc("DELETE /api/admin/waiters/{id}", h.basicAuth(h.AdminDeleteWaiter))
 	mux.HandleFunc("DELETE /api/admin/categories/{id}", h.basicAuth(h.AdminDeleteCategory))
 	mux.HandleFunc("DELETE /api/admin/subcategories/{id}", h.basicAuth(h.AdminDeleteSubCategory))
+	mux.HandleFunc("DELETE /api/admin/items/{id}/variants/{vid}", h.basicAuth(h.DeleteVariant))
+	mux.HandleFunc("DELETE /api/admin/items/{id}/variants/default", h.basicAuth(h.ClearVariantDefault))
 }
