@@ -162,7 +162,7 @@
 <div class="cat-bar" id="admin-subcat-bar">
     <button class="cat-btn {{if eq .ActiveSubCatId 0}}active{{end}}"
         hx-get="/fragments/admin/items/filter?category_id={{.ActiveCatId}}"
-        hx-target="#admin-items-list"
+        hx-target="#admin-items-section"
         hx-swap="innerHTML"
         onclick="setAdminActiveSubCategory(this, '')"
         data-sub-cat-id="">
