@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"ardoise/internal/db"
 )
@@ -50,6 +51,11 @@ func (h *Handler) AdminDeleteItem(w http.ResponseWriter, r *http.Request) {
 
 	if err := db.DeleteItem(h.db, id); err != nil {
 		slog.Error("failed to delete item", "id", id, "error", err)
+		if strings.Contains(err.Error(), "FOREIGN KEY") {
+			http.Error(w, "impossible de supprimer: cet article a été commandé", http.StatusConflict)
+			return
+		}
+
 		http.Error(w, "failed to delete item", http.StatusInternalServerError)
 		return
 	}

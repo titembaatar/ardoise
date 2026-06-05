@@ -70,6 +70,14 @@ func InitTemplates() error {
 		"variantLabel": func(itemName, variantName string) string {
 			return itemName + " " + variantName
 		},
+		"hasNonDefaultVariants": func(variants []models.ItemVariant) bool {
+			for _, v := range variants {
+				if !v.IsDefault {
+					return true
+				}
+			}
+			return false
+		},
 	}
 
 	var err error
