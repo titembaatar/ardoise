@@ -23,7 +23,15 @@
         <header class="topbar">
             <div class="topbar-left">
                 {{if .BackURL}}
-                <a href="{{.BackURL}}" class="back-btn">←</a>
+                <a href="{{.BackURL}}" class="back-btn">
+                    <i class="ph ph-arrow-left"></i>
+                </a>
+                {{else if .ShowNav}}
+                <form method="POST" action="/logout">
+                    <button type="submit" class="back-btn" title="Changer de serveur">
+                        <i class="ph ph-sign-out"></i>
+                    </button>
+                </form>
                 {{end}}
             </div>
             <div class="topbar-title">{{.Title}}</div>

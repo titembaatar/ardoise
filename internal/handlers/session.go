@@ -29,3 +29,15 @@ func getWaiterIdFromCookie(r *http.Request) (int, bool) {
 	}
 	return id, true
 }
+
+func (h *Handler) PostLogout(w http.ResponseWriter, r *http.Request) {
+	http.SetCookie(w, &http.Cookie{
+		Name:     waiterCookie,
+		Value:    "",
+		Path:     "/",
+		MaxAge:   -1,
+		HttpOnly: true,
+		SameSite: http.SameSiteLaxMode,
+	})
+	http.Redirect(w, r, "/setup", http.StatusSeeOther)
+}
