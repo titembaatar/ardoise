@@ -123,6 +123,14 @@
             const activeSubCat = document.querySelector('#admin-subcat-bar .cat-btn.active');
             _pendingSubCatBarRestore = activeSubCat ? activeSubCat.dataset.subCatId : null;
             e.detail.elt.reset();
+
+            // go directly to filtered state — no two-step reload
+            const activeCat = document.querySelector('#admin-cat-bar .cat-btn.active');
+            if (activeSubCat && activeSubCat.dataset.subCatId) {
+                htmx.trigger(activeSubCat, 'click');
+            } else if (activeCat) {
+                activeCat.click();
+            }
         }
     });
 
@@ -140,19 +148,9 @@
             }
         }
 
-        const subCatToRestore = _pendingSubCatBarRestore;
         _pendingCatRestore = null;
         _pendingSubCatRestore = null;
         _pendingSubCatBarRestore = null;
-
-        if (subCatToRestore) {
-            setTimeout(() => {
-                const subCatBtn = document.querySelector(
-                    `#admin-subcat-bar .cat-btn[data-sub-cat-id="${subCatToRestore}"]`
-                );
-                if (subCatBtn) htmx.trigger(subCatBtn, 'click');
-            }, 50);
-        }
     });
 </script>
 {{end}}
