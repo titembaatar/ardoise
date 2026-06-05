@@ -15,9 +15,11 @@ Built for simplicity, no cloud, no subscriptions.
 ## Features
 - Open and manage tabs per waiter
 - Add rounds of drinks with a category/subcategory item picker
-- Automatic ESC/POS receipt printing on round submission
+- Item variants
+- Optional default variant with +/- quick-add buttons
+- Automatic ESC/POS receipt printing on round submission (80mm, CP850 encoding)
 - Pay individual rounds or settle the full tab
-- Admin panel to manage waiters, categories, subcategories and items
+- Admin panel to manage waiters, categories, subcategories, items and variants
 - Order history with per-day filtering
 - Sales reporting
 - Automatic database backup
@@ -51,6 +53,24 @@ All configuration is via environment variables. Set them in `docker-compose.yml`
 | `ARDOISE_BACKUP_INTERVAL` | `24h` | Interval between backups (time.Duration) |
 | `ARDOISE_BACKUP_KEEP` | `7` | Number of backups to keep |
 
+## CSV format
+Items can be imported and exported via CSV. The format supports variants:
+
+```csv
+name,category,subcategory,price,variant,variant_price,is_default
+Goudale,Beer,Bottle,350,25cl,350,1
+Goudale,Beer,Bottle,350,33cl,450,0
+Goudale,Beer,Bottle,350,50cl,680,0
+Villa Chardonnay,Wine,White,350,Glass,350,1
+Villa Chardonnay,Wine,White,350,Bottle,1800,0
+Orangina,Soft,Fresh,360,,,
+```
+
+- Multiple rows with the same `name+category+subcategory` create one item with multiple variants
+- `variant_price` empty means the variant inherits the item price
+- `is_default=1` marks the variant shown with +/- buttons in the round picker
+- Rows without a variant column are imported as simple items (backwards compatible)
+
 ## API
 ### Tabs
 List active tabs
@@ -69,7 +89,7 @@ curl -X POST http://localhost:5678/api/tabs \
   -d "name=Terrasse&waiter_id=1"
 ```
 
-Close a tab (marks all remaining rounds as paid)
+Close a tab
 ```sh
 curl -X PATCH http://localhost:5678/api/tabs/1/close
 ```
@@ -84,7 +104,7 @@ Create a round (triggers printer if configured)
 ```sh
 curl -X POST http://localhost:5678/api/tabs/1/rounds \
   -H "Content-Type: application/json" \
-  -d '{"waiter_id": 1, "items": [{"item_id": 1, "quantity": 2}]}'
+  -d '{"waiter_id": 1, "items": [{"item_id": 1, "quantity": 2}, {"item_id": 2, "variant_id": 3, "quantity": 1}]}'
 ```
 
 Mark a round as paid
@@ -179,6 +199,35 @@ Delete a subcategory
 curl -X DELETE http://localhost:5678/api/admin/subcategories/1
 ```
 
+### Variants
+Create a variant
+```sh
+curl -X POST http://localhost:5678/api/admin/items/1/variants \
+  -d "name=25cl&price=350"
+```
+
+Update a variant
+```sh
+curl -X PATCH http://localhost:5678/api/admin/items/1/variants/1 \
+  -d "name=25cl&price=400"
+```
+
+Set default variant
+```sh
+curl -X PATCH http://localhost:5678/api/admin/items/1/variants/1/default
+```
+
+Clear default variant
+```sh
+curl -X DELETE http://localhost:5678/api/admin/items/1/variants/default
+```
+
+Delete a variant
+```sh
+curl -X DELETE http://localhost:5678/api/admin/items/1/variants/1
+```
+
+### CSV
 Export items as CSV
 ```sh
 curl http://localhost:5678/api/admin/csv/export -o items.csv
@@ -190,6 +239,7 @@ curl -X POST http://localhost:5678/api/admin/csv/import \
   -F "file=@items.csv"
 ```
 
+### Stats
 Print stats recap (today / week / month)
 ```sh
 curl -X POST "http://localhost:5678/api/stats/print?period=day"
