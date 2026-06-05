@@ -11,198 +11,175 @@ import (
 )
 
 func ExportItems(db *sql.DB, w io.Writer) error {
+	cw := csv.NewWriter(w)
+	cw.Write([]string{"name", "category", "subcategory", "price", "variant", "variant_price", "is_default"})
+
 	items, err := GetItems(db, nil, nil, true)
 	if err != nil {
-		return fmt.Errorf("failed to fetch items: %w", err)
-	}
-
-	cw := csv.NewWriter(w)
-	if err := cw.Write([]string{"name", "category", "subcategory", "price"}); err != nil {
-		return fmt.Errorf("failed to write header: %w", err)
+		return fmt.Errorf("failed to get items: %w", err)
 	}
 
 	for _, item := range items {
-		subCatName := ""
-		if item.SubCatName != "" {
-			subCatName = item.SubCatName
+		subCat := item.SubCatName
+		if len(item.Variants) == 0 {
+			cw.Write([]string{
+				item.Name,
+				item.CategoryName,
+				subCat,
+				strconv.Itoa(item.Price),
+				"", "", "",
+			})
+			continue
 		}
 
-		if err := cw.Write([]string{
-			item.Name,
-			item.CategoryName,
-			subCatName,
-			strconv.Itoa(item.Price),
-		}); err != nil {
-			return fmt.Errorf("failed to write item %s: %w", item.Name, err)
+		for _, v := range item.Variants {
+			variantPrice := ""
+			if v.Price != nil {
+				variantPrice = strconv.Itoa(*v.Price)
+			}
+
+			isDefault := "0"
+			if v.IsDefault {
+				isDefault = "1"
+			}
+
+			cw.Write([]string{
+				item.Name,
+				item.CategoryName,
+				subCat,
+				strconv.Itoa(item.Price),
+				v.Name,
+				variantPrice,
+				isDefault,
+			})
 		}
 	}
 
 	cw.Flush()
-
 	return cw.Error()
 }
 
 func ImportItems(db *sql.DB, r io.Reader) (imported, skipped, warned int, err error) {
 	cr := csv.NewReader(r)
-	cr.TrimLeadingSpace = true
 	cr.FieldsPerRecord = -1
-
-	first, err := cr.Read()
-	if err != nil {
-		return 0, 0, 0, fmt.Errorf("failed to read csv: %w", err)
-	}
 
 	records, err := cr.ReadAll()
 	if err != nil {
 		return 0, 0, 0, fmt.Errorf("failed to read csv: %w", err)
 	}
 
-	if strings.ToLower(strings.TrimSpace(first[0])) != "name" {
-		records = append([][]string{first}, records...)
+	start := 0
+	if len(records) > 0 && len(records[0]) > 0 && records[0][0] == "name" {
+		start = 1
 	}
 
-	catCache := map[string]int{}
-	subCatCache := map[string]int{}
-
-	getCatId := func(name string) (int, error) {
-		if id, ok := catCache[name]; ok {
-			return id, nil
-		}
-
-		var id int
-		err := db.QueryRow("SELECT id FROM categories WHERE name = ?", name).Scan(&id)
-		if err == sql.ErrNoRows {
-			result, err := db.Exec("INSERT INTO categories (name) VALUES (?)", name)
-			if err != nil {
-				return 0, fmt.Errorf("failed to create category %q: %w", name, err)
-			}
-
-			lid, _ := result.LastInsertId()
-			id = int(lid)
-			slog.Info("csv import: created category", "name", name)
-		} else if err != nil {
-			return 0, fmt.Errorf("failed to lookup category %q: %w", name, err)
-		}
-
-		catCache[name] = id
-
-		return id, nil
+	type itemKey struct{ name, cat, subcat string }
+	type variantRow struct {
+		name      string
+		price     *int
+		isDefault bool
+	}
+	type itemGroup struct {
+		price    int
+		variants []variantRow
 	}
 
-	getSubCatId := func(catId int, name string) (int, error) {
+	groups := map[itemKey]*itemGroup{}
+	order := []itemKey{}
+	for _, rec := range records[start:] {
+		if len(rec) < 4 {
+			continue
+		}
+
+		name := strings.TrimSpace(rec[0])
+		cat := strings.TrimSpace(rec[1])
+		subcat := strings.TrimSpace(rec[2])
 		if name == "" {
-			return 0, nil
+			continue
 		}
 
-		key := fmt.Sprintf("%d:%s", catId, name)
-		if id, ok := subCatCache[key]; ok {
-			return id, nil
+		price, err := strconv.Atoi(strings.TrimSpace(rec[3]))
+		if err != nil {
+			warned++
+			continue
 		}
 
-		var id int
-		err := db.QueryRow(
-			"SELECT id FROM sub_categories WHERE category_id = ? AND name = ?",
-			catId, name,
-		).Scan(&id)
-		if err == sql.ErrNoRows {
-			result, err := db.Exec(
-				"INSERT INTO sub_categories (category_id, name) VALUES (?, ?)",
-				catId, name,
-			)
-			if err != nil {
-				return 0, fmt.Errorf("failed to create subcategory %q: %w", name, err)
+		key := itemKey{name, cat, subcat}
+		if _, ok := groups[key]; !ok {
+			groups[key] = &itemGroup{price: price}
+			order = append(order, key)
+		}
+
+		if len(rec) >= 5 && strings.TrimSpace(rec[4]) != "" {
+			variantName := strings.TrimSpace(rec[4])
+			var variantPrice *int
+			if len(rec) >= 6 && strings.TrimSpace(rec[5]) != "" {
+				p, err := strconv.Atoi(strings.TrimSpace(rec[5]))
+				if err == nil {
+					variantPrice = &p
+				}
 			}
 
-			lid, _ := result.LastInsertId()
-			id = int(lid)
-			slog.Info("csv import: created subcategory", "name", name)
-		} else if err != nil {
-			return 0, fmt.Errorf("failed to lookup subcategory %q: %w", name, err)
+			isDefault := false
+			if len(rec) >= 7 && strings.TrimSpace(rec[6]) == "1" {
+				isDefault = true
+			}
+
+			groups[key].variants = append(groups[key].variants, variantRow{variantName, variantPrice, isDefault})
 		}
-
-		subCatCache[key] = id
-
-		return id, nil
 	}
 
-	for i, record := range records {
-		lineNum := i + 2
+	for _, key := range order {
+		g := groups[key]
 
-		if len(record) == 0 || (len(record) == 1 && strings.TrimSpace(record[0]) == "") {
-			skipped++
+		catId, err := findOrCreateCategory(db, key.cat)
+		if err != nil {
+			warned++
 			continue
 		}
 
-		if len(record) < 4 {
-			return imported, skipped, warned, fmt.Errorf("line %d: expected 4 columns, got %d", lineNum, len(record))
-		}
-
-		name := strings.TrimSpace(record[0])
-		catName := strings.TrimSpace(record[1])
-		subCatName := strings.TrimSpace(record[2])
-		priceStr := strings.TrimSpace(record[3])
-
-		if name == "" || catName == "" {
-			slog.Warn("csv import: skipping row with empty name or category", "line", lineNum)
-			skipped++
-			continue
-		}
-
-		price, err := strconv.Atoi(priceStr)
-		if err != nil || price <= 0 {
-			return imported, skipped, warned, fmt.Errorf("line %d: invalid price %q", lineNum, priceStr)
-		}
-
-		catId, err := getCatId(catName)
-		if err != nil {
-			return imported, skipped, warned, err
-		}
-
-		subCatId, err := getSubCatId(catId, subCatName)
-		if err != nil {
-			return imported, skipped, warned, err
-		}
-
-		var existingId, existingPrice int
-		var existingSubCatId sql.NullInt64
-		lookupErr := db.QueryRow(
-			"SELECT id, price, sub_cat_id FROM items WHERE name = ? AND category_id = ?",
-			name, catId,
-		).Scan(&existingId, &existingPrice, &existingSubCatId)
-		if lookupErr == nil {
-			existingSub := int(existingSubCatId.Int64)
-			if existingSub == subCatId {
-				if existingPrice == price {
-					skipped++
-					continue
-				}
-
-				slog.Warn("csv import: item exists with different price, skipping",
-					"name", name,
-					"existing_price", existingPrice,
-					"csv_price", price,
-				)
+		var subCatId *int
+		if key.subcat != "" {
+			id, err := findOrCreateSubCategory(db, catId, key.subcat)
+			if err != nil {
 				warned++
 				continue
 			}
-		} else if lookupErr != sql.ErrNoRows {
-			return imported, skipped, warned, fmt.Errorf("line %d: lookup failed: %w", lineNum, lookupErr)
+
+			subCatId = &id
 		}
 
-		var subCatPtr *int
-		if subCatId != 0 {
-			subCatPtr = &subCatId
+		var existingId int
+		err = db.QueryRow(
+			`SELECT id FROM items WHERE name = ? AND category_id = ? AND (sub_cat_id IS ? OR sub_cat_id = ?)`,
+			key.name, catId, subCatId, subCatId,
+		).Scan(&existingId)
+		if err == nil {
+			skipped++
+			continue
 		}
 
-		_, err = db.Exec(
-			"INSERT INTO items (name, category_id, sub_cat_id, price, available) VALUES (?, ?, ?, ?, 1)",
-			name, catId, subCatPtr, price,
-		)
+		item, err := CreateItem(db, key.name, catId, subCatId, g.price)
 		if err != nil {
-			return imported, skipped, warned, fmt.Errorf("line %d: failed to insert item: %w", lineNum, err)
+			warned++
+			continue
 		}
-
 		imported++
+
+		for _, v := range g.variants {
+			variant, err := CreateVariant(db, item.Id, v.name, v.price)
+			if err != nil {
+				slog.Warn("failed to create variant during import", "item", key.name, "variant", v.name, "error", err)
+				warned++
+				continue
+			}
+
+			if v.isDefault {
+				if err := SetVariantDefault(db, item.Id, variant.Id); err != nil {
+					slog.Warn("failed to set default variant during import", "error", err)
+				}
+			}
+		}
 	}
 
 	return imported, skipped, warned, nil
