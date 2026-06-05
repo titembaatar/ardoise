@@ -96,7 +96,12 @@ func (p *Printer) PrintRound(round models.Round, tabName string, waiterName stri
 
 	// Items
 	for _, item := range round.Items {
-		label := fmt.Sprintf("%dx %s", item.Quantity, toCP850(item.ItemName))
+		name := item.ItemName
+		if item.VariantName != "" {
+			name += " " + item.VariantName
+		}
+
+		label := fmt.Sprintf("%dx %s", item.Quantity, toCP850(name))
 		price := fmt.Sprintf("%d.%02d", item.LineTotal/100, item.LineTotal%100)
 		b.writefln("%-38s%8s", label, price)
 	}
@@ -150,7 +155,12 @@ func (p *Printer) PrintTab(tab models.Tab, waiterName string) error {
 
 		b.writeln(toCP850(fmt.Sprintf("Tournée #%d · %s", round.RoundNum, round.CreatedAt.Format("15:04"))))
 		for _, item := range round.Items {
-			label := fmt.Sprintf("  %dx %s", item.Quantity, toCP850(item.ItemName))
+			name := item.ItemName
+			if item.VariantName != "" {
+				name += " " + item.VariantName
+			}
+
+			label := fmt.Sprintf("  %dx %s", item.Quantity, toCP850(name))
 			price := fmt.Sprintf("%d.%02d", item.LineTotal/100, item.LineTotal%100)
 			b.writefln("%-38s%8s", label, price)
 		}
