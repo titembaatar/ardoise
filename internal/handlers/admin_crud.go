@@ -178,7 +178,7 @@ func (h *Handler) UpdateItem(w http.ResponseWriter, r *http.Request) {
 	}
 
 	price, err := strconv.Atoi(r.FormValue("price"))
-	if err != nil || price <= 0 {
+	if err != nil || price < 0 {
 		http.Error(w, "invalid price", http.StatusBadRequest)
 		return
 	}

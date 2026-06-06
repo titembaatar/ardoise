@@ -151,7 +151,7 @@ func (h *Handler) CreateItem(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if price <= 0 {
+	if price < 0 {
 		http.Error(w, "price must be greater than 0", http.StatusBadRequest)
 		return
 	}
