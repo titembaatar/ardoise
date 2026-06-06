@@ -32,13 +32,22 @@
 <div class="article-list">
     {{range .Items}}
     {{$item := .}}
-    <div class="article-row {{if $item.Variants}}has-variants{{end}}" id="article-{{$item.Id}}">
+    <div class="article-row article-card" id="article-{{$item.Id}}">
         {{if $item.Variants}}
         {{$default := defaultVariant $item.Variants}}
-        <div class="article-main" style="display:flex;align-items:center;width:100%;">
+        <div class="article-main">
+            <button class="note-btn"
+                onclick="toggleNote({{$item.Id}}, {{if $default}}{{$default.Id}}{{else}}null{{end}})"
+                title="Ajouter une note">
+                <i class="ph ph-note-pencil"></i>
+            </button>
+            {{if hasNonDefaultVariants $item.Variants}}
             <span class="article-name" onclick="toggleVariantExpand({{$item.Id}})" style="cursor:pointer;flex:1;">
                 {{$item.Name}} <i class="ph ph-caret-down" style="font-size:0.75rem;color:var(--text-dim);" id="expand-icon-{{$item.Id}}"></i>
             </span>
+            {{else}}
+            <span class="article-name" style="flex:1;">{{$item.Name}}</span>
+            {{end}}
             <span class="article-price">{{formatPrice $item.Price}}</span>
             {{if $default}}
             <div class="article-controls">
@@ -48,10 +57,20 @@
             </div>
             {{end}}
         </div>
+        {{if $default}}
+        <div class="note-expand" id="note-{{$item.Id}}-{{$default.Id}}" style="display:none;width:100%;padding:1rem;">
+            <input type="text" placeholder="Note (ex: sans glaçons)"
+            class="field-inline" style="height:34px;font-size:0.85rem;width:100%;"
+            oninput="updateNote({{$item.Id}}, {{$default.Id}}, this.value)">
+        </div>
+        {{end}}
         <div id="variant-expand-{{$item.Id}}" style="display:none;width:100%;">
             {{range $item.Variants}}
             {{if not .IsDefault}}
             <div class="variant-expand-row">
+                <button class="note-btn" onclick="toggleNote({{$item.Id}}, {{.Id}})" title="Note">
+                    <i class="ph ph-note-pencil"></i>
+                </button>
                 <span class="variant-expand-name">
                     {{.Name}}
                     {{if .Price}}<span class="text-mono" style="font-size:0.8rem;">· {{formatPrice .Price}}</span>{{end}}
@@ -62,23 +81,33 @@
                     <button class="qty-btn" onclick="updateQty({{$item.Id}}, {{.Id}}, {{variantLabel $item.Name .Name | js}}, {{variantPrice . $item.Price}}, 1)">+</button>
                 </div>
             </div>
+            <div class="note-expand" id="note-{{$item.Id}}-{{.Id}}" style="display:none;width:100%;padding:1rem;">
+                <input type="text" placeholder="Note (ex: sans glaçons)"
+                class="field-inline" style="height:34px;font-size:0.85rem;width:100%;"
+                oninput="updateNote({{$item.Id}}, {{.Id}}, this.value)">
+            </div>
             {{end}}
             {{end}}
         </div>
         {{else}}
-        <span class="article-name"
-            {{if hasNonDefaultVariants $item.Variants}}onclick="toggleVariantExpand({{$item.Id}})" style="cursor:pointer;"{{end}}
-            style="flex:1;">
-            {{$item.Name}}
-            {{if hasNonDefaultVariants $item.Variants}}
-            <i class="ph ph-caret-down" style="font-size:0.75rem;color:var(--text-dim);" id="expand-icon-{{$item.Id}}"></i>
-            {{end}}
-        </span>
-        <span class="article-price">{{formatPrice $item.Price}}</span>
-        <div class="article-controls">
-            <button class="qty-btn" onclick="updateQty({{$item.Id}}, null, {{$item.Name | js}}, {{$item.Price}}, -1)">−</button>
-            <span class="qty-display zero" id="qty-{{$item.Id}}-0">0</span>
-            <button class="qty-btn" onclick="updateQty({{$item.Id}}, null, {{$item.Name | js}}, {{$item.Price}}, 1)">+</button>
+        <div class="article-main">
+            <button class="note-btn"
+                onclick="toggleNote({{$item.Id}}, null)"
+                title="Ajouter une note">
+                <i class="ph ph-note-pencil"></i>
+            </button>
+            <span class="article-name" style="flex:1;">{{$item.Name}}</span>
+            <span class="article-price">{{formatPrice $item.Price}}</span>
+            <div class="article-controls">
+                <button class="qty-btn" onclick="updateQty({{$item.Id}}, null, {{$item.Name | js}}, {{$item.Price}}, -1)">−</button>
+                <span class="qty-display zero" id="qty-{{$item.Id}}-0">0</span>
+                <button class="qty-btn" onclick="updateQty({{$item.Id}}, null, {{$item.Name | js}}, {{$item.Price}}, 1)">+</button>
+            </div>
+        </div>
+        <div class="note-expand" id="note-{{$item.Id}}-0" style="display:none;width:100%;padding:1rem;">
+            <input type="text" placeholder="Note (ex: sans glaçons)"
+            class="field-inline" style="height:34px;font-size:0.85rem;width:100%;"
+            oninput="updateNote({{$item.Id}}, null, this.value)">
         </div>
         {{end}}
     </div>

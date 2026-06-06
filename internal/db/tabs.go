@@ -64,7 +64,7 @@ func GetTab(db *sql.DB, tabId int) (models.Tab, error) {
 
 		itemRows, err := db.Query(
 			`SELECT id, item_id, item_name, variant_id, variant_name, price,
-			quantity, line_total
+			quantity, line_total, note
 			FROM round_items
 			WHERE round_id = ?`,
 			r.Id,
@@ -77,11 +77,13 @@ func GetTab(db *sql.DB, tabId int) (models.Tab, error) {
 		for itemRows.Next() {
 			var item models.RoundItem
 			var variantId sql.NullInt64
+			var note sql.NullString
 			item.RoundId = r.Id
 			err := itemRows.Scan(
 				&item.Id, &item.ItemId, &item.ItemName,
 				&variantId, &item.VariantName,
 				&item.Price, &item.Quantity, &item.LineTotal,
+				&note,
 			)
 			if err != nil {
 				itemRows.Close()
@@ -90,6 +92,9 @@ func GetTab(db *sql.DB, tabId int) (models.Tab, error) {
 			if variantId.Valid {
 				id := int(variantId.Int64)
 				item.VariantId = &id
+			}
+			if note.Valid {
+				item.Note = note.String
 			}
 
 			r.Items = append(r.Items, item)

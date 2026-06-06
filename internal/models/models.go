@@ -43,6 +43,7 @@ type RoundItem struct {
 	Price       int // cents, snapshot at order time
 	Quantity    int
 	LineTotal   int // Price * Quantity
+	Note        string
 }
 
 type Item struct {

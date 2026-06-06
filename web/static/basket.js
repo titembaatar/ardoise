@@ -43,11 +43,12 @@ function updateQty(itemId, variantId, name, price, delta) {
   const existing = basket.get(key);
   const currentQty = existing ? existing.qty : 0;
   const newQty = Math.max(0, currentQty + delta);
+  const note = existing ? existing.note : (notes.get(key) || '');
 
   if (newQty === 0) {
     basket.delete(key);
   } else {
-    basket.set(key, { itemId, variantId, name, price, qty: newQty });
+    basket.set(key, { itemId, variantId, name, price, qty: newQty, note });
   }
 
   const qtyEl = document.getElementById(`qty-${itemId}-${variantId ?? 0}`);
@@ -91,6 +92,7 @@ async function submitRound(tabId) {
     item_id: v.itemId,
     variant_id: v.variantId,
     quantity: v.qty,
+    note: v.note || null,
   }));
 
   const btn = document.getElementById('btn-send');
@@ -119,12 +121,54 @@ async function submitRound(tabId) {
   }
 }
 
+const notes = new Map();
+
+function toggleNote(itemId, variantId) {
+  const noteDiv = document.getElementById(`note-${itemId}-${variantId ?? 0}`);
+  if (!noteDiv) return;
+
+  document.querySelectorAll('.note-expand').forEach(el => {
+    if (el.id !== `note-${itemId}-${variantId ?? 0}`) {
+      el.style.display = 'none';
+    }
+  });
+
+  const isOpen = noteDiv.style.display !== 'none';
+  noteDiv.style.display = isOpen ? 'none' : 'block';
+  if (!isOpen) {
+    const input = noteDiv.querySelector('input');
+    if (input) input.focus();
+  }
+}
+
+function updateNote(itemId, variantId, value) {
+    const key = basketKey(itemId, variantId);
+    const entry = basket.get(key);
+    if (entry) {
+        entry.note = value.trim();
+        basket.set(key, entry);
+    } else {
+        notes.set(key, value.trim());
+    }
+}
+
+function getNoteForKey(key) {
+    const entry = basket.get(key);
+    if (entry) return entry.note || '';
+    return notes.get(key) || '';
+}
+
 document.addEventListener('htmx:afterSwap', () => {
   basket.forEach((v, key) => {
     const el = document.getElementById(`qty-${v.itemId}-${v.variantId ?? 0}`);
     if (el) {
       el.textContent = v.qty;
       el.className = 'qty-display' + (v.qty === 0 ? ' zero' : '');
+    }
+    const [itemId, variantId] = key.split(':');
+    const input = document.querySelector(`#note-${itemId}-${variantId} input`);
+    if (input && v.note) {
+      input.value = v.note;
     }
   });
   if (expandedItemId) {

@@ -118,6 +118,9 @@ func (p *Printer) PrintRound(round models.Round, tabName string, waiterName stri
 		label := fmt.Sprintf("%dx %s", item.Quantity, toCP850(name))
 		price := fmt.Sprintf("%d.%02d", item.LineTotal/100, item.LineTotal%100)
 		b.writeln(p.itemLine(label, price))
+		if item.Note != "" {
+			b.writeln(toCP850(fmt.Sprintf("   - %s", item.Note)))
+		}
 	}
 
 	b.writeln(strings.Repeat("-", p.width))

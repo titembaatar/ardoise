@@ -72,6 +72,7 @@ CREATE TABLE IF NOT EXISTS round_items (
 	price INTEGER NOT NULL,
 	quantity INTEGER NOT NULL DEFAULT 1,
 	line_total INTEGER NOT NULL,
+	note TEXT,
 	FOREIGN KEY (round_id) REFERENCES rounds(id),
 	FOREIGN KEY (item_id) REFERENCES items(id),
 	FOREIGN KEY (variant_id) REFERENCES item_variants(id)

@@ -133,11 +133,6 @@ CARDS
   }
 }
 
-.card.has-variants {
-  flex-direction: column;
-  align-items: stretch;
-}
-
 .admin-item-card {
   flex-direction: column;
   align-items: stretch;
@@ -632,7 +627,7 @@ ROUND PAGE (item picker)
   min-height: var(--tap);
 }
 
-.article-row.has-variants {
+.article-row.article-card {
   flex-direction: column;
   align-items: stretch;
 }
@@ -733,6 +728,24 @@ ROUND PAGE (item picker)
   }
 }
 
+.note-btn {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color 0.15s;
+  margin-right: 0.5rem;
+}
+
+.note-btn.active {
+  color: var(--accent);
+}
 
 /* ============================================================
 ADMIN

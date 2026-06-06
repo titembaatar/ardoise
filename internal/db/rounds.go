@@ -9,9 +9,10 @@ import (
 )
 
 type RoundInput struct {
-	ItemId    int  `json:"item_id"`
-	VariantId *int `json:"variant_id"`
-	Quantity  int  `json:"quantity"`
+	ItemId    int    `json:"item_id"`
+	VariantId *int   `json:"variant_id"`
+	Quantity  int    `json:"quantity"`
+	Note      string `json:"note"`
 }
 
 func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.Round, error) {
@@ -78,6 +79,7 @@ func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.R
 			Price:       effectivePrice,
 			Quantity:    input.Quantity,
 			LineTotal:   lineTotal,
+			Note:        input.Note,
 		})
 		subTotal += lineTotal
 	}
@@ -96,12 +98,17 @@ func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.R
 	}
 
 	for i, item := range roundItems {
+		var note *string
+		if item.Note != "" {
+			note = &item.Note
+		}
+
 		res, err := tx.Exec(
 			`INSERT INTO round_items
-			(round_id, item_id, item_name, variant_id, variant_name, price, quantity, line_total)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+			(round_id, item_id, item_name, variant_id, variant_name, price, quantity, line_total, note)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			roundId, item.ItemId, item.ItemName, item.VariantId, item.VariantName,
-			item.Price, item.Quantity, item.LineTotal,
+			item.Price, item.Quantity, item.LineTotal, note,
 		)
 		if err != nil {
 			return models.Round{}, fmt.Errorf("failed to insert round item: %w", err)

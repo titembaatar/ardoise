@@ -32,6 +32,7 @@
             <span class="round-item-qty">{{.Quantity}}×</span>
             <span class="round-item-name">
                 {{.ItemName}}{{if .VariantName}} <span class="text-dim">{{.VariantName}}</span>{{end}}
+                {{if .Note}}<br><span class="text-dim" style="font-size:0.8rem;padding-left:1rem;">- {{.Note}}</span>{{end}}
             </span>
             <span class="round-item-price">{{formatPrice .LineTotal}}</span>
         </div>

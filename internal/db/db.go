@@ -84,6 +84,11 @@ func runMigrations(db *sql.DB) error {
 			column: "sort_alpha",
 			sql:    "ALTER TABLE waiters ADD COLUMN sort_alpha INTEGER NOT NULL DEFAULT 1",
 		},
+		{
+			table:  "round_items",
+			column: "note",
+			sql:    "ALTER TABLE round_items ADD COLUMN note TEXT",
+		},
 	}
 
 	for _, m := range migrations {
