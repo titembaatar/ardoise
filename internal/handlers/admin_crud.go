@@ -10,22 +10,6 @@ import (
 	"ardoise/internal/db"
 )
 
-func (h *Handler) ToggleItem(w http.ResponseWriter, r *http.Request) {
-	id, err := strconv.Atoi(r.PathValue("id"))
-	if err != nil {
-		http.Error(w, "invalid id", http.StatusBadRequest)
-		return
-	}
-
-	if err := db.ToggleItemAvailable(h.db, id); err != nil {
-		slog.Error("failed to toggle item", "id", id, "error", err)
-		http.Error(w, "failed to toggle item", http.StatusInternalServerError)
-		return
-	}
-
-	w.WriteHeader(http.StatusNoContent)
-}
-
 func (h *Handler) ToggleWaiter(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
@@ -42,22 +26,28 @@ func (h *Handler) ToggleWaiter(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-func (h *Handler) AdminDeleteItem(w http.ResponseWriter, r *http.Request) {
-func (h *Handler) UpdateWaiter(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) ToggleWaiterSortAlpha(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
 		http.Error(w, "invalid id", http.StatusBadRequest)
 		return
 	}
 
-	if err := db.DeleteItem(h.db, id); err != nil {
-		slog.Error("failed to delete item", "id", id, "error", err)
-		if strings.Contains(err.Error(), "FOREIGN KEY") {
-			http.Error(w, "impossible de supprimer: cet article a été commandé", http.StatusConflict)
-			return
-		}
+	if err := db.ToggleWaiterSortAlpha(h.db, id); err != nil {
+		slog.Error("failed to toggle sort alpha", "id", id, "error", err)
+		http.Error(w, "failed to toggle sort", http.StatusInternalServerError)
+		return
+	}
 
-		http.Error(w, "failed to delete item", http.StatusInternalServerError)
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *Handler) UpdateWaiter(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "invalid id", http.StatusBadRequest)
+		return
+	}
 	name := r.FormValue("name")
 	if name == "" {
 		http.Error(w, "name required", http.StatusBadRequest)
@@ -158,6 +148,22 @@ func (h *Handler) AdminDeleteSubCategory(w http.ResponseWriter, r *http.Request)
 	w.WriteHeader(http.StatusNoContent)
 }
 
+func (h *Handler) ToggleItem(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "invalid id", http.StatusBadRequest)
+		return
+	}
+
+	if err := db.ToggleItemAvailable(h.db, id); err != nil {
+		slog.Error("failed to toggle item", "id", id, "error", err)
+		http.Error(w, "failed to toggle item", http.StatusInternalServerError)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func (h *Handler) UpdateItem(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
@@ -188,34 +194,25 @@ func (h *Handler) UpdateItem(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-func (h *Handler) ExportCSV(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/csv")
-	w.Header().Set("Content-Disposition", `attachment; filename="ardoise-items.csv"`)
-	if err := db.ExportItems(h.db, w); err != nil {
-		slog.Error("failed to export items", "error", err)
-	}
-}
-
-func (h *Handler) ImportCSV(w http.ResponseWriter, r *http.Request) {
-	r.Body = http.MaxBytesReader(w, r.Body, 5<<20)
-	file, _, err := r.FormFile("file")
+func (h *Handler) AdminDeleteItem(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
-		http.Error(w, "failed to read uploaded file", http.StatusBadRequest)
-		return
-	}
-	defer file.Close()
-
-	imported, skipped, warned, err := db.ImportItems(h.db, file)
-	if err != nil {
-		slog.Error("csv import failed", "error", err)
-		http.Error(w, "import failed: "+err.Error(), http.StatusBadRequest)
+		http.Error(w, "invalid id", http.StatusBadRequest)
 		return
 	}
 
-	slog.Info("csv import complete", "imported", imported, "skipped", skipped, "warned", warned)
+	if err := db.DeleteItem(h.db, id); err != nil {
+		slog.Error("failed to delete item", "id", id, "error", err)
+		if strings.Contains(err.Error(), "FOREIGN KEY") {
+			http.Error(w, "impossible de supprimer: cet article a été commandé", http.StatusConflict)
+			return
+		}
 
-	w.Header().Set("Content-Type", "application/json")
-	fmt.Fprintf(w, `{"imported":%d,"skipped":%d,"warned":%d}`, imported, skipped, warned)
+		http.Error(w, "failed to delete item", http.StatusInternalServerError)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func (h *Handler) CreateVariant(w http.ResponseWriter, r *http.Request) {
@@ -253,6 +250,45 @@ func (h *Handler) CreateVariant(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+func (h *Handler) SetVariantDefault(w http.ResponseWriter, r *http.Request) {
+	itemId, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "invalid item id", http.StatusBadRequest)
+		return
+	}
+
+	variantId, err := strconv.Atoi(r.PathValue("vid"))
+	if err != nil {
+		http.Error(w, "invalid variant id", http.StatusBadRequest)
+		return
+	}
+
+	if err := db.SetVariantDefault(h.db, itemId, variantId); err != nil {
+		slog.Error("failed to set variant default", "item_id", itemId, "variant_id", variantId, "error", err)
+		http.Error(w, "failed to set variant default", http.StatusInternalServerError)
+		return
+	}
+
+	slog.Info("variant default set", "item_id", itemId, "variant_id", variantId)
+
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *Handler) ClearVariantDefault(w http.ResponseWriter, r *http.Request) {
+	itemId, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "invalid item id", http.StatusBadRequest)
+		return
+	}
+
+	if err := db.SetVariantDefault(h.db, itemId, 0); err != nil {
+		slog.Error("failed to clear variant default", "item_id", itemId, "error", err)
+		http.Error(w, "failed to clear variant default", http.StatusInternalServerError)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}
 func (h *Handler) UpdateVariant(w http.ResponseWriter, r *http.Request) {
 	variantId, err := strconv.Atoi(r.PathValue("vid"))
 	if err != nil {
@@ -305,58 +341,32 @@ func (h *Handler) DeleteVariant(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-func (h *Handler) SetVariantDefault(w http.ResponseWriter, r *http.Request) {
-	itemId, err := strconv.Atoi(r.PathValue("id"))
-	if err != nil {
-		http.Error(w, "invalid item id", http.StatusBadRequest)
-		return
+func (h *Handler) ExportCSV(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/csv")
+	w.Header().Set("Content-Disposition", `attachment; filename="ardoise-items.csv"`)
+	if err := db.ExportItems(h.db, w); err != nil {
+		slog.Error("failed to export items", "error", err)
 	}
-
-	variantId, err := strconv.Atoi(r.PathValue("vid"))
-	if err != nil {
-		http.Error(w, "invalid variant id", http.StatusBadRequest)
-		return
-	}
-
-	if err := db.SetVariantDefault(h.db, itemId, variantId); err != nil {
-		slog.Error("failed to set variant default", "item_id", itemId, "variant_id", variantId, "error", err)
-		http.Error(w, "failed to set variant default", http.StatusInternalServerError)
-		return
-	}
-
-	slog.Info("variant default set", "item_id", itemId, "variant_id", variantId)
-
-	w.WriteHeader(http.StatusNoContent)
 }
 
-func (h *Handler) ClearVariantDefault(w http.ResponseWriter, r *http.Request) {
-	itemId, err := strconv.Atoi(r.PathValue("id"))
+func (h *Handler) ImportCSV(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, 5<<20)
+	file, _, err := r.FormFile("file")
 	if err != nil {
-		http.Error(w, "invalid item id", http.StatusBadRequest)
+		http.Error(w, "failed to read uploaded file", http.StatusBadRequest)
 		return
 	}
+	defer file.Close()
 
-	if err := db.SetVariantDefault(h.db, itemId, 0); err != nil {
-		slog.Error("failed to clear variant default", "item_id", itemId, "error", err)
-		http.Error(w, "failed to clear variant default", http.StatusInternalServerError)
-		return
-	}
-
-	w.WriteHeader(http.StatusNoContent)
-}
-
-func (h *Handler) ToggleWaiterSortAlpha(w http.ResponseWriter, r *http.Request) {
-	id, err := strconv.Atoi(r.PathValue("id"))
+	imported, skipped, warned, err := db.ImportItems(h.db, file)
 	if err != nil {
-		http.Error(w, "invalid id", http.StatusBadRequest)
+		slog.Error("csv import failed", "error", err)
+		http.Error(w, "import failed: "+err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	if err := db.ToggleWaiterSortAlpha(h.db, id); err != nil {
-		slog.Error("failed to toggle sort alpha", "id", id, "error", err)
-		http.Error(w, "failed to toggle sort", http.StatusInternalServerError)
-		return
-	}
+	slog.Info("csv import complete", "imported", imported, "skipped", skipped, "warned", warned)
 
-	w.WriteHeader(http.StatusNoContent)
+	w.Header().Set("Content-Type", "application/json")
+	fmt.Fprintf(w, `{"imported":%d,"skipped":%d,"warned":%d}`, imported, skipped, warned)
 }

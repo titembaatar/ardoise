@@ -27,6 +27,23 @@ func GetCategories(db *sql.DB) ([]models.Category, error) {
 	return categories, rows.Err()
 }
 
+func CreateCategory(db *sql.DB, name string) (models.Category, error) {
+	result, err := db.Exec("INSERT INTO categories (name) VALUES (?)", name)
+	if err != nil {
+		return models.Category{}, fmt.Errorf("failed to insert category: %w", err)
+	}
+
+	id, err := result.LastInsertId()
+	if err != nil {
+		return models.Category{}, fmt.Errorf("failed to get inserted id: %w", err)
+	}
+
+	return models.Category{
+		Id:   int(id),
+		Name: name,
+	}, nil
+}
+
 func UpdateCategory(db *sql.DB, id int, name string) error {
     _, err := db.Exec("UPDATE categories SET name = ? WHERE id = ?", name, id)
     if err != nil {
@@ -77,6 +94,28 @@ func GetAllSubCategories(db *sql.DB) ([]models.SubCategory, error) {
 	}
 	return subCategories, rows.Err()
 }
+
+func CreateSubCategory(db *sql.DB, categoryId int, name string) (models.SubCategory, error) {
+	result, err := db.Exec(
+		"INSERT INTO sub_categories (category_id, name) VALUES (?, ?)",
+		categoryId, name,
+	)
+	if err != nil {
+		return models.SubCategory{}, fmt.Errorf("failed to insert sub category: %w", err)
+	}
+
+	id, err := result.LastInsertId()
+	if err != nil {
+		return models.SubCategory{}, fmt.Errorf("failed to get inserted id: %w", err)
+	}
+
+	return models.SubCategory{
+		Id:         int(id),
+		CategoryId: categoryId,
+		Name:       name,
+	}, nil
+}
+
 
 func UpdateSubCategory(db *sql.DB, id int, name string) error {
     _, err := db.Exec("UPDATE sub_categories SET name = ? WHERE id = ?", name, id)
@@ -170,44 +209,6 @@ func GetItems(db *sql.DB, categoryId *int, subCatId *int, includeUnavailable boo
 	return items, nil
 }
 
-func CreateCategory(db *sql.DB, name string) (models.Category, error) {
-	result, err := db.Exec("INSERT INTO categories (name) VALUES (?)", name)
-	if err != nil {
-		return models.Category{}, fmt.Errorf("failed to insert category: %w", err)
-	}
-
-	id, err := result.LastInsertId()
-	if err != nil {
-		return models.Category{}, fmt.Errorf("failed to get inserted id: %w", err)
-	}
-
-	return models.Category{
-		Id:   int(id),
-		Name: name,
-	}, nil
-}
-
-func CreateSubCategory(db *sql.DB, categoryId int, name string) (models.SubCategory, error) {
-	result, err := db.Exec(
-		"INSERT INTO sub_categories (category_id, name) VALUES (?, ?)",
-		categoryId, name,
-	)
-	if err != nil {
-		return models.SubCategory{}, fmt.Errorf("failed to insert sub category: %w", err)
-	}
-
-	id, err := result.LastInsertId()
-	if err != nil {
-		return models.SubCategory{}, fmt.Errorf("failed to get inserted id: %w", err)
-	}
-
-	return models.SubCategory{
-		Id:         int(id),
-		CategoryId: categoryId,
-		Name:       name,
-	}, nil
-}
-
 func CreateItem(db *sql.DB, name string, categoryId int, subCatId *int, price int) (models.Item, error) {
 	result, err := db.Exec(
 		"INSERT INTO items (name, category_id, sub_cat_id, price, available) VALUES (?, ?, ?, ?, 1)",
@@ -282,27 +283,6 @@ func CreateVariant(db *sql.DB, itemId int, name string, price *int) (models.Item
 	}, nil
 }
 
-func UpdateVariant(db *sql.DB, variantId int, name string, price *int) error {
-	_, err := db.Exec(
-		`UPDATE item_variants SET name = ?, price = ? WHERE id = ?`,
-		name, price, variantId,
-	)
-	if err != nil {
-		return fmt.Errorf("failed to update variant: %w", err)
-	}
-
-	return nil
-}
-
-func DeleteVariant(db *sql.DB, variantId int) error {
-	_, err := db.Exec(`DELETE FROM item_variants WHERE id = ?`, variantId)
-	if err != nil {
-		return fmt.Errorf("failed to delete variant: %w", err)
-	}
-
-	return nil
-}
-
 func SetVariantDefault(db *sql.DB, itemId, variantId int) error {
 	tx, err := db.Begin()
 	if err != nil {
@@ -329,4 +309,25 @@ func SetVariantDefault(db *sql.DB, itemId, variantId int) error {
 	}
 
 	return tx.Commit()
+}
+
+func UpdateVariant(db *sql.DB, variantId int, name string, price *int) error {
+	_, err := db.Exec(
+		`UPDATE item_variants SET name = ?, price = ? WHERE id = ?`,
+		name, price, variantId,
+	)
+	if err != nil {
+		return fmt.Errorf("failed to update variant: %w", err)
+	}
+
+	return nil
+}
+
+func DeleteVariant(db *sql.DB, variantId int) error {
+	_, err := db.Exec(`DELETE FROM item_variants WHERE id = ?`, variantId)
+	if err != nil {
+		return fmt.Errorf("failed to delete variant: %w", err)
+	}
+
+	return nil
 }
