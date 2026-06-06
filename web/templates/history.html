@@ -18,16 +18,26 @@
 {{if .Tabs}}
 <div class="card-list">
     {{range .Tabs}}
-    <a class="card" href="/history/tabs/{{.Id}}">
-        <div>
-            <div class="card-name">{{.Name}}</div>
-            <div class="card-meta text-mono">
-                {{.DisplayId}}
-                {{if .ClosedAt}} · {{formatTimePtr .ClosedAt}}{{end}}
+    <div style="display:flex;align-items:center;gap:10px;">
+        <a class="card" style="flex:1;" href="/history/tabs/{{.Id}}">
+            <div>
+                <div class="card-name">{{.Name}}</div>
+                <div class="card-meta text-mono">
+                    {{.DisplayId}}
+                    {{if .ClosedAt}} · {{formatTimePtr .ClosedAt}}{{end}}
+                </div>
             </div>
-        </div>
-        <div class="card-total">{{formatPrice .Total}}</div>
-    </a>
+            <div class="card-total">{{formatPrice .Total}}</div>
+        </a>
+        {{if $.IsAdmin}}
+        <button class="btn-icon danger"
+            hx-delete="/api/admin/tabs/{{.Id}}"
+            hx-confirm="Supprimer l'ardoise {{.Name}} ? Cette action est irréversible."
+            hx-on::after-request="window.location.reload()">
+            <i class="ph ph-trash"></i>
+        </button>
+        {{end}}
+    </div>
     {{end}}
 </div>
 {{else}}

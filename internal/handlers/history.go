@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"log/slog"
 	"net/http"
 	"strconv"
 	"time"
@@ -71,4 +72,22 @@ func (h *Handler) PageHistoryTab(w http.ResponseWriter, r *http.Request) {
 		Tab:     tab,
 		IsAdmin: h.getIsAdmin(r),
 	})
+}
+
+func (h *Handler) DeleteTab(w http.ResponseWriter, r *http.Request) {
+    tabId, err := strconv.Atoi(r.PathValue("id"))
+    if err != nil {
+        http.Error(w, "identifiant invalide", http.StatusBadRequest)
+        return
+    }
+
+    if err := db.DeleteTab(h.db, tabId); err != nil {
+        slog.Error("failed to delete tab", "id", tabId, "error", err)
+        http.Error(w, "failed to delete tab", http.StatusInternalServerError)
+        return
+    }
+
+    slog.Info("tab deleted", "id", tabId)
+
+    http.Redirect(w, r, "/history", http.StatusSeeOther)
 }

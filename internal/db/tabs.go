@@ -164,3 +164,44 @@ func CloseTab(db *sql.DB, tabId int) error {
 
 	return checkRowsAffected(result, "tab", tabId)
 }
+
+func DeleteTab(db *sql.DB, tabId int) error {
+	tx, err := db.Begin()
+	if err != nil {
+		return fmt.Errorf("failed to begin transaction: %w", err)
+	}
+	defer tx.Rollback()
+
+	var status string
+	err = tx.QueryRow("SELECT status FROM tabs WHERE id = ?", tabId).Scan(&status)
+	if err == sql.ErrNoRows {
+		return fmt.Errorf("tab %d not found", tabId)
+	}
+	if err != nil {
+		return fmt.Errorf("failed to fetch tab: %w", err)
+	}
+	if status != "paid" {
+		return fmt.Errorf("tab %d is not closed", tabId)
+	}
+
+	_, err = tx.Exec(
+		`DELETE FROM round_items WHERE round_id IN
+		(SELECT id FROM rounds WHERE tab_id = ?)`,
+		tabId,
+	)
+	if err != nil {
+		return fmt.Errorf("failed to delete round items: %w", err)
+	}
+
+	_, err = tx.Exec("DELETE FROM rounds WHERE tab_id = ?", tabId)
+	if err != nil {
+		return fmt.Errorf("failed to delete rounds: %w", err)
+	}
+
+	_, err = tx.Exec("DELETE FROM tabs WHERE id = ?", tabId)
+	if err != nil {
+		return fmt.Errorf("failed to delete tab: %w", err)
+	}
+
+	return tx.Commit()
+}
