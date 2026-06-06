@@ -27,6 +27,15 @@ func GetCategories(db *sql.DB) ([]models.Category, error) {
 	return categories, rows.Err()
 }
 
+func UpdateCategory(db *sql.DB, id int, name string) error {
+    _, err := db.Exec("UPDATE categories SET name = ? WHERE id = ?", name, id)
+    if err != nil {
+        return fmt.Errorf("failed to update category %d: %w", id, err)
+    }
+
+    return nil
+}
+
 func GetSubCategories(db *sql.DB, categoryId int) ([]models.SubCategory, error) {
 	rows, err := db.Query(
 		"SELECT id, category_id, name FROM sub_categories WHERE category_id = ?",
@@ -67,6 +76,15 @@ func GetAllSubCategories(db *sql.DB) ([]models.SubCategory, error) {
 		subCategories = append(subCategories, t)
 	}
 	return subCategories, rows.Err()
+}
+
+func UpdateSubCategory(db *sql.DB, id int, name string) error {
+    _, err := db.Exec("UPDATE sub_categories SET name = ? WHERE id = ?", name, id)
+    if err != nil {
+        return fmt.Errorf("failed to update subcategory %d: %w", id, err)
+    }
+
+    return nil
 }
 
 func GetItems(db *sql.DB, categoryId *int, subCatId *int, includeUnavailable bool, sortAlpha bool) ([]models.Item, error) {

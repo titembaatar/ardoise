@@ -1,29 +1,69 @@
 {{define "admin-categories"}}
 <div class="card-list">
     {{range .Categories}}
-    <div class="card" style="flex-direction:column;align-items:stretch;gap:10px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
+    <div class="card admin-item-card" id="cat-{{.Id}}">
+        <div class="item-view">
             <div class="card-name">{{.Name}}</div>
-            <button class="btn-icon-sm danger"
-                hx-delete="/api/admin/categories/{{.Id}}"
-                hx-confirm="Supprimer {{.Name}} ?"
-                hx-on::after-request="document.querySelector('.cat-btn.active').click()">
-                <i class="ph ph-trash"></i>
-            </button>
+            <div style="display:flex;gap:8px;">
+                <button class="btn-icon" onclick="toggleCatEdit({{.Id}})">
+                    <i class="ph ph-pencil-simple"></i>
+                </button>
+                <button class="btn-icon danger"
+                    hx-delete="/api/admin/categories/{{.Id}}"
+                    hx-confirm="Supprimer {{.Name}} ?"
+                    hx-on::after-request="document.querySelector('.cat-btn.active').click()">
+                    <i class="ph ph-trash"></i>
+                </button>
+            </div>
+        </div>
+        <div class="item-edit" id="cat-edit-{{.Id}}" style="display:none;width:100%;">
+            <form style="display:flex;gap:8px;padding-top:10px;"
+                hx-patch="/api/admin/categories/{{.Id}}"
+                hx-swap="none"
+                hx-on::after-request="handleCatUpdate(event, {{.Id}})">
+                <input type="text" name="name" value="{{.Name}}"
+                class="field-inline" style="height:38px;font-size:0.9rem;" required>
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="ph ph-check"></i>
+                </button>
+                <button type="button" class="btn-icon" onclick="toggleCatEdit({{.Id}})">
+                    <i class="ph ph-x"></i>
+                </button>
+            </form>
         </div>
 
         {{$catId := .Id}}
         <div class="subcat-indent">
             {{range $.SubCategories}}
             {{if eq .CategoryId $catId}}
-            <div class="subcat-row">
-                <span class="text-dim" style="font-size:0.9rem;">{{.Name}}</span>
-                <button class="btn-icon-sm danger"
-                    hx-delete="/api/admin/subcategories/{{.Id}}"
-                    hx-confirm="Supprimer {{.Name}} ?"
-                    hx-on::after-request="document.querySelector('.cat-btn.active').click()">
-                    <i class="ph ph-trash"></i>
-                </button>
+            <div class="subcat-row" id="subcat-{{.Id}}">
+                <div style="display:flex;align-items:center;gap:8px;flex:1;">
+                    <span class="text-dim" style="font-size:0.9rem;" id="subcat-name-{{.Id}}">{{.Name}}</span>
+                    <button class="btn-icon-sm" onclick="toggleSubCatEdit({{.Id}})">
+                        <i class="ph ph-pencil-simple"></i>
+                    </button>
+                    <button class="btn-icon-sm danger"
+                        hx-delete="/api/admin/subcategories/{{.Id}}"
+                        hx-confirm="Supprimer {{.Name}} ?"
+                        hx-on::after-request="document.querySelector('.cat-btn.active').click()">
+                        <i class="ph ph-trash"></i>
+                    </button>
+                </div>
+                <div id="subcat-edit-{{.Id}}" style="display:none;width:100%;margin-top:4px;">
+                    <form style="display:flex;gap:8px;"
+                        hx-patch="/api/admin/subcategories/{{.Id}}"
+                        hx-swap="none"
+                        hx-on::after-request="handleSubCatUpdate(event, {{.Id}})">
+                        <input type="text" name="name" value="{{.Name}}"
+                        class="field-inline" style="height:34px;font-size:0.85rem;" required>
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i class="ph ph-check"></i>
+                        </button>
+                        <button type="button" class="btn-icon-sm" onclick="toggleSubCatEdit({{.Id}})">
+                            <i class="ph ph-x"></i>
+                        </button>
+                    </form>
+                </div>
             </div>
             {{end}}
             {{end}}
@@ -57,4 +97,36 @@
         <i class="ph ph-plus"></i>
     </button>
 </form>
+
+<script>
+    function toggleCatEdit(id) {
+        const card = document.getElementById('cat-' + id);
+        const view = card.querySelector('.item-view');
+        const edit = document.getElementById('cat-edit-' + id);
+        const isEditing = edit.style.display !== 'none';
+        view.style.display = isEditing ? 'flex' : 'none';
+        edit.style.display = isEditing ? 'none' : 'block';
+    }
+
+    function handleCatUpdate(e, id) {
+        if (!e.detail.successful) return;
+        toggleCatEdit(id);
+        document.querySelector('.cat-btn.active').click();
+    }
+
+    function toggleSubCatEdit(id) {
+        const row = document.getElementById('subcat-' + id);
+        const nameRow = row.querySelector('div[style*="flex"]');
+        const edit = document.getElementById('subcat-edit-' + id);
+        const isEditing = edit.style.display !== 'none';
+        nameRow.style.display = isEditing ? 'flex' : 'none';
+        edit.style.display = isEditing ? 'none' : 'block';
+    }
+
+    function handleSubCatUpdate(e, id) {
+        if (!e.detail.successful) return;
+        toggleSubCatEdit(id);
+        document.querySelector('.cat-btn.active').click();
+    }
+</script>
 {{end}}

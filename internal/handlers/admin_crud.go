@@ -79,6 +79,26 @@ func (h *Handler) AdminDeleteWaiter(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+func (h *Handler) UpdateCategory(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "invalid id", http.StatusBadRequest)
+		return
+	}
+	name := r.FormValue("name")
+	if name == "" {
+		http.Error(w, "name required", http.StatusBadRequest)
+		return
+	}
+	if err := db.UpdateCategory(h.db, id, name); err != nil {
+		slog.Error("failed to update category", "id", id, "error", err)
+		http.Error(w, "failed to update category", http.StatusInternalServerError)
+		return
+	}
+	slog.Info("category updated", "id", id, "name", name)
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func (h *Handler) AdminDeleteCategory(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
@@ -92,6 +112,26 @@ func (h *Handler) AdminDeleteCategory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *Handler) UpdateSubCategory(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "invalid id", http.StatusBadRequest)
+		return
+	}
+	name := r.FormValue("name")
+	if name == "" {
+		http.Error(w, "name required", http.StatusBadRequest)
+		return
+	}
+	if err := db.UpdateSubCategory(h.db, id, name); err != nil {
+		slog.Error("failed to update subcategory", "id", id, "error", err)
+		http.Error(w, "failed to update subcategory", http.StatusInternalServerError)
+		return
+	}
+	slog.Info("subcategory updated", "id", id, "name", name)
 	w.WriteHeader(http.StatusNoContent)
 }
 
