@@ -6,6 +6,11 @@ import (
 
 func (h *Handler) basicAuth(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		if h.getIsAdmin(r) {
+			next(w, r)
+			return
+		}
+
 		if h.adminPassword == "" {
 			next(w, r)
 			return
