@@ -25,6 +25,7 @@ var (
 type Printer struct {
 	address string
 	barName string
+	width   int
 }
 
 type printBuf struct {
@@ -66,10 +67,17 @@ func toCP850(s string) string {
 	return encoded
 }
 
-func New(ip, port, barName string) *Printer {
+func (p *Printer) itemLine(label, price string) string {
+	priceWidth := 8
+	nameWidth := p.width - priceWidth
+	return fmt.Sprintf("%-*s%*s", nameWidth, label, priceWidth, price)
+}
+
+func New(ip, port, barName string, width int) *Printer {
 	return &Printer{
 		address: net.JoinHostPort(ip, port),
 		barName: barName,
+		width:   width,
 	}
 }
 
@@ -98,7 +106,7 @@ func (p *Printer) PrintRound(round models.Round, tabName string, waiterName stri
 	b.writeln(toCP850(fmt.Sprintf("Tournée #%d", round.RoundNum)))
 	b.writefln("Serveur: %s", toCP850(waiterName))
 	b.writefln("Heure:   %s", round.CreatedAt.Format("15:04"))
-	b.writeln(strings.Repeat("-", 48))
+	b.writeln(strings.Repeat("-", p.width))
 
 	// Items
 	for _, item := range round.Items {
@@ -109,15 +117,15 @@ func (p *Printer) PrintRound(round models.Round, tabName string, waiterName stri
 
 		label := fmt.Sprintf("%dx %s", item.Quantity, toCP850(name))
 		price := fmt.Sprintf("%d.%02d", item.LineTotal/100, item.LineTotal%100)
-		b.writefln("%-38s%8s", label, price)
+		b.writeln(p.itemLine(label, price))
 	}
 
-	b.writeln(strings.Repeat("-", 48))
+	b.writeln(strings.Repeat("-", p.width))
 
 	// Total
 	b.write(cmdBoldOn)
 	total := fmt.Sprintf("%d.%02d", round.SubTotal/100, round.SubTotal%100)
-	b.writefln("%-38s%8s", "TOTAL", total)
+	b.writeln(p.itemLine("TOTAL", total))
 	b.write(cmdBoldOff)
 
 	for range 4 {
@@ -150,7 +158,7 @@ func (p *Printer) PrintTab(tab models.Tab, waiterName string) error {
 	b.writeln(toCP850(tab.DisplayId))
 	b.write(cmdAlignLeft)
 	b.writefln("Serveur : %s", toCP850(waiterName))
-	b.writeln(strings.Repeat("-", 48))
+	b.writeln(strings.Repeat("-", p.width))
 
 	// Unpaid rounds only
 	var grandTotal int
@@ -168,13 +176,13 @@ func (p *Printer) PrintTab(tab models.Tab, waiterName string) error {
 
 			label := fmt.Sprintf("  %dx %s", item.Quantity, toCP850(name))
 			price := fmt.Sprintf("%d.%02d", item.LineTotal/100, item.LineTotal%100)
-			b.writefln("%-38s%8s", label, price)
+			b.writeln(p.itemLine(label, price))
 		}
 
 		b.writeln("")
 		subtotal := fmt.Sprintf("%d.%02d", round.SubTotal/100, round.SubTotal%100)
-		b.writefln("%-38s%8s", "  Sous-total", subtotal)
-		b.writeln(strings.Repeat("-", 48))
+		b.writeln(p.itemLine("  Sous-total", subtotal))
+		b.writeln(strings.Repeat("-", p.width))
 
 		grandTotal += round.SubTotal
 	}
@@ -182,7 +190,7 @@ func (p *Printer) PrintTab(tab models.Tab, waiterName string) error {
 	// Grand total
 	b.write(cmdBoldOn)
 	total := fmt.Sprintf("%d.%02d", grandTotal/100, grandTotal%100)
-	b.writefln("%-38s%8s", "TOTAL", total)
+	b.writeln(p.itemLine("TOTAL", total))
 	b.write(cmdBoldOff)
 
 	for range 4 {
@@ -213,41 +221,46 @@ func (p *Printer) PrintStats(stats models.PeriodStats, periodLabel string) error
 	b.write(cmdBoldOff)
 	b.writeln(toCP850(periodLabel))
 	b.write(cmdAlignLeft)
-	b.writeln(strings.Repeat("-", 48))
+	b.writeln(strings.Repeat("-", p.width))
 
 	// Total revenue
 	b.write(cmdBoldOn)
-	b.writefln("%-32s%14s", "TOTAL", fmt.Sprintf("%d.%02d", stats.TotalRevenue/100, stats.TotalRevenue%100))
+	total := fmt.Sprintf("%d.%02d", stats.TotalRevenue/100, stats.TotalRevenue%100)
+	b.writeln(p.itemLine("TOTAL", total))
 	b.write(cmdBoldOff)
-	b.writeln(strings.Repeat("-", 48))
+	b.writeln(strings.Repeat("-", p.width))
 
 	// Top 3 by quantity
 	if len(stats.TopByQty) > 0 {
 		b.writeln("TOP 3 QUANTITE")
 		for i, s := range stats.TopByQty {
-			b.writefln("%d. %-26s%8dx", i+1, truncate(s.Name, 18), s.Quantity)
+			label := fmt.Sprintf("%d. %s", i+1, truncate(s.Name, p.width-12))
+			value := fmt.Sprintf("%dx", s.Quantity)
+			b.writeln(p.itemLine(label, value))
 		}
-		b.writeln(strings.Repeat("-", 48))
+		b.writeln(strings.Repeat("-", p.width))
 	}
 
 	// Top 3 by revenue
 	if len(stats.TopByRevenue) > 0 {
 		b.writeln("TOP 3 CA")
 		for i, s := range stats.TopByRevenue {
+			label := fmt.Sprintf("%d. %s", i+1, truncate(s.Name, p.width-12))
 			price := fmt.Sprintf("%d.%02d", s.Revenue/100, s.Revenue%100)
-			b.writefln("%d. %-26s%8s", i+1, truncate(s.Name, 18), price)
+			b.writeln(p.itemLine(label, price))
 		}
-		b.writeln(strings.Repeat("-", 48))
+		b.writeln(strings.Repeat("-", p.width))
 	}
 
 	// By category
 	if len(stats.ByCategory) > 0 {
 		b.writeln("PAR CATEGORIE")
 		for _, s := range stats.ByCategory {
+			label := truncate(s.Name, p.width-10)
 			price := fmt.Sprintf("%d.%02d", s.Revenue/100, s.Revenue%100)
-			b.writefln("%-34s%12s", truncate(s.Name, 22), price)
+			b.writeln(p.itemLine(label, price))
 		}
-		b.writeln(strings.Repeat("-", 48))
+		b.writeln(strings.Repeat("-", p.width))
 	}
 
 	for range 4 {

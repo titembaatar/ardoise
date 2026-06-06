@@ -20,6 +20,7 @@ type Config struct {
 	BackupDir      string
 	BackupInterval time.Duration
 	BackupKeep     int
+	PrinterChars   int
 }
 
 func getEnv(key, defaultValue string) string {
@@ -41,6 +42,21 @@ func Load() (Config, error) {
 		backupInterval = 24 * time.Hour
 	}
 
+	paperWidth, err := strconv.Atoi(getEnv("ARDOISE_PRINTER_PAPER", "80"))
+	if err != nil || paperWidth < 32 {
+		paperWidth = 80
+	}
+
+	var printerChars int
+	switch paperWidth {
+	case 58:
+		printerChars = 32
+	case 80:
+		printerChars = 48
+	default:
+		printerChars = 48
+	}
+
 	cfg := Config{
 		BarName:        getEnv("ARDOISE_BAR_NAME", "ARDOISE"),
 		DBPath:         getEnv("ARDOISE_DB_PATH", "./ardoise.db"),
@@ -54,7 +70,9 @@ func Load() (Config, error) {
 		BackupDir:      getEnv("ARDOISE_BACKUP_DIR", "/data/backup"),
 		BackupInterval: backupInterval,
 		BackupKeep:     backupKeep,
+		PrinterChars:   printerChars,
 	}
+
 	if err := cfg.validate(); err != nil {
 		return Config{}, err
 	}

@@ -48,7 +48,7 @@ func main() {
 	}
 
 	mux := http.NewServeMux()
-	p := printer.New(cfg.PrinterIP, cfg.PrinterPort, cfg.BarName)
+	p := printer.New(cfg.PrinterIP, cfg.PrinterPort, cfg.BarName, cfg.PrinterChars)
 	if err := handlers.InitTemplates(); err != nil {
 		slog.Error("failed to init templates", "error", err)
 		os.Exit(1)
