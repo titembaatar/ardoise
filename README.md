@@ -17,7 +17,8 @@ Built for simplicity, no cloud, no subscriptions.
 - Add rounds of drinks with a category/subcategory item picker
 - Item variants
 - Optional default variant with +/- quick-add buttons
-- Automatic ESC/POS receipt printing on round submission (80mm, CP850 encoding)
+- Free text notes per round item
+- Automatic ESC/POS receipt printing on round submission (58mm and 80mm paper)
 - Pay individual rounds or settle the full tab
 - Admin panel to manage waiters, categories, subcategories, items and variants
 - Order history with per-day filtering
@@ -45,6 +46,7 @@ All configuration is via environment variables. Set them in `docker-compose.yml`
 | `ARDOISE_DB_PATH` | `/data/ardoise.db` | SQLite database path |
 | `ARDOISE_PRINTER_IP` | *(empty)* | Thermal printer IP, printing disabled if not set |
 | `ARDOISE_PRINTER_PORT` | `9100` | Thermal printer TCP port |
+| `ARDOISE_PRINTER_PAPER` | `80` | Thermal paper width in mm. Supported: `58`, `80` |
 | `ARDOISE_ADMIN_PASSWORD` | *(empty)* | Admin panel password, unprotected if not set |
 | `ARDOISE_LOG_LEVEL` | `info` | Log level: `debug`, `info`, `warn`, `error` |
 | `ARDOISE_LOG_FILE` | *(empty)* | Log file path. Logs to stderr only if not set |
@@ -100,11 +102,14 @@ curl -X POST http://localhost:5678/api/tabs/1/print
 ```
 
 ### Rounds
-Create a round (triggers printer if configured)
+Create a round with optional variant and note (triggers printer if configured)
 ```sh
 curl -X POST http://localhost:5678/api/tabs/1/rounds \
   -H "Content-Type: application/json" \
-  -d '{"waiter_id": 1, "items": [{"item_id": 1, "quantity": 2}, {"item_id": 2, "variant_id": 3, "quantity": 1}]}'
+  -d '{"waiter_id": 1, "items": [
+    {"item_id": 1, "quantity": 2},
+    {"item_id": 2, "variant_id": 3, "quantity": 1, "note": "no ice"}
+  ]}'
 ```
 
 Mark a round as paid
@@ -162,15 +167,11 @@ curl -X POST http://localhost:5678/api/items \
 
 ### Admin
 Admin routes require HTTP Basic Auth if `ARDOISE_ADMIN_PASSWORD` is set.
+Waiters with admin status bypass the password prompt automatically.
 
 Toggle item availability
 ```sh
 curl -X POST http://localhost:5678/api/admin/items/1/toggle
-```
-
-Toggle waiter admin status
-```sh
-curl -X POST http://localhost:5678/api/admin/waiters/1/toggle
 ```
 
 Update item name and price
@@ -184,9 +185,31 @@ Delete an item
 curl -X DELETE http://localhost:5678/api/admin/items/1
 ```
 
+Toggle waiter admin status
+```sh
+curl -X POST http://localhost:5678/api/admin/waiters/1/toggle
+```
+
+Toggle waiter alphabetical sort preference
+```sh
+curl -X POST http://localhost:5678/api/admin/waiters/1/toggle-sort
+```
+
+Update waiter name
+```sh
+curl -X PATCH http://localhost:5678/api/admin/waiters/1 \
+  -d "name=Patrik"
+```
+
 Delete a waiter
 ```sh
 curl -X DELETE http://localhost:5678/api/admin/waiters/1
+```
+
+Update category name
+```sh
+curl -X PATCH http://localhost:5678/api/admin/categories/1 \
+  -d "name=Alcool"
 ```
 
 Delete a category
@@ -194,9 +217,20 @@ Delete a category
 curl -X DELETE http://localhost:5678/api/admin/categories/1
 ```
 
+Update subcategory name
+```sh
+curl -X PATCH http://localhost:5678/api/admin/subcategories/1 \
+  -d "name=Liquor"
+```
+
 Delete a subcategory
 ```sh
 curl -X DELETE http://localhost:5678/api/admin/subcategories/1
+```
+
+Delete a closed tab
+```sh
+curl -X DELETE http://localhost:5678/api/admin/tabs/1
 ```
 
 ### Variants
