@@ -75,19 +75,19 @@ func (h *Handler) PageHistoryTab(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) DeleteTab(w http.ResponseWriter, r *http.Request) {
-    tabId, err := strconv.Atoi(r.PathValue("id"))
-    if err != nil {
-        http.Error(w, "identifiant invalide", http.StatusBadRequest)
-        return
-    }
+	tabId, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "identifiant invalide", http.StatusBadRequest)
+		return
+	}
 
-    if err := db.DeleteTab(h.db, tabId); err != nil {
-        slog.Error("failed to delete tab", "id", tabId, "error", err)
-        http.Error(w, "failed to delete tab", http.StatusInternalServerError)
-        return
-    }
+	if err := db.DeleteTab(h.db, tabId); err != nil {
+		slog.Error("failed to delete tab", "id", tabId, "error", err)
+		http.Error(w, "failed to delete tab", http.StatusInternalServerError)
+		return
+	}
 
-    slog.Info("tab deleted", "id", tabId)
+	slog.Info("tab deleted", "id", tabId)
 
-    http.Redirect(w, r, "/history", http.StatusSeeOther)
+	http.Redirect(w, r, "/history", http.StatusSeeOther)
 }

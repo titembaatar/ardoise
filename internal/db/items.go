@@ -45,12 +45,12 @@ func CreateCategory(db *sql.DB, name string) (models.Category, error) {
 }
 
 func UpdateCategory(db *sql.DB, id int, name string) error {
-    _, err := db.Exec("UPDATE categories SET name = ? WHERE id = ?", name, id)
-    if err != nil {
-        return fmt.Errorf("failed to update category %d: %w", id, err)
-    }
+	_, err := db.Exec("UPDATE categories SET name = ? WHERE id = ?", name, id)
+	if err != nil {
+		return fmt.Errorf("failed to update category %d: %w", id, err)
+	}
 
-    return nil
+	return nil
 }
 
 func GetSubCategories(db *sql.DB, categoryId int) ([]models.SubCategory, error) {
@@ -116,14 +116,13 @@ func CreateSubCategory(db *sql.DB, categoryId int, name string) (models.SubCateg
 	}, nil
 }
 
-
 func UpdateSubCategory(db *sql.DB, id int, name string) error {
-    _, err := db.Exec("UPDATE sub_categories SET name = ? WHERE id = ?", name, id)
-    if err != nil {
-        return fmt.Errorf("failed to update subcategory %d: %w", id, err)
-    }
+	_, err := db.Exec("UPDATE sub_categories SET name = ? WHERE id = ?", name, id)
+	if err != nil {
+		return fmt.Errorf("failed to update subcategory %d: %w", id, err)
+	}
 
-    return nil
+	return nil
 }
 
 func GetItems(db *sql.DB, categoryId *int, subCatId *int, includeUnavailable bool, sortAlpha bool) ([]models.Item, error) {
