@@ -43,6 +43,7 @@ func (h *Handler) ToggleWaiter(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) AdminDeleteItem(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) UpdateWaiter(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
 		http.Error(w, "invalid id", http.StatusBadRequest)
@@ -57,9 +58,17 @@ func (h *Handler) AdminDeleteItem(w http.ResponseWriter, r *http.Request) {
 		}
 
 		http.Error(w, "failed to delete item", http.StatusInternalServerError)
+	name := r.FormValue("name")
+	if name == "" {
+		http.Error(w, "name required", http.StatusBadRequest)
 		return
 	}
-
+	if err := db.UpdateWaiter(h.db, id, name); err != nil {
+		slog.Error("failed to update waiter", "id", id, "error", err)
+		http.Error(w, "failed to update waiter", http.StatusInternalServerError)
+		return
+	}
+	slog.Info("waiter updated", "id", id, "name", name)
 	w.WriteHeader(http.StatusNoContent)
 }
 

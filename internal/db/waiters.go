@@ -70,3 +70,12 @@ func ToggleWaiterSortAlpha(db *sql.DB, id int) error {
 	}
 	return nil
 }
+
+func UpdateWaiter(db *sql.DB, id int, name string) error {
+    _, err := db.Exec("UPDATE waiters SET name = ? WHERE id = ?", name, id)
+    if err != nil {
+        return fmt.Errorf("failed to update waiter %d: %w", id, err)
+    }
+
+    return nil
+}
