@@ -162,7 +162,7 @@
 <div class="cat-bar" id="admin-subcat-bar">
     <button class="cat-btn {{if eq .ActiveSubCatId 0}}active{{end}}"
         hx-get="/fragments/admin/items/filter?category_id={{.ActiveCatId}}"
-        hx-target="#admin-items-list"
+        hx-target="#admin-items-section"
         hx-swap="innerHTML"
         onclick="setAdminActiveSubCategory(this, '')"
         data-sub-cat-id="">
@@ -268,7 +268,7 @@
                         <button type="submit" class="btn btn-primary btn-sm">
                             <i class="ph ph-check"></i>
                         </button>
-                        <button type="button" class="btn-icon-sm" onclick="toggleVariantEdit({{.Id}})">
+                        <button type="button" class="btn-icon" onclick="toggleVariantEdit({{.Id}})">
                             <i class="ph ph-x"></i>
                         </button>
                     </form>
