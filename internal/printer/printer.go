@@ -52,6 +52,12 @@ func truncate(s string, max int) string {
 }
 
 func toCP850(s string) string {
+	s = strings.NewReplacer(
+		"\u2018", "'", // left single quotation mark '
+		"\u2019", "'", // right single quotation mark '
+		"\u201C", "\"", // left double quotation mark "
+		"\u201D", "\"", // right double quotation mark "
+	).Replace(s)
 	encoder := charmap.CodePage850.NewEncoder()
 	encoded, err := encoder.String(s)
 	if err != nil {
