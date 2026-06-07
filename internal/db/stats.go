@@ -12,12 +12,10 @@ import (
 func GetStats(db *sql.DB, from, to time.Time) (models.PeriodStats, error) {
 	fromStr := from.Format("2006-01-02")
 	toStr := to.Format("2006-01-02")
-
 	slog.Debug("GetStats", "from", fromStr, "to", toStr)
-
 	stats := models.PeriodStats{From: from, To: to}
-	var err error
 
+	var err error
 	stats.TotalRevenue, err = getTotalRevenue(db, fromStr, toStr)
 	if err != nil {
 		return models.PeriodStats{}, err
@@ -54,6 +52,7 @@ func getTotalRevenue(db *sql.DB, from, to string) (int, error) {
 	if err != nil {
 		return 0, fmt.Errorf("failed to get total revenue: %w", err)
 	}
+
 	return total, nil
 }
 
@@ -63,17 +62,20 @@ func getTopItems(db *sql.DB, from, to string, orderBy string) ([]models.ItemStat
 		order = "SUM(ri.line_total)"
 	}
 
-	rows, err := db.Query(fmt.Sprintf(
-		`SELECT ri.item_name, SUM(ri.quantity) as qty, SUM(ri.line_total) as rev
-		FROM round_items ri
-		JOIN rounds r ON r.id = ri.round_id
-		JOIN tabs t ON t.id = r.tab_id
-		WHERE t.status = 'paid'
-		AND substr(t.closed_at, 1, 10) >= ?
-		AND substr(t.closed_at, 1, 10) <= ?
-		GROUP BY ri.item_name
-		ORDER BY %s DESC
-		LIMIT 3`, order),
+	rows, err := db.Query(
+		fmt.Sprintf(
+			`SELECT ri.item_name, SUM(ri.quantity) as qty, SUM(ri.line_total) as rev
+			FROM round_items ri
+			JOIN rounds r ON r.id = ri.round_id
+			JOIN tabs t ON t.id = r.tab_id
+			WHERE t.status = 'paid'
+			AND substr(t.closed_at, 1, 10) >= ?
+			AND substr(t.closed_at, 1, 10) <= ?
+			GROUP BY ri.item_name
+			ORDER BY %s DESC
+			LIMIT 3`,
+			order,
+		),
 		from, to,
 	)
 	if err != nil {
@@ -87,8 +89,10 @@ func getTopItems(db *sql.DB, from, to string, orderBy string) ([]models.ItemStat
 		if err := rows.Scan(&s.Name, &s.Quantity, &s.Revenue); err != nil {
 			return nil, fmt.Errorf("failed to scan item stat: %w", err)
 		}
+
 		items = append(items, s)
 	}
+
 	return items, rows.Err()
 }
 
@@ -118,7 +122,9 @@ func getRevenueByCategory(db *sql.DB, from, to string) ([]models.CategoryStat, e
 		if err := rows.Scan(&s.Name, &s.Revenue); err != nil {
 			return nil, fmt.Errorf("failed to scan category stat: %w", err)
 		}
+
 		cats = append(cats, s)
 	}
+
 	return cats, rows.Err()
 }

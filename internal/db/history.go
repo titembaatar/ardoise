@@ -11,9 +11,7 @@ import (
 
 func GetClosedTabs(db *sql.DB, date time.Time) ([]models.Tab, error) {
 	dateStr := date.Format("2006-01-02")
-
 	slog.Debug("GetClosedTabs", "date", dateStr)
-
 	rows, err := db.Query(
 		`SELECT id, display_id, name, waiter_id, status, opened_at, closed_at, total
 		FROM tabs

@@ -8,29 +8,12 @@ import (
 	"ardoise/internal/models"
 )
 
-func GetActiveTabs(db *sql.DB) ([]models.Tab, error) {
-	rows, err := db.Query("SELECT id, display_id, name, waiter_id, status, opened_at, total FROM tabs WHERE status = 'active'")
-	if err != nil {
-		return nil, fmt.Errorf("failed to select active tabs: %w", err)
-	}
-	defer rows.Close()
-
-	tabs := []models.Tab{}
-	for rows.Next() {
-		var t models.Tab
-		err := rows.Scan(&t.Id, &t.DisplayId, &t.Name, &t.WaiterId, &t.Status, &t.OpenedAt, &t.Total)
-		if err != nil {
-			return nil, fmt.Errorf("failed to scan rows: %w", err)
-		}
-		tabs = append(tabs, t)
-	}
-	return tabs, rows.Err()
-}
-
 func GetTab(db *sql.DB, tabId int) (models.Tab, error) {
 	var t models.Tab
 	err := db.QueryRow(
-		"SELECT id, display_id, name, waiter_id, status, opened_at, closed_at, total FROM tabs WHERE id = ?",
+		`SELECT id, display_id, name, waiter_id, status, opened_at, closed_at, total
+		FROM tabs
+		WHERE id = ?`,
 		tabId,
 	).Scan(&t.Id, &t.DisplayId, &t.Name, &t.WaiterId, &t.Status, &t.OpenedAt, &t.ClosedAt, &t.Total)
 	if err == sql.ErrNoRows {
@@ -63,8 +46,7 @@ func GetTab(db *sql.DB, tabId int) (models.Tab, error) {
 		}
 
 		itemRows, err := db.Query(
-			`SELECT id, item_id, item_name, variant_id, variant_name, price,
-			quantity, line_total, note
+			`SELECT id, item_id, item_name, variant_id, variant_name, price, quantity, line_total, note
 			FROM round_items
 			WHERE round_id = ?`,
 			r.Id,
@@ -89,18 +71,16 @@ func GetTab(db *sql.DB, tabId int) (models.Tab, error) {
 				itemRows.Close()
 				return models.Tab{}, fmt.Errorf("failed to scan round item: %w", err)
 			}
-			if variantId.Valid {
-				id := int(variantId.Int64)
-				item.VariantId = &id
-			}
-			if note.Valid {
-				item.Note = note.String
+
+			item.VariantId = scanNullInt(variantId)
+			if n := scanNullString(note); n != nil {
+				item.Note = *n
 			}
 
 			r.Items = append(r.Items, item)
 		}
-		itemRows.Close()
 
+		itemRows.Close()
 		t.Rounds = append(t.Rounds, r)
 	}
 
@@ -113,7 +93,8 @@ func CreateTab(db *sql.DB, name string, waiterId int) (models.Tab, error) {
 
 	var count int
 	err := db.QueryRow(
-		"SELECT COUNT(*) FROM tabs WHERE display_id LIKE ?",
+		`SELECT COUNT(*) FROM tabs
+		WHERE display_id LIKE ?`,
 		datePrefix+"%",
 	).Scan(&count)
 	if err != nil {
@@ -126,7 +107,8 @@ func CreateTab(db *sql.DB, name string, waiterId int) (models.Tab, error) {
 	}
 
 	result, err := db.Exec(
-		"INSERT INTO tabs (display_id, name, waiter_id, status, opened_at, total) VALUES (?, ?, ?, 'active', ?, 0)",
+		`INSERT INTO tabs (display_id, name, waiter_id, status, opened_at, total)
+		VALUES (?, ?, ?, 'active', ?, 0)`,
 		displayId, name, waiterId, now,
 	)
 	if err != nil {
@@ -152,16 +134,21 @@ func CreateTab(db *sql.DB, name string, waiterId int) (models.Tab, error) {
 func CloseTab(db *sql.DB, tabId int) error {
 	now := time.Now()
 	_, err := db.Exec(
-		"UPDATE rounds SET status = 'paid', closed_at = ? WHERE tab_id = ? AND status = 'active'",
-		now, tabId,
+		`UPDATE rounds SET status = 'paid', closed_at = ?
+		WHERE tab_id = ? AND status = 'active'`,
+		now,
+		tabId,
 	)
 	if err != nil {
 		return fmt.Errorf("failed to update status of tab %d rounds: %w", tabId, err)
 	}
 
 	result, err := db.Exec(
-		"UPDATE tabs SET status = 'paid', closed_at = ? WHERE id = ? AND status = 'active'",
-		now, tabId,
+		`UPDATE tabs
+		SET status = 'paid', closed_at = ?
+		WHERE id = ? AND status = 'active'`,
+		now,
+		tabId,
 	)
 	if err != nil {
 		return fmt.Errorf("failed to close tab %d: %w", tabId, err)
@@ -178,20 +165,31 @@ func DeleteTab(db *sql.DB, tabId int) error {
 	defer tx.Rollback()
 
 	var status string
-	err = tx.QueryRow("SELECT status FROM tabs WHERE id = ?", tabId).Scan(&status)
+	err = tx.QueryRow(
+		`SELECT status
+		FROM tabs
+		WHERE id = ?`,
+		tabId,
+	).Scan(&status)
 	if err == sql.ErrNoRows {
 		return fmt.Errorf("tab %d not found", tabId)
 	}
+
 	if err != nil {
 		return fmt.Errorf("failed to fetch tab: %w", err)
 	}
+
 	if status != "paid" {
 		return fmt.Errorf("tab %d is not closed", tabId)
 	}
 
 	_, err = tx.Exec(
-		`DELETE FROM round_items WHERE round_id IN
-		(SELECT id FROM rounds WHERE tab_id = ?)`,
+		`DELETE FROM round_items
+		WHERE round_id IN (
+			SELECT id
+			FROM rounds
+			WHERE tab_id = ?
+		)`,
 		tabId,
 	)
 	if err != nil {
@@ -209,4 +207,29 @@ func DeleteTab(db *sql.DB, tabId int) error {
 	}
 
 	return tx.Commit()
+}
+
+func GetActiveTabs(db *sql.DB) ([]models.Tab, error) {
+	rows, err := db.Query(
+		`SELECT id, display_id, name, waiter_id, status, opened_at, total
+		FROM tabs
+		WHERE status = 'active'`,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to select active tabs: %w", err)
+	}
+	defer rows.Close()
+
+	tabs := []models.Tab{}
+	for rows.Next() {
+		var t models.Tab
+		err := rows.Scan(&t.Id, &t.DisplayId, &t.Name, &t.WaiterId, &t.Status, &t.OpenedAt, &t.Total)
+		if err != nil {
+			return nil, fmt.Errorf("failed to scan rows: %w", err)
+		}
+
+		tabs = append(tabs, t)
+	}
+
+	return tabs, rows.Err()
 }

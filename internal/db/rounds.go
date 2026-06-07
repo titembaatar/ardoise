@@ -17,7 +17,6 @@ type RoundInput struct {
 
 func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.Round, error) {
 	now := time.Now()
-
 	tx, err := db.Begin()
 	if err != nil {
 		return models.Round{}, fmt.Errorf("failed to begin transaction: %w", err)
@@ -26,7 +25,9 @@ func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.R
 
 	var roundNum int
 	err = tx.QueryRow(
-		"SELECT COALESCE(MAX(round_num), 0) + 1 FROM rounds WHERE tab_id = ?",
+		`SELECT COALESCE(MAX(round_num), 0) + 1
+		FROM rounds
+		WHERE tab_id = ?`,
 		tabId,
 	).Scan(&roundNum)
 	if err != nil {
@@ -35,12 +36,13 @@ func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.R
 
 	var subTotal int
 	var roundItems []models.RoundItem
-
 	for _, input := range inputs {
 		var itemName string
 		var itemPrice int
 		err := tx.QueryRow(
-			"SELECT name, price FROM items WHERE id = ?",
+			`SELECT name, price
+			FROM items
+			WHERE id = ?`,
 			input.ItemId,
 		).Scan(&itemName, &itemPrice)
 		if err != nil {
@@ -50,12 +52,13 @@ func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.R
 		var variantId *int
 		var variantName string
 		effectivePrice := itemPrice
-
 		if input.VariantId != nil {
 			var vName string
 			var vPrice sql.NullInt64
 			err := tx.QueryRow(
-				"SELECT name, price FROM item_variants WHERE id = ? AND item_id = ?",
+				`SELECT name, price
+				FROM item_variants
+				WHERE id = ? AND item_id = ?`,
 				input.VariantId, input.ItemId,
 			).Scan(&vName, &vPrice)
 			if err != nil {
@@ -70,7 +73,6 @@ func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.R
 		}
 
 		lineTotal := effectivePrice * input.Quantity
-
 		roundItems = append(roundItems, models.RoundItem{
 			ItemId:      input.ItemId,
 			ItemName:    itemName,
@@ -85,7 +87,8 @@ func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.R
 	}
 
 	result, err := tx.Exec(
-		"INSERT INTO rounds (tab_id, round_num, waiter_id, created_at, sub_total) VALUES (?, ?, ?, ?, ?)",
+		`INSERT INTO rounds (tab_id, round_num, waiter_id, created_at, sub_total)
+		VALUES (?, ?, ?, ?, ?)`,
 		tabId, roundNum, waiterId, now, subTotal,
 	)
 	if err != nil {
@@ -113,14 +116,18 @@ func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.R
 		if err != nil {
 			return models.Round{}, fmt.Errorf("failed to insert round item: %w", err)
 		}
+
 		itemId, _ := res.LastInsertId()
 		roundItems[i].Id = int(itemId)
 		roundItems[i].RoundId = int(roundId)
 	}
 
 	_, err = tx.Exec(
-		"UPDATE tabs SET total = total + ? WHERE id = ?",
-		subTotal, tabId,
+		`UPDATE tabs
+		SET total = total + ?
+		WHERE id = ?`,
+		subTotal,
+		tabId,
 	)
 	if err != nil {
 		return models.Round{}, fmt.Errorf("failed to update tab total: %w", err)

@@ -61,3 +61,14 @@ func findOrCreateSubCategory(db *sql.DB, categoryId int, name string) (int, erro
 	insertId, _ := result.LastInsertId()
 	return int(insertId), nil
 }
+
+func scanNullInt(n sql.NullInt64) *int {
+    if !n.Valid { return nil }
+    v := int(n.Int64)
+    return &v
+}
+
+func scanNullString(n sql.NullString) *string {
+    if !n.Valid { return nil }
+    return &n.String
+}
