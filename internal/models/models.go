@@ -2,6 +2,15 @@ package models
 
 import "time"
 
+type PeriodStats struct {
+	From         time.Time
+	To           time.Time
+	TotalRevenue int
+	TopByQty     []ItemStat
+	TopByRevenue []ItemStat
+	ByCategory   []CategoryStat
+}
+
 type Waiter struct {
 	Id        int
 	Name      string
@@ -33,45 +42,6 @@ type Round struct {
 	SubTotal  int // cents
 }
 
-type RoundItem struct {
-	Id          int
-	RoundId     int
-	ItemId      int
-	ItemName    string // denormalized snapshot, for history accuracy
-	VariantId   *int
-	VariantName string
-	Price       int // cents, snapshot at order time
-	Quantity    int
-	LineTotal   int // Price * Quantity
-	Note        string
-}
-
-type Item struct {
-	Id           int
-	Name         string
-	CategoryId   int
-	CategoryName string
-	SubCatId     *int
-	SubCatName   string
-	Price        int  // cents
-	Available    bool // soft delete / out of stock toggle
-	Variants     []ItemVariant
-}
-
-type ItemVariant struct {
-	Id        int
-	ItemId    int
-	Name      string
-	Price     *int // nil = inherit item price
-	IsDefault bool
-}
-
-type ItemStat struct {
-	Name     string
-	Quantity int
-	Revenue  int
-}
-
 type Category struct {
 	Id   int
 	Name string
@@ -88,11 +58,41 @@ type SubCategory struct {
 	Name       string
 }
 
-type PeriodStats struct {
-	From         time.Time
-	To           time.Time
-	TotalRevenue int
-	TopByQty     []ItemStat
-	TopByRevenue []ItemStat
-	ByCategory   []CategoryStat
+type Item struct {
+	Id           int
+	Name         string
+	CategoryId   int
+	CategoryName string
+	SubCatId     *int
+	SubCatName   string
+	Price        int  // cents
+	Available    bool // soft delete / out of stock toggle
+	Variants     []ItemVariant
+}
+
+type ItemStat struct {
+	Name     string
+	Quantity int
+	Revenue  int
+}
+
+type ItemVariant struct {
+	Id        int
+	ItemId    int
+	Name      string
+	Price     *int // nil = inherit item price
+	IsDefault bool
+}
+
+type RoundItem struct {
+	Id          int
+	RoundId     int
+	ItemId      int
+	ItemName    string // denormalized snapshot, for history accuracy
+	VariantId   *int
+	VariantName string
+	Price       int // cents, snapshot at order time
+	Quantity    int
+	LineTotal   int // Price * Quantity
+	Note        string
 }
