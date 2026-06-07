@@ -2,8 +2,10 @@ package handlers
 
 import (
 	"html/template"
+	"log/slog"
 	"net/http"
 	"strconv"
+	"time"
 
 	"ardoise/internal/db"
 )
@@ -46,6 +48,14 @@ func (h *Handler) PostSetup(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
+func (h *Handler) PageAdmin(w http.ResponseWriter, r *http.Request) {
+	h.render(w, "admin.html", templateData{
+		Title:   "Admin",
+		BackURL: "/",
+		IsAdmin: true,
+	})
+}
+
 func (h *Handler) PageTabs(w http.ResponseWriter, r *http.Request) {
 	if _, ok := getWaiterIdFromCookie(r); !ok {
 		http.Redirect(w, r, "/setup", http.StatusSeeOther)
@@ -65,7 +75,6 @@ func (h *Handler) PageTabs(w http.ResponseWriter, r *http.Request) {
 	}
 
 	activeWaiterId, _ := getWaiterIdFromCookie(r)
-
 	h.render(w, "tabs.html", templateData{
 		Title:          "Ardoises",
 		Tabs:           tabs,
@@ -145,7 +154,6 @@ func (h *Handler) PageNewRound(w http.ResponseWriter, r *http.Request) {
 	}
 
 	activeWaiterId, _ := getWaiterIdFromCookie(r)
-
 	h.render(w, "round.html", templateData{
 		Title:          "Nouvelle tournée",
 		BackURL:        "/tabs/" + idStr,
@@ -158,5 +166,94 @@ func (h *Handler) PageNewRound(w http.ResponseWriter, r *http.Request) {
 		ActiveCatId:    activeCatId,
 		ActiveWaiterId: activeWaiterId,
 		IsAdmin:        h.getIsAdmin(r),
+	})
+}
+
+func (h *Handler) PageHistory(w http.ResponseWriter, r *http.Request) {
+	if _, ok := getWaiterIdFromCookie(r); !ok {
+		http.Redirect(w, r, "/setup", http.StatusSeeOther)
+		return
+	}
+
+	isAdmin := h.getIsAdmin(r)
+	date := time.Now()
+	if isAdmin {
+		if d := r.URL.Query().Get("date"); d != "" {
+			parsed, err := time.Parse("2006-01-02", d)
+			if err == nil {
+				date = parsed
+			}
+		}
+	}
+
+	tabs, err := db.GetClosedTabs(h.db, date)
+	if err != nil {
+		http.Error(w, "erreur serveur", http.StatusInternalServerError)
+		return
+	}
+
+	h.render(w, "history.html", templateData{
+		Title:     "Historique",
+		ShowNav:   true,
+		ActiveNav: "history",
+		IsAdmin:   isAdmin,
+		Tabs:      tabs,
+		Date:      date,
+	})
+}
+
+func (h *Handler) PageHistoryTab(w http.ResponseWriter, r *http.Request) {
+	if _, ok := getWaiterIdFromCookie(r); !ok {
+		http.Redirect(w, r, "/setup", http.StatusSeeOther)
+		return
+	}
+
+	tabId, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "identifiant invalide", http.StatusBadRequest)
+		return
+	}
+
+	tab, err := db.GetTab(h.db, tabId)
+	if err != nil {
+		http.Error(w, "ardoise introuvable", http.StatusNotFound)
+		return
+	}
+
+	if tab.Status != "paid" {
+		http.Error(w, "ardoise introuvable", http.StatusNotFound)
+		return
+	}
+
+	h.render(w, "history_tab.html", templateData{
+		Title:   tab.Name,
+		BackURL: "/history",
+		Tab:     tab,
+		IsAdmin: h.getIsAdmin(r),
+	})
+}
+
+func (h *Handler) PageStats(w http.ResponseWriter, r *http.Request) {
+	periodKey := r.URL.Query().Get("period")
+	if periodKey == "" {
+		periodKey = "day"
+	}
+
+	period := getPeriod(periodKey)
+	stats, err := db.GetStats(h.db, period.from, period.to)
+	if err != nil {
+		slog.Error("failed to get stats", "error", err)
+		http.Error(w, "erreur serveur", http.StatusInternalServerError)
+		return
+	}
+
+	h.render(w, "stats.html", templateData{
+		Title:        "Stats",
+		ShowNav:      true,
+		ActiveNav:    "stats",
+		IsAdmin:      true,
+		Stats:        &stats,
+		ActivePeriod: periodKey,
+		HasPrinter:   h.printer != nil,
 	})
 }

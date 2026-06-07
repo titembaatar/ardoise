@@ -88,10 +88,10 @@ func (h *Handler) registerAdminRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /fragments/admin/csv", h.basicAuth(h.FragmentAdminCSV))
 
 	// waiters
-	mux.HandleFunc("POST /api/admin/waiters/{id}/toggle", h.basicAuth(h.ToggleWaiter))
+	mux.HandleFunc("POST /api/admin/waiters/{id}/toggle", h.basicAuth(h.ToggleWaiterAdmin))
 	mux.HandleFunc("POST /api/admin/waiters/{id}/toggle-sort", h.basicAuth(h.ToggleWaiterSortAlpha))
 	mux.HandleFunc("PATCH /api/admin/waiters/{id}", h.basicAuth(h.UpdateWaiter))
-	mux.HandleFunc("DELETE /api/admin/waiters/{id}", h.basicAuth(h.AdminDeleteWaiter))
+	mux.HandleFunc("DELETE /api/admin/waiters/{id}", h.basicAuth(h.DeleteWaiter))
 
 	//tabs
 	mux.HandleFunc("DELETE /api/admin/tabs/{id}", h.basicAuth(h.DeleteTab))
@@ -99,13 +99,13 @@ func (h *Handler) registerAdminRoutes(mux *http.ServeMux) {
 	// categories
 	mux.HandleFunc("PATCH /api/admin/categories/{id}", h.basicAuth(h.UpdateCategory))
 	mux.HandleFunc("PATCH /api/admin/subcategories/{id}", h.basicAuth(h.UpdateSubCategory))
-	mux.HandleFunc("DELETE /api/admin/categories/{id}", h.basicAuth(h.AdminDeleteCategory))
-	mux.HandleFunc("DELETE /api/admin/subcategories/{id}", h.basicAuth(h.AdminDeleteSubCategory))
+	mux.HandleFunc("DELETE /api/admin/categories/{id}", h.basicAuth(h.DeleteCategory))
+	mux.HandleFunc("DELETE /api/admin/subcategories/{id}", h.basicAuth(h.DeleteSubCategory))
 
 	// items
 	mux.HandleFunc("POST /api/admin/items/{id}/toggle", h.basicAuth(h.ToggleItem))
 	mux.HandleFunc("PATCH /api/admin/items/{id}", h.basicAuth(h.UpdateItem))
-	mux.HandleFunc("DELETE /api/admin/items/{id}", h.basicAuth(h.AdminDeleteItem))
+	mux.HandleFunc("DELETE /api/admin/items/{id}", h.basicAuth(h.DeleteItem))
 
 	// variants
 	mux.HandleFunc("POST /api/admin/items/{id}/variants", h.basicAuth(h.CreateVariant))

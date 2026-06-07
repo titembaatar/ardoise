@@ -12,7 +12,6 @@ import (
 
 func (h *Handler) ListTabs(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
-
 	tabs, err := db.GetActiveTabs(h.db)
 	if err != nil {
 		slog.Error("failed to fetch tabs", "error", err)
@@ -57,7 +56,6 @@ func (h *Handler) CreateTab(w http.ResponseWriter, r *http.Request) {
 	}
 
 	slog.Info("tab created", "id", tab.Id, "display_id", tab.DisplayId, "name", tab.Name)
-
 	http.Redirect(w, r, fmt.Sprintf("/tabs/%d/rounds/new", tab.Id), http.StatusSeeOther)
 }
 
@@ -75,8 +73,24 @@ func (h *Handler) CloseTab(w http.ResponseWriter, r *http.Request) {
 	}
 
 	slog.Info("tab closed", "tab_id", tabId)
-
 	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *Handler) DeleteTab(w http.ResponseWriter, r *http.Request) {
+	tabId, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "identifiant invalide", http.StatusBadRequest)
+		return
+	}
+
+	if err := db.DeleteTab(h.db, tabId); err != nil {
+		slog.Error("failed to delete tab", "id", tabId, "error", err)
+		http.Error(w, "failed to delete tab", http.StatusInternalServerError)
+		return
+	}
+
+	slog.Info("tab deleted", "id", tabId)
+	http.Redirect(w, r, "/history", http.StatusSeeOther)
 }
 
 func (h *Handler) PrintTab(w http.ResponseWriter, r *http.Request) {
@@ -112,6 +126,5 @@ func (h *Handler) PrintTab(w http.ResponseWriter, r *http.Request) {
 	}
 
 	slog.Info("tab printed", "tab_id", tabId)
-
 	w.WriteHeader(http.StatusNoContent)
 }
