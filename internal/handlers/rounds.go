@@ -64,6 +64,23 @@ func (h *Handler) CreateRound(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func (h *Handler) CancelRound(w http.ResponseWriter, r *http.Request) {
+    roundId, err := strconv.Atoi(r.PathValue("round_id"))
+    if err != nil {
+        http.Error(w, "invalid round id", http.StatusBadRequest)
+        return
+    }
+
+    if err := db.CancelRound(h.db, roundId); err != nil {
+        slog.Error("failed to cancel round", "round_id", roundId, "error", err)
+        http.Error(w, "failed to cancel round", http.StatusInternalServerError)
+        return
+    }
+
+    slog.Info("round cancelled", "round_id", roundId)
+    w.WriteHeader(http.StatusNoContent)
+}
+
 func (h *Handler) CloseRound(w http.ResponseWriter, r *http.Request) {
 	roundId, err := strconv.Atoi(r.PathValue("round_id"))
 	if err != nil {

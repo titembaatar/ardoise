@@ -35,12 +35,19 @@
     {{end}}
     {{if eq $round.Status "active"}}
     {{if eq $.Tab.Status "active"}}
-    <div style="padding: 10px 16px;">
+    <div style="padding:10px 16px;display:flex;gap:8px;">
         <button class="btn btn-ghost"
-            style="height:38px;font-size:0.85rem;"
+            style="flex:1;height:38px;font-size:0.85rem;"
             hx-patch="/api/tabs/{{$.Tab.Id}}/rounds/{{$round.Id}}/close"
             hx-on::after-request="window.location.reload()">
-            Régler cette tournée
+            Régler
+        </button>
+        <button class="btn btn-ghost"
+            style="height:38px;font-size:0.85rem;border-color:var(--danger);color:var(--danger);"
+            hx-delete="/api/tabs/{{$.Tab.Id}}/rounds/{{$round.Id}}"
+            hx-confirm="Annuler la tournée #{{$round.RoundNum}} ?"
+            hx-on::after-request="window.location.reload()">
+            Annuler
         </button>
     </div>
     {{end}}

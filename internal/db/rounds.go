@@ -169,6 +169,60 @@ func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.R
 	}, nil
 }
 
+func CancelRound(db *sql.DB, roundId int) error {
+	tx, err := db.Begin()
+	if err != nil {
+		return fmt.Errorf("failed to begin transaction: %w", err)
+	}
+	defer tx.Rollback()
+
+	var subTotal int
+	var tabId int
+	err = tx.QueryRow(
+		`SELECT sub_total, tab_id FROM rounds
+		WHERE id = ? AND status = 'active'`,
+		roundId,
+	).Scan(&subTotal, &tabId)
+	if err == sql.ErrNoRows {
+		return fmt.Errorf("round %d not found or already closed", roundId)
+	}
+
+	if err != nil {
+		return fmt.Errorf("failed to fetch round: %w", err)
+	}
+
+	_, err = tx.Exec(
+		`DELETE FROM round_item_addons
+		WHERE round_item_id IN (
+			SELECT id FROM round_items WHERE round_id = ?
+		)`,
+		roundId,
+	)
+	if err != nil {
+		return fmt.Errorf("failed to delete round item addons: %w", err)
+	}
+
+	_, err = tx.Exec(`DELETE FROM round_items WHERE round_id = ?`, roundId)
+	if err != nil {
+		return fmt.Errorf("failed to delete round items: %w", err)
+	}
+
+	_, err = tx.Exec(`DELETE FROM rounds WHERE id = ?`, roundId)
+	if err != nil {
+		return fmt.Errorf("failed to delete round: %w", err)
+	}
+
+	_, err = tx.Exec(
+		`UPDATE tabs SET total = total - ? WHERE id = ?`,
+		subTotal, tabId,
+	)
+	if err != nil {
+		return fmt.Errorf("failed to update tab total: %w", err)
+	}
+
+	return tx.Commit()
+}
+
 func CloseRound(db *sql.DB, roundId int) error {
 	now := time.Now()
 
