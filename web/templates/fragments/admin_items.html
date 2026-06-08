@@ -225,6 +225,9 @@
                         {{.Name}}{{if .Price}} · {{formatPrice .Price}}{{end}}
                     </span>
                     {{if .IsDefault}}<span class="badge-paid" style="background:var(--accent-dim);font-size:0.6rem;">défaut</span>{{end}}
+                    {{if .GroupName}}
+                    <span class="tag-source">variant:{{.GroupName}}</span>
+                    {{else}}
                     <button class="btn-icon-sm" onclick="toggleVariantEdit({{.Id}})"><i class="ph ph-pencil-simple"></i></button>
                     {{if not .IsDefault}}
                     <button class="btn-icon-sm"
@@ -243,7 +246,9 @@
                         hx-swap="none" hx-on::after-request="refreshAdminItems()">
                         <i class="ph ph-trash"></i>
                     </button>
+                    {{end}}
                 </div>
+                {{if not .GroupName}}
                 <div id="variant-edit-{{.Id}}" style="display:none;">
                     <form style="display:flex;gap:8px;padding:4px 0;"
                         hx-patch="/api/admin/items/{{$item.Id}}/variants/{{.Id}}"
@@ -258,6 +263,7 @@
                         <button type="button" class="btn-icon-sm" onclick="toggleVariantEdit({{.Id}})"><i class="ph ph-x"></i></button>
                     </form>
                 </div>
+                {{end}}
             </div>
             {{end}}
         </div>

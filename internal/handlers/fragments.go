@@ -154,6 +154,8 @@ func (h *Handler) FragmentAdminItems(w http.ResponseWriter, r *http.Request) {
 	}
 
 	for i, item := range items {
+		variants, _ := db.GetVariantsAdmin(h.db, item.Id)
+		items[i].Variants = variants
 		vgs, _ := db.GetItemVariantGroups(h.db, item.Id)
 		items[i].VariantGroups = vgs
 		ags, _ := db.GetItemAddonGroups(h.db, item.Id)
@@ -286,6 +288,8 @@ func (h *Handler) FragmentAdminItemsFilter(w http.ResponseWriter, r *http.Reques
 	}
 
 	for i, item := range items {
+		variants, _ := db.GetVariantsAdmin(h.db, item.Id)
+		items[i].Variants = variants
 		vgs, _ := db.GetItemVariantGroups(h.db, item.Id)
 		items[i].VariantGroups = vgs
 		ags, _ := db.GetItemAddonGroups(h.db, item.Id)

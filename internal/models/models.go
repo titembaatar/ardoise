@@ -86,6 +86,7 @@ type ItemVariant struct {
 	Price     *int // nil = inherit item price
 	PriceMod  *string
 	IsDefault bool
+    GroupName string
 }
 
 type RoundItem struct {
