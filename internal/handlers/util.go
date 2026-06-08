@@ -2,8 +2,8 @@ package handlers
 
 import (
 	"net/http"
-	"time"
 	"strconv"
+	"time"
 
 	"ardoise/internal/db"
 )
@@ -40,4 +40,22 @@ func getPeriod(key string) statsPeriod {
 	default:
 		return statsPeriod{"Aujourd'hui", today, today}
 	}
+}
+
+func parsePriceFields(r *http.Request) (*int, *string) {
+	var price *int
+	var priceMod *string
+	if v := r.FormValue("price_mod"); v != "" {
+		priceMod = &v
+		return nil, priceMod
+	}
+
+	if v := r.FormValue("price"); v != "" {
+		p, err := strconv.Atoi(v)
+		if err == nil && p >= 0 {
+			price = &p
+		}
+	}
+
+	return price, nil
 }

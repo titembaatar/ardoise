@@ -40,8 +40,7 @@ func GetTab(db *sql.DB, tabId int) (models.Tab, error) {
 	for rows.Next() {
 		var r models.Round
 		r.TabId = tabId
-		err := rows.Scan(&r.Id, &r.RoundNum, &r.WaiterId, &r.Status, &r.CreatedAt, &r.SubTotal)
-		if err != nil {
+		if err := rows.Scan(&r.Id, &r.RoundNum, &r.WaiterId, &r.Status, &r.CreatedAt, &r.SubTotal); err != nil {
 			return models.Tab{}, fmt.Errorf("failed to scan round: %w", err)
 		}
 
@@ -77,6 +76,30 @@ func GetTab(db *sql.DB, tabId int) (models.Tab, error) {
 				item.Note = *n
 			}
 
+			addonRows, err := db.Query(
+				`SELECT id, round_item_id, addon_name, quantity
+				FROM round_item_addons
+				WHERE round_item_id = ?`,
+				item.Id,
+			)
+			if err != nil {
+				itemRows.Close()
+				return models.Tab{}, fmt.Errorf("failed to fetch addons for round item %d: %w", item.Id, err)
+			}
+
+			item.Addons = []models.RoundItemAddon{}
+			for addonRows.Next() {
+				var a models.RoundItemAddon
+				if err := addonRows.Scan(&a.Id, &a.RoundItemId, &a.AddonName, &a.Quantity); err != nil {
+					addonRows.Close()
+					itemRows.Close()
+					return models.Tab{}, fmt.Errorf("failed to scan round item addon: %w", err)
+				}
+
+				item.Addons = append(item.Addons, a)
+			}
+
+			addonRows.Close()
 			r.Items = append(r.Items, item)
 		}
 
@@ -144,8 +167,7 @@ func CloseTab(db *sql.DB, tabId int) error {
 	}
 
 	result, err := db.Exec(
-		`UPDATE tabs
-		SET status = 'paid', closed_at = ?
+		`UPDATE tabs SET status = 'paid', closed_at = ?
 		WHERE id = ? AND status = 'active'`,
 		now,
 		tabId,
@@ -165,12 +187,7 @@ func DeleteTab(db *sql.DB, tabId int) error {
 	defer tx.Rollback()
 
 	var status string
-	err = tx.QueryRow(
-		`SELECT status
-		FROM tabs
-		WHERE id = ?`,
-		tabId,
-	).Scan(&status)
+	err = tx.QueryRow(`SELECT status FROM tabs WHERE id = ?`, tabId).Scan(&status)
 	if err == sql.ErrNoRows {
 		return fmt.Errorf("tab %d not found", tabId)
 	}
@@ -184,12 +201,21 @@ func DeleteTab(db *sql.DB, tabId int) error {
 	}
 
 	_, err = tx.Exec(
-		`DELETE FROM round_items
-		WHERE round_id IN (
-			SELECT id
-			FROM rounds
-			WHERE tab_id = ?
+		`DELETE FROM round_item_addons
+		WHERE round_item_id IN (
+			SELECT ri.id FROM round_items ri
+			JOIN rounds r ON r.id = ri.round_id
+			WHERE r.tab_id = ?
 		)`,
+		tabId,
+	)
+	if err != nil {
+		return fmt.Errorf("failed to delete round item addons: %w", err)
+	}
+
+	_, err = tx.Exec(
+		`DELETE FROM round_items
+		WHERE round_id IN (SELECT id FROM rounds WHERE tab_id = ?)`,
 		tabId,
 	)
 	if err != nil {
@@ -223,8 +249,7 @@ func GetActiveTabs(db *sql.DB) ([]models.Tab, error) {
 	tabs := []models.Tab{}
 	for rows.Next() {
 		var t models.Tab
-		err := rows.Scan(&t.Id, &t.DisplayId, &t.Name, &t.WaiterId, &t.Status, &t.OpenedAt, &t.Total)
-		if err != nil {
+		if err := rows.Scan(&t.Id, &t.DisplayId, &t.Name, &t.WaiterId, &t.Status, &t.OpenedAt, &t.Total); err != nil {
 			return nil, fmt.Errorf("failed to scan rows: %w", err)
 		}
 

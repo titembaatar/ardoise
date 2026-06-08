@@ -8,11 +8,17 @@ import (
 	"ardoise/internal/models"
 )
 
+type AddonInput struct {
+	Name     string `json:"name"`
+	Quantity int    `json:"quantity"`
+}
+
 type RoundInput struct {
-	ItemId    int    `json:"item_id"`
-	VariantId *int   `json:"variant_id"`
-	Quantity  int    `json:"quantity"`
-	Note      string `json:"note"`
+	ItemId    int          `json:"item_id"`
+	VariantId *int         `json:"variant_id"`
+	Quantity  int          `json:"quantity"`
+	Note      string       `json:"note"`
+	Addons    []AddonInput `json:"addons"`
 }
 
 func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.Round, error) {
@@ -55,21 +61,20 @@ func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.R
 		if input.VariantId != nil {
 			var vName string
 			var vPrice sql.NullInt64
+			var vPriceMod sql.NullString
 			err := tx.QueryRow(
-				`SELECT name, price
+				`SELECT name, price, price_mod
 				FROM item_variants
 				WHERE id = ? AND item_id = ?`,
 				input.VariantId, input.ItemId,
-			).Scan(&vName, &vPrice)
+			).Scan(&vName, &vPrice, &vPriceMod)
 			if err != nil {
 				return models.Round{}, fmt.Errorf("failed to fetch variant %d: %w", *input.VariantId, err)
 			}
 
 			variantId = input.VariantId
 			variantName = vName
-			if vPrice.Valid {
-				effectivePrice = int(vPrice.Int64)
-			}
+			effectivePrice = models.ComputePrice(itemPrice, scanNullInt(vPrice), scanNullString(vPriceMod))
 		}
 
 		lineTotal := effectivePrice * input.Quantity
@@ -117,9 +122,24 @@ func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.R
 			return models.Round{}, fmt.Errorf("failed to insert round item: %w", err)
 		}
 
-		itemId, _ := res.LastInsertId()
-		roundItems[i].Id = int(itemId)
+		roundItemId, _ := res.LastInsertId()
+		roundItems[i].Id = int(roundItemId)
 		roundItems[i].RoundId = int(roundId)
+
+		for _, addon := range inputs[i].Addons {
+			if addon.Name == "" || addon.Quantity <= 0 {
+				continue
+			}
+
+			_, err = tx.Exec(
+				`INSERT INTO round_item_addons (round_item_id, addon_name, quantity)
+				VALUES (?, ?, ?)`,
+				int(roundItemId), addon.Name, addon.Quantity,
+			)
+			if err != nil {
+				return models.Round{}, fmt.Errorf("failed to insert addon: %w", err)
+			}
+		}
 	}
 
 	_, err = tx.Exec(

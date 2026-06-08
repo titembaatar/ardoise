@@ -167,7 +167,7 @@ func ImportItems(db *sql.DB, r io.Reader) (imported, skipped, warned int, err er
 		imported++
 
 		for _, v := range g.variants {
-			variant, err := CreateVariant(db, item.Id, v.name, v.price)
+			variant, err := CreateVariant(db, item.Id, v.name, v.price, nil)
 			if err != nil {
 				slog.Warn("failed to create variant during import", "item", key.name, "variant", v.name, "error", err)
 				warned++

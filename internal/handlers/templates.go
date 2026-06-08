@@ -11,27 +11,30 @@ import (
 )
 
 type templateData struct {
-	Title          string
-	BarName        string
-	BackURL        string
-	Tabs           any
-	Tab            any
-	Waiters        any
-	Categories     any
-	SubCategories  any
-	SubCatBar      any
-	Items          any
-	ActiveCatId    int
-	ActiveSubCatId int
-	ActiveWaiterId int
-	WithBasket     bool
-	IsAdmin        bool
-	HasPrinter     bool
-	ActiveNav      string
-	ShowNav        bool
-	Date           time.Time
-	Stats          *models.PeriodStats
-	ActivePeriod   string
+	Title             string
+	BarName           string
+	BackURL           string
+	Tabs              any
+	Tab               any
+	Waiters           any
+	Categories        any
+	SubCategories     any
+	SubCatBar         any
+	Items             any
+	ActiveCatId       int
+	ActiveSubCatId    int
+	ActiveWaiterId    int
+	WithBasket        bool
+	IsAdmin           bool
+	HasPrinter        bool
+	ActiveNav         string
+	ShowNav           bool
+	Date              time.Time
+	Stats             *models.PeriodStats
+	ActivePeriod      string
+	VariantGroups     any
+	AddonGroups       any
+	SubCatAddonGroups map[int][]models.AddonGroup
 }
 
 var baseTmpl *template.Template

@@ -81,6 +81,25 @@ func New(ip, port, barName string, width int) *Printer {
 	}
 }
 
+func (p *Printer) printItem(b *printBuf, item models.RoundItem) {
+	name := item.ItemName
+	if item.VariantName != "" {
+		name += " " + item.VariantName
+	}
+	label := fmt.Sprintf("%dx %s", item.Quantity, toCP850(name))
+	price := fmt.Sprintf("%d.%02d", item.LineTotal/100, item.LineTotal%100)
+	b.writeln(p.itemLine(label, price))
+
+	for _, addon := range item.Addons {
+		line := fmt.Sprintf("   + %dx %s", addon.Quantity, toCP850(addon.AddonName))
+		b.writeln(line)
+	}
+
+	if item.Note != "" {
+		b.writeln(toCP850(fmt.Sprintf("   * %s", item.Note)))
+	}
+}
+
 func (p *Printer) PrintRound(round models.Round, tabName string, waiterName string) error {
 	conn, err := net.DialTimeout("tcp", p.address, 5*time.Second)
 	if err != nil {
@@ -110,17 +129,7 @@ func (p *Printer) PrintRound(round models.Round, tabName string, waiterName stri
 
 	// Items
 	for _, item := range round.Items {
-		name := item.ItemName
-		if item.VariantName != "" {
-			name += " " + item.VariantName
-		}
-
-		label := fmt.Sprintf("%dx %s", item.Quantity, toCP850(name))
-		price := fmt.Sprintf("%d.%02d", item.LineTotal/100, item.LineTotal%100)
-		b.writeln(p.itemLine(label, price))
-		if item.Note != "" {
-			b.writeln(toCP850(fmt.Sprintf("   - %s", item.Note)))
-		}
+		p.printItem(b, item)
 	}
 
 	b.writeln(strings.Repeat("-", p.width))

@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"ardoise/internal/db"
+	"ardoise/internal/models"
 )
 
 func (h *Handler) FragmentItems(w http.ResponseWriter, r *http.Request) {
@@ -114,6 +115,19 @@ func (h *Handler) FragmentAdminCategories(w http.ResponseWriter, r *http.Request
 		return
 	}
 
+	subCatAddonGroups := make(map[int][]models.AddonGroup)
+	for _, sc := range subCategories {
+		groups, _ := db.GetSubCatAddonGroups(h.db, sc.Id)
+		subCatAddonGroups[sc.Id] = groups
+	}
+
+	addonGroups, err := db.GetAddonGroups(h.db)
+	if err != nil {
+		slog.Error("failed to fetch addon groups", "error", err)
+		http.Error(w, "failed to fetch addon groups", http.StatusInternalServerError)
+		return
+	}
+
 	t, err := baseTmpl.Clone()
 	if err != nil {
 		http.Error(w, "template error", http.StatusInternalServerError)
@@ -122,8 +136,10 @@ func (h *Handler) FragmentAdminCategories(w http.ResponseWriter, r *http.Request
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := t.ExecuteTemplate(w, "admin-categories", templateData{
-		Categories:    categories,
-		SubCategories: subCategories,
+		Categories:        categories,
+		SubCategories:     subCategories,
+		AddonGroups:       addonGroups,
+		SubCatAddonGroups: subCatAddonGroups,
 	}); err != nil {
 		slog.Error("template error", "template", "admin-categories", "error", err)
 	}
@@ -135,6 +151,13 @@ func (h *Handler) FragmentAdminItems(w http.ResponseWriter, r *http.Request) {
 		slog.Error("failed to fetch items", "error", err)
 		http.Error(w, "failed to fetch items", http.StatusInternalServerError)
 		return
+	}
+
+	for i, item := range items {
+		vgs, _ := db.GetItemVariantGroups(h.db, item.Id)
+		items[i].VariantGroups = vgs
+		ags, _ := db.GetItemAddonGroups(h.db, item.Id)
+		items[i].AddonGroups = ags
 	}
 
 	categories, err := db.GetCategories(h.db)
@@ -151,6 +174,20 @@ func (h *Handler) FragmentAdminItems(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	variantGroups, err := db.GetVariantGroups(h.db)
+	if err != nil {
+		slog.Error("failed to fetch variant groups", "error", err)
+		http.Error(w, "failed to fetch variant groups", http.StatusInternalServerError)
+		return
+	}
+
+	addonGroups, err := db.GetAddonGroups(h.db)
+	if err != nil {
+		slog.Error("failed to fetch addon groups", "error", err)
+		http.Error(w, "failed to fetch addon groups", http.StatusInternalServerError)
+		return
+	}
+
 	t, err := baseTmpl.Clone()
 	if err != nil {
 		http.Error(w, "template error", http.StatusInternalServerError)
@@ -162,9 +199,55 @@ func (h *Handler) FragmentAdminItems(w http.ResponseWriter, r *http.Request) {
 		Items:         items,
 		Categories:    categories,
 		SubCategories: subCategories,
+		VariantGroups: variantGroups,
+		AddonGroups:   addonGroups,
 		ActiveCatId:   0,
 	}); err != nil {
 		slog.Error("template error", "template", "admin-items", "error", err)
+	}
+}
+
+func (h *Handler) FragmentAdminVariantGroups(w http.ResponseWriter, r *http.Request) {
+	variantGroups, err := db.GetVariantGroups(h.db)
+	if err != nil {
+		slog.Error("failed to fetch variant groups", "error", err)
+		http.Error(w, "failed to fetch variant groups", http.StatusInternalServerError)
+		return
+	}
+
+	t, err := baseTmpl.Clone()
+	if err != nil {
+		http.Error(w, "template error", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	if err := t.ExecuteTemplate(w, "admin-variant-groups", templateData{
+		VariantGroups: variantGroups,
+	}); err != nil {
+		slog.Error("template error", "template", "admin-variant-groups", "error", err)
+	}
+}
+
+func (h *Handler) FragmentAdminAddonGroups(w http.ResponseWriter, r *http.Request) {
+	addonGroups, err := db.GetAddonGroups(h.db)
+	if err != nil {
+		slog.Error("failed to fetch addon groups", "error", err)
+		http.Error(w, "failed to fetch addon groups", http.StatusInternalServerError)
+		return
+	}
+
+	t, err := baseTmpl.Clone()
+	if err != nil {
+		http.Error(w, "template error", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	if err := t.ExecuteTemplate(w, "admin-addon-groups", templateData{
+		AddonGroups: addonGroups,
+	}); err != nil {
+		slog.Error("template error", "template", "admin-addon-groups", "error", err)
 	}
 }
 
@@ -202,6 +285,13 @@ func (h *Handler) FragmentAdminItemsFilter(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	for i, item := range items {
+		vgs, _ := db.GetItemVariantGroups(h.db, item.Id)
+		items[i].VariantGroups = vgs
+		ags, _ := db.GetItemAddonGroups(h.db, item.Id)
+		items[i].AddonGroups = ags
+	}
+
 	var subCategories any
 	if activeCatId != 0 {
 		subCategories, err = db.GetSubCategories(h.db, activeCatId)
@@ -210,6 +300,20 @@ func (h *Handler) FragmentAdminItemsFilter(w http.ResponseWriter, r *http.Reques
 			http.Error(w, "failed to fetch subcategories", http.StatusInternalServerError)
 			return
 		}
+	}
+
+	variantGroups, err := db.GetVariantGroups(h.db)
+	if err != nil {
+		slog.Error("failed to fetch variant groups", "error", err)
+		http.Error(w, "failed to fetch variant groups", http.StatusInternalServerError)
+		return
+	}
+
+	addonGroups, err := db.GetAddonGroups(h.db)
+	if err != nil {
+		slog.Error("failed to fetch addon groups", "error", err)
+		http.Error(w, "failed to fetch addon groups", http.StatusInternalServerError)
+		return
 	}
 
 	templateName := "admin-items-section"
@@ -227,6 +331,8 @@ func (h *Handler) FragmentAdminItemsFilter(w http.ResponseWriter, r *http.Reques
 	if err := t.ExecuteTemplate(w, templateName, templateData{
 		Items:          items,
 		SubCatBar:      subCategories,
+		VariantGroups:  variantGroups,
+		AddonGroups:    addonGroups,
 		ActiveCatId:    activeCatId,
 		ActiveSubCatId: activeSubCatId,
 	}); err != nil {

@@ -90,6 +90,13 @@ func GetItems(db *sql.DB, categoryId *int, subCatId *int, includeUnavailable boo
 		}
 
 		items[i].Variants = variants
+
+		addons, err := GetResolvedAddons(db, item.Id, item.SubCatId)
+		if err != nil {
+			return nil, fmt.Errorf("failed to get resolved addons for item %d: %w", item.Id, err)
+		}
+
+		items[i].Addons = addons
 	}
 
 	return items, nil

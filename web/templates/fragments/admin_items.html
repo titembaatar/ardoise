@@ -17,7 +17,7 @@
             <div class="field">
                 <label>Prix (centimes)</label>
                 <input type="number" name="price" placeholder="ex: 350 pour 3.50 €"
-                    class="field-inline" min="0" required>
+                class="field-inline" min="0" required>
             </div>
             <div class="field">
                 <label>Catégorie</label>
@@ -43,6 +43,7 @@
         </form>
     </div>
 </div>
+
 <div class="cat-bar" id="admin-cat-bar">
     <button class="cat-btn {{if eq .ActiveCatId 0}}active{{end}}"
         hx-get="/fragments/admin/items/filter"
@@ -74,9 +75,7 @@
         const body = btn.nextElementSibling;
         const icon = btn.querySelector('.collapsible-icon');
         const isOpen = body.classList.toggle('open');
-        icon.className = isOpen
-            ? 'ph ph-caret-up collapsible-icon'
-            : 'ph ph-caret-down collapsible-icon';
+        icon.className = isOpen ? 'ph ph-caret-up collapsible-icon' : 'ph ph-caret-down collapsible-icon';
     }
 
     function handleAddItem(e) {
@@ -98,9 +97,7 @@
         document.querySelectorAll('#admin-subcat-bar .cat-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         const subCatSelect = document.getElementById('admin-sub-cat-select');
-        if (subCatSelect && subCatId) {
-            subCatSelect.value = subCatId;
-        }
+        if (subCatSelect && subCatId) subCatSelect.value = subCatId;
     }
 
     function filterAdminSubCats(categoryId) {
@@ -114,46 +111,34 @@
 
     let _pendingCatRestore = null;
     let _pendingSubCatRestore = null;
-    let _pendingSubCatBarRestore = null;
 
     document.addEventListener('htmx:afterRequest', (e) => {
         const form = e.detail.elt;
         if (form.tagName !== 'FORM') return;
         if (!e.detail.successful) return;
         if (!form.action.endsWith('/api/items')) return;
-
         const catSelect = document.getElementById('admin-cat-select');
         _pendingCatRestore = catSelect ? catSelect.value : '';
         _pendingSubCatRestore = document.getElementById('admin-sub-cat-select')?.value || '';
-        const activeSubCat = document.querySelector('#admin-subcat-bar .cat-btn.active');
-        _pendingSubCatBarRestore = activeSubCat ? activeSubCat.dataset.subCatId : null;
         e.detail.elt.reset();
-
+        const activeSubCat = document.querySelector('#admin-subcat-bar .cat-btn.active');
         const activeCat = document.querySelector('#admin-cat-bar .cat-btn.active');
-        if (activeSubCat && activeSubCat.dataset.subCatId) {
-            htmx.trigger(activeSubCat, 'click');
-        } else if (activeCat) {
-            activeCat.click();
-        }
+        if (activeSubCat && activeSubCat.dataset.subCatId) htmx.trigger(activeSubCat, 'click');
+        else if (activeCat) activeCat.click();
     });
 
     document.addEventListener('htmx:afterSwap', (e) => {
         if (e.detail.target.id !== 'admin-items-section') return;
         if (_pendingCatRestore === null) return;
-
         const catSelect = document.getElementById('admin-cat-select');
         if (catSelect && _pendingCatRestore) {
             catSelect.value = _pendingCatRestore;
             filterAdminSubCats(_pendingCatRestore);
             const subCatSelect = document.getElementById('admin-sub-cat-select');
-            if (subCatSelect && _pendingSubCatRestore) {
-                subCatSelect.value = _pendingSubCatRestore;
-            }
+            if (subCatSelect && _pendingSubCatRestore) subCatSelect.value = _pendingSubCatRestore;
         }
-
         _pendingCatRestore = null;
         _pendingSubCatRestore = null;
-        _pendingSubCatBarRestore = null;
     });
 </script>
 {{end}}
@@ -181,7 +166,6 @@
     {{end}}
 </div>
 {{end}}
-
 <div id="admin-items-list">
     {{template "admin-items-list" .}}
 </div>
@@ -191,87 +175,87 @@
 <div class="card-list" style="margin-bottom:0;">
     {{range .Items}}
     {{$item := .}}
-        <div class="card admin-item-card {{if not .Available}}dimmed{{end}}" id="item-{{.Id}}">
+    <div class="card admin-item-card {{if not .Available}}dimmed{{end}}" id="item-{{$item.Id}}">
+
         <div class="item-view" style="display:flex;justify-content:space-between;align-items:center;width:100%;">
             <div>
-                <div class="card-name {{if not .Available}}text-dim{{end}}">{{.Name}}</div>
+                <div class="card-name {{if not $item.Available}}text-dim{{end}}">{{$item.Name}}</div>
                 <div class="card-meta text-mono">
-                    {{.CategoryName}}{{if .SubCatName}} · {{.SubCatName}}{{end}} · {{formatPrice .Price}}
+                    {{$item.CategoryName}}{{if $item.SubCatName}} · {{$item.SubCatName}}{{end}} · {{formatPrice $item.Price}}
                 </div>
             </div>
             <div style="display:flex;gap:8px;">
-                <button class="btn-icon" onclick="toggleItemEdit({{.Id}})">
+                <button class="btn-icon" onclick="toggleItemEdit({{$item.Id}})">
                     <i class="ph ph-pencil-simple"></i>
                 </button>
-                <button class="btn-icon {{if .Available}}active{{end}}"
-                    hx-post="/api/admin/items/{{.Id}}/toggle"
+                <button class="btn-icon {{if $item.Available}}active{{end}}"
+                    hx-post="/api/admin/items/{{$item.Id}}/toggle"
                     hx-on::after-request="refreshAdminItems()">
-                    {{if .Available}}<i class="ph ph-check"></i>{{else}}<i class="ph ph-x"></i>{{end}}
+                    {{if $item.Available}}<i class="ph ph-check"></i>{{else}}<i class="ph ph-x"></i>{{end}}
                 </button>
                 <button class="btn-icon danger"
-                    hx-delete="/api/admin/items/{{.Id}}"
-                    hx-confirm="Supprimer {{.Name}} ?"
+                    hx-delete="/api/admin/items/{{$item.Id}}"
+                    hx-confirm="Supprimer {{$item.Name}} ?"
                     hx-on::after-request="if(event.detail.failed) alert(event.detail.xhr.responseText); else refreshAdminItems()">
                     <i class="ph ph-trash"></i>
                 </button>
             </div>
         </div>
-        {{if .Variants}}
-        <div class="variant-list" id="variants-{{.Id}}">
-            {{range .Variants}}
+
+        <div class="item-edit" style="display:none;width:100%;">
+            <form style="display:flex;gap:8px;padding-top:10px;"
+                hx-patch="/api/admin/items/{{$item.Id}}"
+                hx-swap="none"
+                hx-on::after-request="if(event.detail.successful){toggleItemEdit({{$item.Id}});refreshAdminItems();}">
+                <input type="text" name="name" value="{{$item.Name}}"
+                class="field-inline" style="height:38px;font-size:0.9rem;" required>
+                <input type="number" name="price" value="{{$item.Price}}"
+                class="field-inline" style="height:38px;font-size:0.9rem;max-width:100px;" required>
+                <button type="submit" class="btn btn-primary btn-sm"><i class="ph ph-check"></i></button>
+                <button type="button" class="btn-icon" onclick="toggleItemEdit({{$item.Id}})"><i class="ph ph-x"></i></button>
+            </form>
+        </div>
+
+        {{if $item.Variants}}
+        <div class="variant-list" style="margin-top:8px;">
+            {{range $item.Variants}}
             <div class="variant-row" id="variant-row-{{.Id}}">
-                <div class="variant-display" id="variant-display-{{.Id}}" style="display:flex;align-items:center;gap:8px;padding:6px 0;">
+                <div id="variant-display-{{.Id}}" style="display:flex;align-items:center;gap:8px;padding:4px 0;">
                     <span class="text-dim" style="font-size:0.85rem;flex:1;">
-                        {{.Name}}
-                        {{if .Price}}· {{formatPrice .Price}}{{end}}
+                        {{.Name}}{{if .Price}} · {{formatPrice .Price}}{{end}}
                     </span>
-                    {{if .IsDefault}}
-                    <span class="badge-paid" style="background:var(--accent-dim);font-size:0.6rem;">défaut</span>
-                    {{end}}
-                    <button class="btn-icon-sm" onclick="toggleVariantEdit({{.Id}})">
-                        <i class="ph ph-pencil-simple"></i>
-                    </button>
+                    {{if .IsDefault}}<span class="badge-paid" style="background:var(--accent-dim);font-size:0.6rem;">défaut</span>{{end}}
+                    <button class="btn-icon-sm" onclick="toggleVariantEdit({{.Id}})"><i class="ph ph-pencil-simple"></i></button>
                     {{if not .IsDefault}}
                     <button class="btn-icon-sm"
                         hx-patch="/api/admin/items/{{$item.Id}}/variants/{{.Id}}/default"
-                        hx-swap="none"
-                        hx-on::after-request="refreshAdminItems()"
-                        title="Définir par défaut">
-                        <i class="ph ph-star"></i>
-                    </button>
+                        hx-swap="none" hx-on::after-request="refreshAdminItems()"
+                        title="Définir par défaut"><i class="ph ph-star"></i></button>
                     {{else}}
                     <button class="btn-icon-sm"
                         hx-delete="/api/admin/items/{{$item.Id}}/variants/default"
-                        hx-swap="none"
-                        hx-on::after-request="refreshAdminItems()"
-                        title="Retirer le défaut">
-                        <i class="ph ph-star" style="color:var(--accent);"></i>
-                    </button>
+                        hx-swap="none" hx-on::after-request="refreshAdminItems()"
+                        title="Retirer le défaut"><i class="ph ph-star" style="color:var(--accent);"></i></button>
                     {{end}}
                     <button class="btn-icon-sm danger"
                         hx-delete="/api/admin/items/{{$item.Id}}/variants/{{.Id}}"
                         hx-confirm="Supprimer {{.Name}} ?"
-                        hx-swap="none"
-                        hx-on::after-request="refreshAdminItems()">
+                        hx-swap="none" hx-on::after-request="refreshAdminItems()">
                         <i class="ph ph-trash"></i>
                     </button>
                 </div>
-                <div class="variant-edit" id="variant-edit-{{.Id}}" style="display:none;">
-                    <form style="display:flex;gap:8px;padding:6px 0;"
+                <div id="variant-edit-{{.Id}}" style="display:none;">
+                    <form style="display:flex;gap:8px;padding:4px 0;"
                         hx-patch="/api/admin/items/{{$item.Id}}/variants/{{.Id}}"
                         hx-swap="none"
-                        hx-on::after-request="handleVariantUpdate(event, {{.Id}})">
+                        hx-on::after-request="if(event.detail.successful){toggleVariantEdit({{.Id}});refreshAdminItems();}">
                         <input type="text" name="name" value="{{.Name}}"
                         class="field-inline" style="height:34px;font-size:0.85rem;" required>
                         <input type="number" name="price" value="{{if .Price}}{{.Price}}{{end}}"
-                        placeholder="Prix (vide = item)"
-                        class="field-inline" style="height:34px;font-size:0.85rem;max-width:120px;">
-                        <button type="submit" class="btn btn-primary btn-sm">
-                            <i class="ph ph-check"></i>
-                        </button>
-                        <button type="button" class="btn-icon" onclick="toggleVariantEdit({{.Id}})">
-                            <i class="ph ph-x"></i>
-                        </button>
+                        placeholder="Prix (vide=item)"
+                        class="field-inline" style="height:34px;font-size:0.85rem;max-width:110px;">
+                        <button type="submit" class="btn btn-primary btn-sm"><i class="ph ph-check"></i></button>
+                        <button type="button" class="btn-icon-sm" onclick="toggleVariantEdit({{.Id}})"><i class="ph ph-x"></i></button>
                     </form>
                 </div>
             </div>
@@ -280,46 +264,121 @@
         {{end}}
 
         <div style="margin-top:8px;">
-            <button class="btn btn-ghost btn-sm"
-                style="width:100%;justify-content:center;"
-                onclick="toggleVariantAdd({{$item.Id}})">
+            <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;"
+                onclick="toggleSection('variant-add-{{$item.Id}}')">
                 <i class="ph ph-plus"></i> Ajouter un variant
             </button>
-            <form id="variant-add-{{$item.Id}}"
-                style="display:none;flex-direction:column;gap:8px;margin-top:8px;"
+            <form id="variant-add-{{$item.Id}}" style="display:none;gap:8px;margin-top:6px;"
                 hx-post="/api/admin/items/{{$item.Id}}/variants"
                 hx-swap="none"
-                hx-on::after-request="handleVariantAdd(event, {{$item.Id}})">
-                <div style="display:flex;gap:8px;">
-                    <input type="text" name="name" placeholder="Nom du variant"
-                    class="field-inline" style="height:34px;font-size:0.85rem;" required>
-                    <input type="number" name="price" placeholder="Prix (vide = item)"
-                    class="field-inline" style="height:34px;font-size:0.85rem;max-width:120px;">
-                    <button type="submit" class="btn btn-primary btn-sm">
-                        <i class="ph ph-check"></i>
-                    </button>
-                </div>
+                hx-on::after-request="if(event.detail.successful){this.reset();refreshAdminItems();}">
+                <input type="text" name="name" placeholder="Nom" class="field-inline" style="height:34px;font-size:0.85rem;" required>
+                <input type="number" name="price" placeholder="Prix (vide=item)" class="field-inline" style="height:34px;font-size:0.85rem;max-width:110px;">
+                <button type="submit" class="btn btn-primary btn-sm"><i class="ph ph-check"></i></button>
             </form>
         </div>
-        <div class="item-edit" style="display:none;width:100%;">
-            <form style="display:flex;flex-direction:column;gap:8px;padding-top:10px;"
-                hx-patch="/api/admin/items/{{.Id}}"
+
+        {{if $item.VariantGroups}}
+        <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;">
+            {{range $item.VariantGroups}}
+            <span class="tag-linked">
+                {{.Name}}
+                <button class="tag-unlink"
+                    hx-delete="/api/admin/items/{{$item.Id}}/variant-groups/{{.Id}}/link"
+                    hx-swap="none"
+                    hx-on::after-request="refreshAdminItems()"
+                    title="Délier">×</button>
+            </span>
+            {{end}}
+        </div>
+        {{end}}
+
+        <div style="margin-top:6px;">
+            <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;"
+                onclick="toggleSection('vg-link-{{$item.Id}}')">
+                <i class="ph ph-link"></i> Lier un groupe de variantes
+            </button>
+            <div id="vg-link-{{$item.Id}}" style="display:none;margin-top:6px;">
+                <div style="display:flex;gap:8px;">
+                    <select id="vg-select-{{$item.Id}}" class="field-inline" style="height:34px;font-size:0.85rem;">
+                        <option value="">— choisir —</option>
+                        {{range $.VariantGroups}}
+                        <option value="{{.Id}}">{{.Name}}</option>
+                        {{end}}
+                    </select>
+                    <button class="btn btn-primary btn-sm" onclick="adminLink('POST', 'variant-groups', {{$item.Id}}, 'vg-select-{{$item.Id}}')">
+                        <i class="ph ph-link"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        {{if $item.Addons}}
+        <div class="variant-list" style="margin-top:8px;">
+            {{range $item.Addons}}
+            <div style="display:flex;align-items:center;gap:8px;padding:3px 0;">
+                <span class="text-dim" style="font-size:0.85rem;flex:1;"><i class="ph ph-plus-circle" style="font-size:0.75rem;"></i> {{.Name}}</span>
+                <button class="btn-icon-sm danger"
+                    hx-delete="/api/admin/items/{{$item.Id}}/addons/{{.Id}}"
+                    hx-confirm="Supprimer {{.Name}} ?"
+                    hx-swap="none" hx-on::after-request="refreshAdminItems()">
+                    <i class="ph ph-trash"></i>
+                </button>
+            </div>
+            {{end}}
+        </div>
+        {{end}}
+
+        <div style="margin-top:6px;">
+            <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;"
+                onclick="toggleSection('addon-add-{{$item.Id}}')">
+                <i class="ph ph-plus"></i> Ajouter un extra
+            </button>
+            <form id="addon-add-{{$item.Id}}" style="display:none;gap:8px;margin-top:6px;"
+                hx-post="/api/admin/items/{{$item.Id}}/addons"
                 hx-swap="none"
-                hx-on::after-request="handleItemUpdate(event, {{.Id}})">
-                <div style="display:flex;gap:8px;">
-                    <input type="text" name="name" value="{{.Name}}"
-                    class="field-inline" style="height:38px;font-size:0.9rem;" required>
-                    <input type="number" name="price" value="{{.Price}}"
-                    class="field-inline" style="height:38px;font-size:0.9rem;max-width:100px;" required>
-                    <button type="submit" class="btn btn-primary btn-sm">
-                        <i class="ph ph-check"></i>
-                    </button>
-                    <button type="button" class="btn-icon" onclick="toggleItemEdit({{.Id}})">
-                        <i class="ph ph-x"></i>
-                    </button>
-                </div>
+                hx-on::after-request="if(event.detail.successful){this.reset();refreshAdminItems();}">
+                <input type="text" name="name" placeholder="ex: Glaçon, Verre…"
+                class="field-inline" style="height:34px;font-size:0.85rem;" required>
+                <button type="submit" class="btn btn-primary btn-sm"><i class="ph ph-check"></i></button>
             </form>
         </div>
+
+        {{if $item.AddonGroups}}
+        <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;">
+            {{range $item.AddonGroups}}
+            <span class="tag-linked">
+                {{.Name}}
+                <button class="tag-unlink"
+                    hx-delete="/api/admin/items/{{$item.Id}}/addon-groups/{{.Id}}/link"
+                    hx-swap="none"
+                    hx-on::after-request="refreshAdminItems()"
+                    title="Délier">×</button>
+            </span>
+            {{end}}
+        </div>
+        {{end}}
+
+        <div style="margin-top:6px;margin-bottom:4px;">
+            <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center;"
+                onclick="toggleSection('ag-link-{{$item.Id}}')">
+                <i class="ph ph-link"></i> Lier un groupe d'extras
+            </button>
+            <div id="ag-link-{{$item.Id}}" style="display:none;margin-top:6px;">
+                <div style="display:flex;gap:8px;">
+                    <select id="ag-select-{{$item.Id}}" class="field-inline" style="height:34px;font-size:0.85rem;">
+                        <option value="">— choisir —</option>
+                        {{range $.AddonGroups}}
+                        <option value="{{.Id}}">{{.Name}}</option>
+                        {{end}}
+                    </select>
+                    <button class="btn btn-primary btn-sm" onclick="adminLink('POST', 'addon-groups', {{$item.Id}}, 'ag-select-{{$item.Id}}')">
+                        <i class="ph ph-link"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
     </div>
     {{end}}
     {{if not .Items}}
@@ -331,6 +390,13 @@
 </div>
 
 <script>
+    function refreshAdminItems() {
+        const activeSubCat = document.querySelector('#admin-subcat-bar .cat-btn.active');
+        const activeCat = document.querySelector('#admin-cat-bar .cat-btn.active');
+        if (activeSubCat && activeSubCat.dataset.subCatId) htmx.trigger(activeSubCat, 'click');
+        else if (activeCat) activeCat.click();
+    }
+
     function toggleItemEdit(id) {
         const card = document.getElementById('item-' + id);
         const view = card.querySelector('.item-view');
@@ -340,27 +406,11 @@
         edit.style.display = isEditing ? 'none' : 'block';
     }
 
-    function handleItemUpdate(e, id) {
-        if (!e.detail.successful) return;
-        document.querySelector('#admin-cat-bar .cat-btn.active').click();
-    }
-
-    function refreshAdminItems() {
-        const activeSubCat = document.querySelector('#admin-subcat-bar .cat-btn.active');
-        const activeCat = document.querySelector('#admin-cat-bar .cat-btn.active');
-
-        if (activeSubCat && activeSubCat.dataset.subCatId) {
-            htmx.trigger(activeSubCat, 'click');
-        } else if (activeCat) {
-            activeCat.click();
-        }
-    }
-
-    function toggleVariantAdd(id) {
-        const form = document.getElementById('variant-add-' + id);
-        const isOpen = form.style.display !== 'none';
-        form.style.display = isOpen ? 'none' : 'flex';
-        form.style.flexDirection = 'column';
+    function toggleSection(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const isOpen = el.style.display !== 'none';
+        el.style.display = isOpen ? 'none' : 'flex';
     }
 
     function toggleVariantEdit(id) {
@@ -371,16 +421,11 @@
         edit.style.display = isEditing ? 'none' : 'block';
     }
 
-    function handleVariantUpdate(e, id) {
-        if (!e.detail.successful) return;
-        toggleVariantEdit(id);
-        refreshAdminItems();
-    }
-
-    function handleVariantAdd(e, itemId) {
-        if (!e.detail.successful) return;
-        e.detail.elt.reset();
-        refreshAdminItems();
+    function adminLink(method, resource, itemId, selectId) {
+        const groupId = document.getElementById(selectId)?.value;
+        if (!groupId) return;
+        fetch(`/api/admin/items/${itemId}/${resource}/${groupId}/link`, {method})
+            .then(r => { if (r.ok) refreshAdminItems(); });
     }
 </script>
 {{end}}

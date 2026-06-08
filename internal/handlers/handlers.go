@@ -29,6 +29,8 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	h.registerWaiterRoutes(mux)
 	h.registerCategoryRoutes(mux)
 	h.registerItemRoutes(mux)
+	h.registerVariantRoutes(mux)
+	h.registerAddonRoutes(mux)
 	h.registerAdminRoutes(mux)
 	h.registerStatsRoutes(mux)
 }
@@ -73,6 +75,51 @@ func (h *Handler) registerItemRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/items", h.CreateItem)
 }
 
+func (h *Handler) registerVariantRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("POST /api/admin/items/{id}/variants", h.basicAuth(h.CreateVariant))
+	mux.HandleFunc("PATCH /api/admin/items/{id}/variants/{vid}", h.basicAuth(h.UpdateVariant))
+	mux.HandleFunc("DELETE /api/admin/items/{id}/variants/{vid}", h.basicAuth(h.DeleteVariant))
+
+	mux.HandleFunc("PATCH /api/admin/items/{id}/variants/{vid}/default", h.basicAuth(h.SetVariantDefault))
+	mux.HandleFunc("DELETE /api/admin/items/{id}/variants/default", h.basicAuth(h.ClearVariantDefault))
+	mux.HandleFunc("POST /api/admin/items/{id}/variant-groups/{gid}/link", h.basicAuth(h.LinkVariantGroup))
+	mux.HandleFunc("DELETE /api/admin/items/{id}/variant-groups/{gid}/link", h.basicAuth(h.UnlinkVariantGroup))
+
+	mux.HandleFunc("GET /api/admin/variant-groups", h.ListVariantGroups)
+	mux.HandleFunc("POST /api/admin/variant-groups", h.CreateVariantGroup)
+	mux.HandleFunc("PATCH /api/admin/variant-groups/{id}", h.UpdateVariantGroup)
+	mux.HandleFunc("DELETE /api/admin/variant-groups/{id}", h.DeleteVariantGroup)
+
+	mux.HandleFunc("POST /api/admin/variant-groups/{id}/items", h.CreateVariantGroupItem)
+	mux.HandleFunc("PATCH /api/admin/variant-groups/{id}/items/{vid}", h.UpdateVariantGroupItem)
+	mux.HandleFunc("DELETE /api/admin/variant-groups/{id}/items/{vid}", h.DeleteVariantGroupItem)
+
+	mux.HandleFunc("POST /api/admin/subcategories/{id}/variant-groups/{gid}/link", h.basicAuth(h.LinkVariantGroup))
+	mux.HandleFunc("DELETE /api/admin/subcategories/{id}/variant-groups/{gid}/link", h.basicAuth(h.UnlinkVariantGroup))
+}
+
+func (h *Handler) registerAddonRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("POST /api/admin/items/{id}/addons", h.basicAuth(h.CreateAddon))
+	mux.HandleFunc("PATCH /api/admin/items/{id}/addons/{aid}", h.basicAuth(h.UpdateAddon))
+	mux.HandleFunc("DELETE /api/admin/items/{id}/addons/{aid}", h.basicAuth(h.DeleteAddon))
+
+	mux.HandleFunc("GET /api/admin/addon-groups", h.ListAddonGroups)
+	mux.HandleFunc("POST /api/admin/addon-groups", h.CreateAddonGroup)
+	mux.HandleFunc("PATCH /api/admin/addon-groups/{id}", h.UpdateAddonGroup)
+	mux.HandleFunc("DELETE /api/admin/addon-groups/{id}", h.DeleteAddonGroup)
+
+	mux.HandleFunc("POST /api/admin/addon-groups/{id}/items", h.CreateAddonGroupItem)
+	mux.HandleFunc("PATCH /api/admin/addon-groups/{id}/items/{aid}", h.UpdateAddonGroupItem)
+	mux.HandleFunc("DELETE /api/admin/addon-groups/{id}/items/{aid}", h.DeleteAddonGroupItem)
+
+	mux.HandleFunc("POST /api/admin/items/{id}/addon-groups/{gid}/link", h.basicAuth(h.LinkAddonGroup))
+	mux.HandleFunc("DELETE /api/admin/items/{id}/addon-groups/{gid}/link", h.basicAuth(h.UnlinkAddonGroup))
+
+	mux.HandleFunc("POST /api/admin/subcategories/{id}/addon-groups/{gid}/link", h.basicAuth(h.LinkSubCatAddonGroup))
+	mux.HandleFunc("DELETE /api/admin/subcategories/{id}/addon-groups/{gid}/link", h.basicAuth(h.UnlinkSubCatAddonGroup))
+
+}
+
 func (h *Handler) registerStatsRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /stats", h.basicAuth(h.PageStats))
 	mux.HandleFunc("POST /api/stats/print", h.basicAuth(h.PrintStats))
@@ -85,6 +132,8 @@ func (h *Handler) registerAdminRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /fragments/admin/categories", h.basicAuth(h.FragmentAdminCategories))
 	mux.HandleFunc("GET /fragments/admin/items", h.basicAuth(h.FragmentAdminItems))
 	mux.HandleFunc("GET /fragments/admin/items/filter", h.basicAuth(h.FragmentAdminItemsFilter))
+	mux.HandleFunc("GET /fragments/admin/variant-groups", h.basicAuth(h.FragmentAdminVariantGroups))
+	mux.HandleFunc("GET /fragments/admin/addon-groups", h.basicAuth(h.FragmentAdminAddonGroups))
 	mux.HandleFunc("GET /fragments/admin/csv", h.basicAuth(h.FragmentAdminCSV))
 
 	// waiters
@@ -98,21 +147,14 @@ func (h *Handler) registerAdminRoutes(mux *http.ServeMux) {
 
 	// categories
 	mux.HandleFunc("PATCH /api/admin/categories/{id}", h.basicAuth(h.UpdateCategory))
-	mux.HandleFunc("PATCH /api/admin/subcategories/{id}", h.basicAuth(h.UpdateSubCategory))
 	mux.HandleFunc("DELETE /api/admin/categories/{id}", h.basicAuth(h.DeleteCategory))
+	mux.HandleFunc("PATCH /api/admin/subcategories/{id}", h.basicAuth(h.UpdateSubCategory))
 	mux.HandleFunc("DELETE /api/admin/subcategories/{id}", h.basicAuth(h.DeleteSubCategory))
 
 	// items
 	mux.HandleFunc("POST /api/admin/items/{id}/toggle", h.basicAuth(h.ToggleItem))
 	mux.HandleFunc("PATCH /api/admin/items/{id}", h.basicAuth(h.UpdateItem))
 	mux.HandleFunc("DELETE /api/admin/items/{id}", h.basicAuth(h.DeleteItem))
-
-	// variants
-	mux.HandleFunc("POST /api/admin/items/{id}/variants", h.basicAuth(h.CreateVariant))
-	mux.HandleFunc("PATCH /api/admin/items/{id}/variants/{vid}", h.basicAuth(h.UpdateVariant))
-	mux.HandleFunc("PATCH /api/admin/items/{id}/variants/{vid}/default", h.basicAuth(h.SetVariantDefault))
-	mux.HandleFunc("DELETE /api/admin/items/{id}/variants/{vid}", h.basicAuth(h.DeleteVariant))
-	mux.HandleFunc("DELETE /api/admin/items/{id}/variants/default", h.basicAuth(h.ClearVariantDefault))
 
 	// csv
 	mux.HandleFunc("GET /api/admin/csv/export", h.basicAuth(h.ExportCSV))

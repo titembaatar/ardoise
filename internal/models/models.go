@@ -59,15 +59,18 @@ type SubCategory struct {
 }
 
 type Item struct {
-	Id           int
-	Name         string
-	CategoryId   int
-	CategoryName string
-	SubCatId     *int
-	SubCatName   string
-	Price        int  // cents
-	Available    bool // soft delete / out of stock toggle
-	Variants     []ItemVariant
+	Id            int
+	Name          string
+	CategoryId    int
+	CategoryName  string
+	SubCatId      *int
+	SubCatName    string
+	Price         int  // cents
+	Available     bool // soft delete / out of stock toggle
+	Variants      []ItemVariant
+	VariantGroups []VariantGroup
+	Addons        []ItemAddon
+	AddonGroups   []AddonGroup
 }
 
 type ItemStat struct {
@@ -81,6 +84,7 @@ type ItemVariant struct {
 	ItemId    int
 	Name      string
 	Price     *int // nil = inherit item price
+	PriceMod  *string
 	IsDefault bool
 }
 
@@ -95,4 +99,44 @@ type RoundItem struct {
 	Quantity    int
 	LineTotal   int // Price * Quantity
 	Note        string
+	Addons      []RoundItemAddon
+}
+
+type RoundItemAddon struct {
+	Id          int
+	RoundItemId int
+	AddonName   string
+	Quantity    int
+}
+
+type VariantGroupItem struct {
+	Id       int
+	GroupId  int
+	Name     string
+	Price    *int
+	PriceMod *string
+}
+
+type VariantGroup struct {
+	Id    int
+	Name  string
+	Items []VariantGroupItem
+}
+
+type AddonGroup struct {
+	Id    int
+	Name  string
+	Items []AddonGroupItem
+}
+
+type AddonGroupItem struct {
+	Id      int
+	GroupId int
+	Name    string
+}
+
+type ItemAddon struct {
+	Id     int
+	ItemId int
+	Name   string
 }

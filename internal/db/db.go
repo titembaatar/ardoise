@@ -89,6 +89,11 @@ func runMigrations(db *sql.DB) error {
 			column: "note",
 			sql:    "ALTER TABLE round_items ADD COLUMN note TEXT",
 		},
+		{
+			table:  "item_variants",
+			column: "price_mod",
+			sql:    "ALTER TABLE item_variants ADD COLUMN price_mod TEXT NULL",
+		},
 	}
 
 	for _, m := range migrations {

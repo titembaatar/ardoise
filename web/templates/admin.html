@@ -21,6 +21,18 @@
         Articles
     </button>
     <button class="cat-btn"
+        hx-get="/fragments/admin/variant-groups"
+        hx-target="#admin-content"
+        onclick="setActiveSection(this)">
+        Variants
+    </button>
+    <button class="cat-btn"
+        hx-get="/fragments/admin/addon-groups"
+        hx-target="#admin-content"
+        onclick="setActiveSection(this)">
+        Extras
+    </button>
+    <button class="cat-btn"
         hx-get="/fragments/admin/csv"
         hx-target="#admin-content"
         onclick="setActiveSection(this)">

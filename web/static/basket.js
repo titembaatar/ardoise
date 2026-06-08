@@ -38,23 +38,36 @@ function toggleVariantExpand(itemId) {
   expandedItemId = isOpen ? null : itemId;
 }
 
-function updateQty(itemId, variantId, name, price, delta) {
+function updateQty(itemId, variantId, name, price, delta, hasAddons) {
   const key = basketKey(itemId, variantId);
   const existing = basket.get(key);
   const currentQty = existing ? existing.qty : 0;
   const newQty = Math.max(0, currentQty + delta);
   const note = existing ? existing.note : (notes.get(key) || '');
+  const addons = existing ? existing.addons : new Map();
 
   if (newQty === 0) {
     basket.delete(key);
   } else {
-    basket.set(key, { itemId, variantId, name, price, qty: newQty, note });
+    basket.set(key, { itemId, variantId, name, price, qty: newQty, note, addons });
   }
 
   const qtyEl = document.getElementById(`qty-${itemId}-${variantId ?? 0}`);
   if (qtyEl) {
     qtyEl.textContent = newQty;
     qtyEl.className = 'qty-display' + (newQty === 0 ? ' zero' : '');
+  }
+
+  if (hasAddons) {
+    const trayId = `note-${itemId}-${variantId ?? 0}`;
+    const tray = document.getElementById(trayId);
+    if (tray) {
+      if (newQty === 1 && currentQty === 0) {
+        tray.style.display = 'block';
+      } else if (newQty === 0) {
+        tray.style.display = 'none';
+      }
+    }
   }
 
   updateBasketBar();
@@ -66,7 +79,7 @@ function updateBasketBar() {
   const totalCents = items.reduce((s, i) => s + i.price * i.qty, 0);
 
   const bar = document.getElementById('basket-bar');
-  if (!bar) return;  // add this guard
+  if (!bar) return;
   const countEl = document.getElementById('basket-count');
   const totalEl = document.getElementById('basket-total');
   const sendBtn = document.getElementById('btn-send');
@@ -93,6 +106,9 @@ async function submitRound(tabId) {
     variant_id: v.variantId,
     quantity: v.qty,
     note: v.note || null,
+    addons: v.addons
+    ? Array.from(v.addons.entries()).map(([name, qty]) => ({ name, quantity: qty }))
+    : [],
   }));
 
   const btn = document.getElementById('btn-send');
@@ -124,53 +140,80 @@ async function submitRound(tabId) {
 const notes = new Map();
 
 function toggleNote(itemId, variantId) {
-  const noteDiv = document.getElementById(`note-${itemId}-${variantId ?? 0}`);
-  if (!noteDiv) return;
+  const trayId = `note-${itemId}-${variantId ?? 0}`;
+  const tray = document.getElementById(trayId);
+  if (!tray) return;
 
   document.querySelectorAll('.note-expand').forEach(el => {
-    if (el.id !== `note-${itemId}-${variantId ?? 0}`) {
-      el.style.display = 'none';
-    }
+    if (el.id !== trayId) el.style.display = 'none';
   });
 
-  const isOpen = noteDiv.style.display !== 'none';
-  noteDiv.style.display = isOpen ? 'none' : 'block';
+  const isOpen = tray.style.display !== 'none';
+  tray.style.display = isOpen ? 'none' : 'block';
   if (!isOpen) {
-    const input = noteDiv.querySelector('input');
+    const input = tray.querySelector('input');
     if (input) input.focus();
   }
 }
 
 function updateNote(itemId, variantId, value) {
-    const key = basketKey(itemId, variantId);
-    const entry = basket.get(key);
-    if (entry) {
-        entry.note = value.trim();
-        basket.set(key, entry);
-    } else {
-        notes.set(key, value.trim());
-    }
+  const key = basketKey(itemId, variantId);
+  const entry = basket.get(key);
+  if (entry) {
+    entry.note = value.trim();
+    basket.set(key, entry);
+  } else {
+    notes.set(key, value.trim());
+  }
 }
 
-function getNoteForKey(key) {
-    const entry = basket.get(key);
-    if (entry) return entry.note || '';
-    return notes.get(key) || '';
+function updateAddonQty(itemId, variantId, addonName, delta) {
+  const key = basketKey(itemId, variantId);
+  const entry = basket.get(key);
+  if (!entry) return;
+
+  if (!entry.addons) entry.addons = new Map();
+  const current = entry.addons.get(addonName) || 0;
+  const newQty = Math.max(0, current + delta);
+  if (newQty === 0) {
+    entry.addons.delete(addonName);
+  } else {
+    entry.addons.set(addonName, newQty);
+  }
+  basket.set(key, entry);
+
+  const qtyEl = document.getElementById(`addon-qty-${itemId}-${variantId ?? 0}-${addonName}`);
+  if (qtyEl) {
+    qtyEl.textContent = newQty;
+    qtyEl.className = 'qty-display' + (newQty === 0 ? ' zero' : '');
+  }
 }
 
 document.addEventListener('htmx:afterSwap', () => {
   basket.forEach((v, key) => {
-    const el = document.getElementById(`qty-${v.itemId}-${v.variantId ?? 0}`);
-    if (el) {
-      el.textContent = v.qty;
-      el.className = 'qty-display' + (v.qty === 0 ? ' zero' : '');
+    const qtyEl = document.getElementById(`qty-${v.itemId}-${v.variantId ?? 0}`);
+    if (qtyEl) {
+      qtyEl.textContent = v.qty;
+      qtyEl.className = 'qty-display' + (v.qty === 0 ? ' zero' : '');
     }
+
     const [itemId, variantId] = key.split(':');
-    const input = document.querySelector(`#note-${itemId}-${variantId} input`);
-    if (input && v.note) {
-      input.value = v.note;
+    const noteInput = document.querySelector(`#note-${itemId}-${variantId} input`);
+    if (noteInput && v.note) noteInput.value = v.note;
+
+    const tray = document.getElementById(`note-${itemId}-${variantId}`);
+    if (tray && v.addons && v.addons.size > 0) {
+      tray.style.display = 'block';
+      v.addons.forEach((qty, addonName) => {
+        const addonEl = document.getElementById(`addon-qty-${itemId}-${variantId}-${addonName}`);
+        if (addonEl) {
+          addonEl.textContent = qty;
+          addonEl.className = 'qty-display' + (qty === 0 ? ' zero' : '');
+        }
+      });
     }
   });
+
   if (expandedItemId) {
     const el = document.getElementById('variant-expand-' + expandedItemId);
     const icon = document.getElementById('expand-icon-' + expandedItemId);

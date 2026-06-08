@@ -57,9 +57,52 @@ CREATE TABLE IF NOT EXISTS item_variants (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,
 	item_id INTEGER NOT NULL,
 	name TEXT NOT NULL,
-	price INTEGER,
+	price INTEGER NULL,
+	price_mod TEXT NULL,
 	is_default INTEGER NOT NULL DEFAULT 0,
 	FOREIGN KEY (item_id) REFERENCES items(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS variant_groups (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	name TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS variant_group_items (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	group_id INTEGER NOT NULL,
+	name TEXT NOT NULL,
+	price INTEGER NULL,
+	price_mod TEXT NULL,
+	FOREIGN KEY (group_id) REFERENCES variant_groups(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS item_variant_groups (
+	item_id INTEGER NOT NULL,
+	group_id INTEGER NOT NULL,
+	PRIMARY KEY (item_id, group_id),
+	FOREIGN KEY (item_id) REFERENCES items(id) ON DELETE CASCADE,
+	FOREIGN KEY (group_id) REFERENCES variant_groups(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS addon_groups (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	name TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS addon_group_items (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	group_id INTEGER NOT NULL,
+	name TEXT NOT NULL,
+	FOREIGN KEY (group_id) REFERENCES addon_groups(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS item_addon_groups (
+	item_id INTEGER NOT NULL,
+	group_id INTEGER NOT NULL,
+	PRIMARY KEY (item_id, group_id),
+	FOREIGN KEY (item_id) REFERENCES items(id) ON DELETE CASCADE,
+	FOREIGN KEY (group_id) REFERENCES addon_groups(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS round_items (
@@ -76,6 +119,29 @@ CREATE TABLE IF NOT EXISTS round_items (
 	FOREIGN KEY (round_id) REFERENCES rounds(id),
 	FOREIGN KEY (item_id) REFERENCES items(id),
 	FOREIGN KEY (variant_id) REFERENCES item_variants(id)
+);
+
+CREATE TABLE IF NOT EXISTS item_addons (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    item_id INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    FOREIGN KEY (item_id) REFERENCES items(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS round_item_addons (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    round_item_id INTEGER NOT NULL,
+    addon_name TEXT NOT NULL,
+    quantity INTEGER NOT NULL DEFAULT 1,
+    FOREIGN KEY (round_item_id) REFERENCES round_items(id)
+);
+
+CREATE TABLE IF NOT EXISTS subcat_addon_groups (
+    sub_cat_id INTEGER NOT NULL,
+    group_id INTEGER NOT NULL,
+    PRIMARY KEY (sub_cat_id, group_id),
+    FOREIGN KEY (sub_cat_id) REFERENCES sub_categories(id) ON DELETE CASCADE,
+    FOREIGN KEY (group_id) REFERENCES addon_groups(id) ON DELETE CASCADE
 );
 
 INSERT OR IGNORE INTO waiters (name, is_admin) VALUES ('Admin', 1);

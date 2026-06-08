@@ -1,0 +1,128 @@
+{{define "admin-addon-groups"}}
+<div class="collapsible">
+    <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
+        <span>+ Nouveau groupe d'extras</span>
+        <i class="ph ph-caret-down collapsible-icon"></i>
+    </button>
+    <div class="collapsible-body">
+        <form hx-post="/api/admin/addon-groups"
+            hx-swap="none"
+            hx-on::after-request="if(event.detail.successful){refreshAG();}"
+            class="form-row">
+            <input type="text" name="name" placeholder="ex: Glaçons, Verres…"
+            class="field-inline" required>
+            <button type="submit" class="btn btn-primary" style="width:auto;padding:0 20px;">
+                <i class="ph ph-plus"></i>
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="card-list" id="ag-list">
+    {{range .AddonGroups}}
+    {{$group := .}}
+    <div class="card admin-item-card" id="ag-{{$group.Id}}">
+        <div class="item-view">
+            <div class="card-name">{{$group.Name}}</div>
+            <div style="display:flex;gap:8px;">
+                <button class="btn-icon" onclick="toggleAGEdit({{$group.Id}})">
+                    <i class="ph ph-pencil-simple"></i>
+                </button>
+                <button class="btn-icon danger"
+                    hx-delete="/api/admin/addon-groups/{{$group.Id}}"
+                    hx-confirm="Supprimer {{$group.Name}} ?"
+                    hx-swap="none"
+                    hx-on::after-request="refreshAG()">
+                    <i class="ph ph-trash"></i>
+                </button>
+            </div>
+        </div>
+        <div class="item-edit" id="ag-edit-{{$group.Id}}" style="display:none;width:100%;">
+            <form style="display:flex;gap:8px;padding-top:10px;"
+                hx-patch="/api/admin/addon-groups/{{$group.Id}}"
+                hx-swap="none"
+                hx-on::after-request="if(event.detail.successful){refreshAG();}">
+                <input type="text" name="name" value="{{$group.Name}}"
+                class="field-inline" style="height:38px;" required>
+                <button type="submit" class="btn btn-primary btn-sm"><i class="ph ph-check"></i></button>
+                <button type="button" class="btn-icon" onclick="toggleAGEdit({{$group.Id}})"><i class="ph ph-x"></i></button>
+            </form>
+        </div>
+
+        <div class="variant-list" style="margin-top:8px;">
+            {{range $group.Items}}
+            {{$item := .}}
+            <div class="variant-row" id="agi-row-{{$item.Id}}">
+                <div class="variant-display" id="agi-display-{{$item.Id}}" style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+                    <span class="text-dim" style="font-size:0.85rem;flex:1;">{{$item.Name}}</span>
+                    <button class="btn-icon-sm" onclick="toggleAGIEdit({{$item.Id}})">
+                        <i class="ph ph-pencil-simple"></i>
+                    </button>
+                    <button class="btn-icon-sm danger"
+                        hx-delete="/api/admin/addon-groups/{{$group.Id}}/items/{{$item.Id}}"
+                        hx-confirm="Supprimer {{$item.Name}} ?"
+                        hx-swap="none"
+                        hx-on::after-request="refreshAG()">
+                        <i class="ph ph-trash"></i>
+                    </button>
+                </div>
+                <div class="variant-edit" id="agi-edit-{{$item.Id}}" style="display:none;">
+                    <form style="display:flex;gap:8px;padding:4px 0;"
+                        hx-patch="/api/admin/addon-groups/{{$group.Id}}/items/{{$item.Id}}"
+                        hx-swap="none"
+                        hx-on::after-request="if(event.detail.successful){refreshAG();}">
+                        <input type="text" name="name" value="{{$item.Name}}"
+                        class="field-inline" style="height:34px;font-size:0.85rem;" required>
+                        <button type="submit" class="btn btn-primary btn-sm"><i class="ph ph-check"></i></button>
+                        <button type="button" class="btn-icon-sm" onclick="toggleAGIEdit({{$item.Id}})"><i class="ph ph-x"></i></button>
+                    </form>
+                </div>
+            </div>
+            {{end}}
+        </div>
+
+        <form style="display:flex;gap:8px;margin-top:8px;"
+            hx-post="/api/admin/addon-groups/{{$group.Id}}/items"
+            hx-swap="none"
+            hx-on::after-request="if(event.detail.successful){refreshAG();}">
+            <input type="text" name="name" placeholder="ex: Glaçon, Verre…"
+            class="field-inline" style="height:34px;font-size:0.85rem;" required>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="ph ph-plus"></i></button>
+        </form>
+    </div>
+    {{end}}
+    {{if not .AddonGroups}}
+    <div class="empty">
+        <div class="empty-icon"><i class="ph ph-plus-circle"></i></div>
+        Aucun groupe d'extras
+    </div>
+    {{end}}
+</div>
+
+<script>
+    function refreshAG() {
+        htmx.ajax('GET', '/fragments/admin/addon-groups', {target: '#admin-content', swap: 'innerHTML'});
+    }
+    function toggleAGEdit(id) {
+        const card = document.getElementById('ag-' + id);
+        const view = card.querySelector('.item-view');
+        const edit = document.getElementById('ag-edit-' + id);
+        const isEditing = edit.style.display !== 'none';
+        view.style.display = isEditing ? 'flex' : 'none';
+        edit.style.display = isEditing ? 'none' : 'block';
+    }
+    function toggleAGIEdit(id) {
+        const display = document.getElementById('agi-display-' + id);
+        const edit = document.getElementById('agi-edit-' + id);
+        const isEditing = edit.style.display !== 'none';
+        display.style.display = isEditing ? 'flex' : 'none';
+        edit.style.display = isEditing ? 'none' : 'block';
+    }
+    function toggleCollapsible(btn) {
+        const body = btn.nextElementSibling;
+        const icon = btn.querySelector('.collapsible-icon');
+        const isOpen = body.classList.toggle('open');
+        icon.className = isOpen ? 'ph ph-caret-up collapsible-icon' : 'ph ph-caret-down collapsible-icon';
+    }
+</script>
+{{end}}
