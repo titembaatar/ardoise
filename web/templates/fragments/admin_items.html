@@ -317,13 +317,17 @@
         <div class="variant-list" style="margin-top:8px;">
             {{range $item.Addons}}
             <div style="display:flex;align-items:center;gap:8px;padding:3px 0;">
-                <span class="text-dim" style="font-size:0.85rem;flex:1;"><i class="ph ph-plus-circle" style="font-size:0.75rem;"></i> {{.Name}}</span>
+                <span class="text-dim" style="font-size:0.85rem;flex:1;">{{.Name}}</span>
+                {{if .GroupName}}
+                <span class="tag-source">extra:{{.GroupName}}</span>
+                {{else}}
                 <button class="btn-icon-sm danger"
                     hx-delete="/api/admin/items/{{$item.Id}}/addons/{{.Id}}"
                     hx-confirm="Supprimer {{.Name}} ?"
                     hx-swap="none" hx-on::after-request="refreshAdminItems()">
                     <i class="ph ph-trash"></i>
                 </button>
+                {{end}}
             </div>
             {{end}}
         </div>

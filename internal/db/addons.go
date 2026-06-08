@@ -349,9 +349,10 @@ func GetResolvedAddons(db *sql.DB, itemId int, subCatId *int) ([]models.ItemAddo
 			if !seen[item.Name] {
 				seen[item.Name] = true
 				addons = append(addons, models.ItemAddon{
-					Id:     item.Id,
-					ItemId: itemId,
-					Name:   item.Name,
+					Id:        item.Id,
+					ItemId:    itemId,
+					Name:      item.Name,
+					GroupName: g.Name,
 				})
 			}
 		}
@@ -368,9 +369,10 @@ func GetResolvedAddons(db *sql.DB, itemId int, subCatId *int) ([]models.ItemAddo
 				if !seen[item.Name] {
 					seen[item.Name] = true
 					addons = append(addons, models.ItemAddon{
-						Id:     item.Id,
-						ItemId: itemId,
-						Name:   item.Name,
+						Id:        item.Id,
+						ItemId:    itemId,
+						Name:      item.Name,
+						GroupName: g.Name,
 					})
 				}
 			}

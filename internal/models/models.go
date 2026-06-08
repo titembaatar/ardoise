@@ -136,7 +136,8 @@ type AddonGroupItem struct {
 }
 
 type ItemAddon struct {
-	Id     int
-	ItemId int
-	Name   string
+	Id        int
+	ItemId    int
+	Name      string
+	GroupName string
 }

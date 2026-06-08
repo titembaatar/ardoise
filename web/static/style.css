@@ -334,6 +334,18 @@ BUTTONS
   &:hover { color: var(--danger); }
 }
 
+.tag-source {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+}
+
 
 /* ============================================================
 FORMS & FIELDS
