@@ -52,11 +52,14 @@ func (h *Handler) registerTabRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/tabs", h.ListTabs)
 	mux.HandleFunc("GET /api/tabs/{id}", h.GetTab)
 	mux.HandleFunc("POST /api/tabs", h.CreateTab)
-	mux.HandleFunc("POST /api/tabs/{id}/rounds", h.CreateRound)
-	mux.HandleFunc("POST /api/tabs/{id}/print", h.PrintTab)
+	mux.HandleFunc("PATCH /api/tabs/{id}/update", h.UpdateTab)
 	mux.HandleFunc("PATCH /api/tabs/{id}/close", h.CloseTab)
+
+	mux.HandleFunc("POST /api/tabs/{id}/rounds", h.CreateRound)
 	mux.HandleFunc("DELETE /api/tabs/{id}/rounds/{round_id}", h.CancelRound)
 	mux.HandleFunc("PATCH /api/tabs/{id}/rounds/{round_id}/close", h.CloseRound)
+
+	mux.HandleFunc("POST /api/tabs/{id}/print", h.PrintTab)
 }
 
 func (h *Handler) registerWaiterRoutes(mux *http.ServeMux) {

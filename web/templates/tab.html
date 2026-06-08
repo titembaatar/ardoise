@@ -1,12 +1,34 @@
 {{template "base.html" .}}
 
 {{define "content"}}
-<div class="tab-header">
-    <div>
-        <div class="tab-header-name">{{.Tab.Name}}</div>
-        <div class="card-meta text-mono">{{.Tab.DisplayId}}</div>
+<div class="tab-header" id="tab-header">
+    <div id="tab-header-view" style="display:flex;justify-content:space-between;align-items:center;width:100%;">
+        <div>
+            <div class="tab-header-name">{{.Tab.Name}}</div>
+            <div class="card-meta text-mono">{{.Tab.DisplayId}}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+            {{if eq .Tab.Status "active"}}
+            <button class="btn-icon" onclick="toggleTabUpdate()" title="Renommer">
+                <i class="ph ph-pencil-simple"></i>
+            </button>
+            {{end}}
+            <div class="tab-header-total">{{formatPrice .Tab.Total}}</div>
+        </div>
     </div>
-    <div class="tab-header-total">{{formatPrice .Tab.Total}}</div>
+    {{if eq .Tab.Status "active"}}
+    <div id="tab-header-edit" style="display:none;width:100%;padding-top:10px;">
+        <form style="display:flex;gap:8px;"
+            hx-patch="/api/tabs/{{.Tab.Id}}/update"
+            hx-swap="none"
+            hx-on::after-request="if(event.detail.successful){window.location.reload();}">
+            <input type="text" name="name" value="{{.Tab.Name}}"
+            class="field-inline" style="height:38px;font-size:0.9rem;" required>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="ph ph-check"></i></button>
+            <button type="button" class="btn-icon" onclick="toggleTabUpdate()"><i class="ph ph-x"></i></button>
+        </form>
+    </div>
+    {{end}}
 </div>
 
 {{if .Tab.Rounds}}
@@ -28,7 +50,12 @@
         <span class="round-item-qty">{{.Quantity}}×</span>
         <span class="round-item-name">
             {{.ItemName}}{{if .VariantName}} <span class="text-dim">{{.VariantName}}</span>{{end}}
-            {{if .Note}}<br><span class="text-dim" style="font-size:0.8rem;padding-left:1rem;">- {{.Note}}</span>{{end}}
+            {{if .Addons}}
+            {{range .Addons}}
+            <br><span class="text-dim" style="font-size:0.8rem;padding-left:1rem;">+ {{.Quantity}}× {{.AddonName}}</span>
+            {{end}}
+            {{end}}
+            {{if .Note}}<br><span class="text-dim" style="font-size:0.8rem;padding-left:1rem;">* {{.Note}}</span>{{end}}
         </span>
         <span class="round-item-price">{{formatPrice .LineTotal}}</span>
     </div>
@@ -100,6 +127,15 @@
 {{end}}
 
 <script>
+    function toggleTabUpdate() {
+        const view = document.getElementById('tab-header-view');
+        const edit = document.getElementById('tab-header-edit');
+        const isEditing = edit.style.display !== 'none';
+        view.style.display = isEditing ? 'flex' : 'none';
+        edit.style.display = isEditing ? 'none' : 'block';
+        if (!isEditing) edit.querySelector('input').focus();
+    }
+
     function openModal(id) {
         document.getElementById(id).classList.add('open');
     }
@@ -123,6 +159,5 @@
     document.querySelectorAll('.modal-backdrop').forEach(el => {
         el.addEventListener('click', e => { if (e.target === el) closeModal(el.id); });
     });
-
 </script>
 {{end}}
