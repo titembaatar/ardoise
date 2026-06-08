@@ -155,17 +155,17 @@ func CreateTab(db *sql.DB, name string, waiterId int) (models.Tab, error) {
 }
 
 func UpdateTab(db *sql.DB, tabId int, name string) error {
-    result, err := db.Exec(
-        `UPDATE tabs
+	result, err := db.Exec(
+		`UPDATE tabs
 		SET name = ?
 		WHERE id = ? AND status = 'active'`,
-        name, tabId,
-    )
-    if err != nil {
-        return fmt.Errorf("failed to rename tab %d: %w", tabId, err)
-    }
+		name, tabId,
+	)
+	if err != nil {
+		return fmt.Errorf("failed to rename tab %d: %w", tabId, err)
+	}
 
-    return checkRowsAffected(result, "tab", tabId)
+	return checkRowsAffected(result, "tab", tabId)
 }
 
 func CloseTab(db *sql.DB, tabId int) error {

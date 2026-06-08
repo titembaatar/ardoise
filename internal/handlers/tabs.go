@@ -60,26 +60,26 @@ func (h *Handler) CreateTab(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) UpdateTab(w http.ResponseWriter, r *http.Request) {
-    tabId, err := strconv.Atoi(r.PathValue("id"))
-    if err != nil {
-        http.Error(w, "invalid tab id", http.StatusBadRequest)
-        return
-    }
+	tabId, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "invalid tab id", http.StatusBadRequest)
+		return
+	}
 
-    name := r.FormValue("name")
-    if name == "" {
-        http.Error(w, "name required", http.StatusBadRequest)
-        return
-    }
+	name := r.FormValue("name")
+	if name == "" {
+		http.Error(w, "name required", http.StatusBadRequest)
+		return
+	}
 
-    if err := db.UpdateTab(h.db, tabId, name); err != nil {
-        slog.Error("failed to update tab", "tab_id", tabId, "error", err)
-        http.Error(w, "failed to update tab", http.StatusInternalServerError)
-        return
-    }
+	if err := db.UpdateTab(h.db, tabId, name); err != nil {
+		slog.Error("failed to update tab", "tab_id", tabId, "error", err)
+		http.Error(w, "failed to update tab", http.StatusInternalServerError)
+		return
+	}
 
-    slog.Info("tab renamed", "tab_id", tabId, "name", name)
-    w.WriteHeader(http.StatusNoContent)
+	slog.Info("tab renamed", "tab_id", tabId, "name", name)
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func (h *Handler) CloseTab(w http.ResponseWriter, r *http.Request) {
