@@ -555,28 +555,28 @@ func PropagateDeleteVariantGroupItem(db *sql.DB, groupId int, name string) error
 }
 
 func GetVariantsAdmin(db *sql.DB, itemId int) ([]models.ItemVariant, error) {
-    variants, err := GetVariants(db, itemId)
-    if err != nil {
-        return nil, err
-    }
+	variants, err := GetVariants(db, itemId)
+	if err != nil {
+		return nil, err
+	}
 
-    groups, err := GetItemVariantGroups(db, itemId)
-    if err != nil {
-        return nil, err
-    }
+	groups, err := GetItemVariantGroups(db, itemId)
+	if err != nil {
+		return nil, err
+	}
 
-    nameToGroup := make(map[string]string)
-    for _, g := range groups {
-        for _, item := range g.Items {
-            nameToGroup[item.Name] = g.Name
-        }
-    }
+	nameToGroup := make(map[string]string)
+	for _, g := range groups {
+		for _, item := range g.Items {
+			nameToGroup[item.Name] = g.Name
+		}
+	}
 
-    for i, v := range variants {
-        if gname, ok := nameToGroup[v.Name]; ok {
-            variants[i].GroupName = gname
-        }
-    }
+	for i, v := range variants {
+		if gname, ok := nameToGroup[v.Name]; ok {
+			variants[i].GroupName = gname
+		}
+	}
 
-    return variants, nil
+	return variants, nil
 }
