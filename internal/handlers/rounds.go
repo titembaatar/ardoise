@@ -64,6 +64,50 @@ func (h *Handler) CreateRound(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func (h *Handler) CreateRoundWithTab(w http.ResponseWriter, r *http.Request) {
+	var input struct {
+		TabName  string          `json:"tab_name"`
+		WaiterId int             `json:"waiter_id"`
+		Items    []db.RoundInput `json:"items"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		http.Error(w, "invalid request body", http.StatusBadRequest)
+		return
+	}
+
+	if input.WaiterId <= 0 {
+		http.Error(w, "invalid waiter_id", http.StatusBadRequest)
+		return
+	}
+
+	if len(input.Items) == 0 {
+		http.Error(w, "round must contain at least one item", http.StatusBadRequest)
+		return
+	}
+
+	tab, round, err := db.CreateTabWithRound(h.db, input.TabName, input.WaiterId, input.Items)
+	if err != nil {
+		slog.Error("failed to create tab with round", "error", err)
+		http.Error(w, "failed to create tab with round", http.StatusInternalServerError)
+		return
+	}
+
+	slog.Info("tab created with round", "tab_id", tab.Id, "round_id", round.Id, "sub_total", round.SubTotal)
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusCreated)
+	json.NewEncoder(w).Encode(tab)
+
+	if h.printer != nil {
+		waiter, err := db.GetWaiter(h.db, input.WaiterId)
+		if err != nil {
+			slog.Error("print: failed to fetch waiter", "error", err)
+			return
+		}
+
+		go h.printer.PrintRound(round, tab.Name, waiter.Name)
+	}
+}
+
 func (h *Handler) CancelRound(w http.ResponseWriter, r *http.Request) {
 	roundId, err := strconv.Atoi(r.PathValue("round_id"))
 	if err != nil {

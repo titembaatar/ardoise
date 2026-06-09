@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"ardoise/internal/db"
+	"ardoise/internal/models"
 )
 
 func (h *Handler) PageSetup(w http.ResponseWriter, r *http.Request) {
@@ -111,16 +112,26 @@ func (h *Handler) PageTab(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) PageNewRound(w http.ResponseWriter, r *http.Request) {
 	idStr := r.PathValue("id")
-	tabId, err := strconv.Atoi(idStr)
-	if err != nil {
-		http.Error(w, "identifiant invalide", http.StatusBadRequest)
-		return
-	}
+	tabName := r.URL.Query().Get("name")
+	var tab *models.Tab
+	var backURL string
+	if idStr != "" {
+		tabId, err := strconv.Atoi(idStr)
+		if err != nil {
+			http.Error(w, "identifiant invalide", http.StatusBadRequest)
+			return
+		}
 
-	tab, err := db.GetTab(h.db, tabId)
-	if err != nil {
-		http.Error(w, "ardoise introuvable", http.StatusNotFound)
-		return
+		t, err := db.GetTab(h.db, tabId)
+		if err != nil {
+			http.Error(w, "ardoise introuvable", http.StatusNotFound)
+			return
+		}
+
+		tab = &t
+		backURL = "/tabs/" + idStr
+	} else {
+		backURL = "/"
 	}
 
 	categories, err := db.GetCategories(h.db)
@@ -154,11 +165,16 @@ func (h *Handler) PageNewRound(w http.ResponseWriter, r *http.Request) {
 	}
 
 	activeWaiterId, _ := getWaiterIdFromCookie(r)
+	if activeWaiterId == 0 {
+		activeWaiterId, _ = strconv.Atoi(r.URL.Query().Get("waiter_id"))
+	}
+
 	h.render(w, "round.html", templateData{
 		Title:          "Nouvelle tournée",
-		BackURL:        "/tabs/" + idStr,
+		BackURL:        backURL,
 		WithBasket:     true,
 		Tab:            tab,
+		TabName:        tabName,
 		Categories:     categories,
 		SubCategories:  subCategories,
 		Waiters:        waiters,

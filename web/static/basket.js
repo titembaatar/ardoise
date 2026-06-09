@@ -99,8 +99,12 @@ function formatCents(cents) {
   return (cents / 100).toFixed(2) + ' €';
 }
 
-async function submitRound(tabId) {
+async function submitRound() {
+  const roundData = document.getElementById('round-data');
+  const tabId = parseInt(roundData.dataset.tabId);
+  const tabName = roundData.dataset.tabName;
   const waiterId = parseInt(document.getElementById('waiter-select').value);
+
   const items = Array.from(basket.values()).map(v => ({
     item_id: v.itemId,
     variant_id: v.variantId,
@@ -115,11 +119,17 @@ async function submitRound(tabId) {
   btn.disabled = true;
   btn.textContent = '…';
 
+  const isNewTab = tabId === 0;
+  const url = isNewTab ? '/api/rounds' : `/api/tabs/${tabId}/rounds`;
+  const body = isNewTab
+    ? JSON.stringify({ tab_name: tabName, waiter_id: waiterId, items })
+    : JSON.stringify({ waiter_id: waiterId, items });
+
   try {
-    const res = await fetch('/api/tabs/' + tabId + '/rounds', {
+    const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ waiter_id: waiterId, items }),
+      body,
     });
 
     if (res.ok) {

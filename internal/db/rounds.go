@@ -169,6 +169,176 @@ func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.R
 	}, nil
 }
 
+func CreateTabWithRound(db *sql.DB, tabName string, waiterId int, inputs []RoundInput) (models.Tab, models.Round, error) {
+	now := time.Now()
+
+	tx, err := db.Begin()
+	if err != nil {
+		return models.Tab{}, models.Round{}, fmt.Errorf("failed to begin transaction: %w", err)
+	}
+	defer tx.Rollback()
+
+	datePrefix := now.Format("060102")
+	var count int
+	err = tx.QueryRow(
+		`SELECT COUNT(*) FROM tabs WHERE display_id LIKE ?`,
+		datePrefix+"%",
+	).Scan(&count)
+	if err != nil {
+		return models.Tab{}, models.Round{}, fmt.Errorf("failed to count today's tabs: %w", err)
+	}
+
+	displayId := fmt.Sprintf("%s-%03d", datePrefix, count+1)
+	if tabName == "" {
+		tabName = displayId
+	}
+
+	result, err := tx.Exec(
+		`INSERT INTO tabs (display_id, name, waiter_id, status, opened_at, total)
+		VALUES (?, ?, ?, 'active', ?, 0)`,
+		displayId, tabName, waiterId, now,
+	)
+	if err != nil {
+		return models.Tab{}, models.Round{}, fmt.Errorf("failed to insert tab: %w", err)
+	}
+
+	tabId, err := result.LastInsertId()
+	if err != nil {
+		return models.Tab{}, models.Round{}, fmt.Errorf("failed to get tab id: %w", err)
+	}
+
+	tab := models.Tab{
+		Id:        int(tabId),
+		DisplayId: displayId,
+		Name:      tabName,
+		WaiterId:  waiterId,
+		Status:    "active",
+		OpenedAt:  now,
+		Total:     0,
+	}
+
+	var subTotal int
+	var roundItems []models.RoundItem
+	for _, input := range inputs {
+		var itemName string
+		var itemPrice int
+		err := tx.QueryRow(
+			`SELECT name, price FROM items WHERE id = ?`,
+			input.ItemId,
+		).Scan(&itemName, &itemPrice)
+		if err != nil {
+			return models.Tab{}, models.Round{}, fmt.Errorf("failed to fetch item %d: %w", input.ItemId, err)
+		}
+
+		var variantId *int
+		var variantName string
+		effectivePrice := itemPrice
+		if input.VariantId != nil {
+			var vName string
+			var vPrice sql.NullInt64
+			var vPriceMod sql.NullString
+			err := tx.QueryRow(
+				`SELECT name, price, price_mod FROM item_variants WHERE id = ? AND item_id = ?`,
+				input.VariantId, input.ItemId,
+			).Scan(&vName, &vPrice, &vPriceMod)
+			if err != nil {
+				return models.Tab{}, models.Round{}, fmt.Errorf("failed to fetch variant %d: %w", *input.VariantId, err)
+			}
+			variantId = input.VariantId
+			variantName = vName
+			effectivePrice = models.ComputePrice(itemPrice, scanNullInt(vPrice), scanNullString(vPriceMod))
+		}
+
+		lineTotal := effectivePrice * input.Quantity
+		roundItems = append(roundItems, models.RoundItem{
+			ItemId:      input.ItemId,
+			ItemName:    itemName,
+			VariantId:   variantId,
+			VariantName: variantName,
+			Price:       effectivePrice,
+			Quantity:    input.Quantity,
+			LineTotal:   lineTotal,
+			Note:        input.Note,
+		})
+		subTotal += lineTotal
+	}
+
+	result, err = tx.Exec(
+		`INSERT INTO rounds (tab_id, round_num, waiter_id, created_at, sub_total)
+		VALUES (?, 1, ?, ?, ?)`,
+		tabId, waiterId, now, subTotal,
+	)
+	if err != nil {
+		return models.Tab{}, models.Round{}, fmt.Errorf("failed to insert round: %w", err)
+	}
+
+	roundId, err := result.LastInsertId()
+	if err != nil {
+		return models.Tab{}, models.Round{}, fmt.Errorf("failed to get round id: %w", err)
+	}
+
+	for i, item := range roundItems {
+		var note *string
+		if item.Note != "" {
+			note = &item.Note
+		}
+		res, err := tx.Exec(
+			`INSERT INTO round_items
+			(round_id, item_id, item_name, variant_id, variant_name, price, quantity, line_total, note)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			roundId, item.ItemId, item.ItemName, item.VariantId, item.VariantName,
+			item.Price, item.Quantity, item.LineTotal, note,
+		)
+		if err != nil {
+			return models.Tab{}, models.Round{}, fmt.Errorf("failed to insert round item: %w", err)
+		}
+
+		roundItemId, _ := res.LastInsertId()
+		roundItems[i].Id = int(roundItemId)
+		roundItems[i].RoundId = int(roundId)
+
+		for _, addon := range inputs[i].Addons {
+			if addon.Name == "" || addon.Quantity <= 0 {
+				continue
+			}
+			_, err = tx.Exec(
+				`INSERT INTO round_item_addons (round_item_id, addon_name, quantity)
+				VALUES (?, ?, ?)`,
+				int(roundItemId), addon.Name, addon.Quantity,
+			)
+			if err != nil {
+				return models.Tab{}, models.Round{}, fmt.Errorf("failed to insert addon: %w", err)
+			}
+		}
+	}
+
+	_, err = tx.Exec(
+		`UPDATE tabs SET total = total + ? WHERE id = ?`,
+		subTotal, tabId,
+	)
+	if err != nil {
+		return models.Tab{}, models.Round{}, fmt.Errorf("failed to update tab total: %w", err)
+	}
+
+	if err := tx.Commit(); err != nil {
+		return models.Tab{}, models.Round{}, fmt.Errorf("failed to commit transaction: %w", err)
+	}
+
+	tab.Total = subTotal
+	round := models.Round{
+		Id:        int(roundId),
+		TabId:     int(tabId),
+		RoundNum:  1,
+		WaiterId:  waiterId,
+		Status:    "active",
+		CreatedAt: now,
+		Items:     roundItems,
+		SubTotal:  subTotal,
+	}
+
+	return tab, round, nil
+}
+
 func CancelRound(db *sql.DB, roundId int) error {
 	tx, err := db.Begin()
 	if err != nil {

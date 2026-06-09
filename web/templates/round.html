@@ -26,14 +26,18 @@
     {{template "items-fragment" .}}
 </div>
 
-<div id="round-data" data-tab-id="{{.Tab.Id}}"></div>
+<div id="round-data"
+    data-tab-id="{{if .Tab}}{{.Tab.Id}}{{else}}0{{end}}"
+    data-tab-name="{{if .Tab}}{{.Tab.Name}}{{else}}{{.TabName}}{{end}}"
+    data-waiter-id="{{.ActiveWaiterId}}">
+</div>
 
 <div class="basket-bar" id="basket-bar">
     <div class="basket-summary">
         <span id="basket-count">0 article</span>
         <span class="basket-total" id="basket-total">0.00 €</span>
     </div>
-    <button class="btn-send" id="btn-send" onclick="submitRound({{.Tab.Id}})" disabled>
+    <button class="btn-send" id="btn-send" onclick="submitRound()" disabled>
         Envoyer ↑
     </button>
 </div>

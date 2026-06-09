@@ -23,14 +23,14 @@
 <div class="modal-backdrop" id="modal-new-tab">
     <div class="modal">
         <div class="modal-title">Nouvelle ardoise</div>
-        <form method="POST" action="/api/tabs">
+        <form onsubmit="openRoundPicker(event)">
             <div class="field">
                 <label>Nom de l'ardoise</label>
-                <input type="text" name="name" autocomplete="off">
+                <input type="text" id="new-tab-name" autocomplete="off" placeholder="optionnel">
             </div>
             <div class="field">
                 <label>Serveur</label>
-                <select name="waiter_id" required>
+                <select id="new-tab-waiter" required>
                     <option value="">choisir</option>
                     {{range .Waiters}}
                     <option value="{{.Id}}" {{if eq .Id $.ActiveWaiterId}}selected{{end}}>{{.Name}}</option>
@@ -54,6 +54,16 @@
 
     function closeModal(id) {
         document.getElementById(id).classList.remove('open');
+    }
+
+    function openRoundPicker(e) {
+        e.preventDefault();
+        const waiterId = document.getElementById('new-tab-waiter').value;
+        if (!waiterId) return;
+        const name = document.getElementById('new-tab-name').value.trim();
+        const params = new URLSearchParams({ waiter_id: waiterId });
+        if (name) params.set('name', name);
+        window.location.href = '/rounds/new?' + params.toString();
     }
 
     function showToast(msg) {

@@ -42,6 +42,7 @@ func (h *Handler) registerPageRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /history/tabs/{id}", h.PageHistoryTab)
 	mux.HandleFunc("GET /tabs/{id}", h.PageTab)
 	mux.HandleFunc("GET /tabs/{id}/rounds/new", h.PageNewRound)
+	mux.HandleFunc("GET /rounds/new", h.PageNewRound)
 	mux.HandleFunc("GET /fragments/items", h.FragmentItems)
 	mux.HandleFunc("GET /fragments/items/filter", h.FragmentItemsFiltered)
 	mux.HandleFunc("POST /setup", h.PostSetup)
@@ -56,6 +57,7 @@ func (h *Handler) registerTabRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PATCH /api/tabs/{id}/close", h.CloseTab)
 
 	mux.HandleFunc("POST /api/tabs/{id}/rounds", h.CreateRound)
+	mux.HandleFunc("POST /api/rounds", h.CreateRoundWithTab)
 	mux.HandleFunc("DELETE /api/tabs/{id}/rounds/{round_id}", h.CancelRound)
 	mux.HandleFunc("PATCH /api/tabs/{id}/rounds/{round_id}/close", h.CloseRound)
 

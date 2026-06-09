@@ -16,6 +16,7 @@ type templateData struct {
 	BackURL           string
 	Tabs              any
 	Tab               any
+	TabName           string
 	Waiters           any
 	Categories        any
 	SubCategories     any
