@@ -60,6 +60,7 @@
 .dimmed           { opacity: 0.5; }
 .letter-spacing   { letter-spacing: 0.08em; }
 .slim             { padding: 0 var(--space-3); }
+.min-h-base       { min-height: var(--size-base); }
 
 .divider {
   height: 1px;

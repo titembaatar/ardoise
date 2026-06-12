@@ -80,6 +80,13 @@
   align-self: stretch;
 }
 
+.btn--ghost {
+  --btn-bg: rgba(0,0,0,0);
+  --btn-color: rgba(0,0,0,0);
+  --btn-border: 1px solid rgba(0,0,0,0);
+  --btn-icon-clr: rgba(0,0,0,0);
+}
+
 .fab {
   --btn-bg:        var(--clr-accent);
   --btn-border:    var(--clr-accent);
