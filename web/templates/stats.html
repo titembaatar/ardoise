@@ -11,7 +11,7 @@
 <button class="btn btn--lg w-full mb-4"
     hx-post="/api/stats/print?period={{.ActivePeriod}}"
     hx-swap="none"
-    hx-on::after-request="showToast('Impression envoyée ✓')">
+    hx-on::after-request="showToast('Impression envoyée')">
     <i class="ph ph-printer"></i> Imprimer le récap
 </button>
 {{end}}

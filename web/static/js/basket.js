@@ -115,7 +115,7 @@ async function submitRound() {
       body,
     });
     if (res.ok) {
-      sessionStorage.setItem('toast', 'Tournée envoyée ✓');
+      sessionStorage.setItem('toast', 'Tournée envoyée');
       window.location.href = '/';
     } else {
       alert('Erreur lors de l\'envoi. Réessayez.');
