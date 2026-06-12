@@ -8,7 +8,7 @@
         toggleHidden(document.getElementById('round-icon-down-{{.Id}}'));
         toggleHidden(document.getElementById('round-icon-up-{{.Id}}'))">
         <span class="text-mono text-sm text-dim uppercase flex-1">
-            Tournée #{{.RoundNum}} · {{formatTime .CreatedAt}}
+            #{{.RoundNum}} · {{formatTime .CreatedAt}}
         </span>
         {{if eq .Status "paid"}}<span class="pill pill--success">Payé</span>{{end}}
         <span class="text-mono text-sm {{if eq .Status "paid"}}text-dim{{else}}text-accent{{end}}">

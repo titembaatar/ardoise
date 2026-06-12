@@ -2,9 +2,9 @@
 
 {{define "content"}}
 <div class="flex gap-2 scroll-h mb-4">
-    <a class="btn {{if eq .ActivePeriod "day"}}active{{end}}" href="/stats?period=day">Aujourd'hui</a>
-    <a class="btn {{if eq .ActivePeriod "week"}}active{{end}}" href="/stats?period=week">Cette semaine</a>
-    <a class="btn {{if eq .ActivePeriod "month"}}active{{end}}" href="/stats?period=month">Ce mois</a>
+    <a class="btn {{if eq .ActivePeriod "day"}}btn--primary{{end}} flex-1" href="/stats?period=day">Journalier</a>
+    <a class="btn {{if eq .ActivePeriod "week"}}btn--primary{{end}} flex-1" href="/stats?period=week">Hebdo</a>
+    <a class="btn {{if eq .ActivePeriod "month"}}btn--primary{{end}} flex-1" href="/stats?period=month">Mensuel</a>
 </div>
 
 {{if .HasPrinter}}
