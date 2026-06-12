@@ -1,96 +1,81 @@
 {{template "base.html" .}}
 
 {{define "content"}}
-<div class="cat-bar">
-    <a class="cat-btn {{if eq .ActivePeriod "day"}}active{{end}}"
-        href="/stats?period=day">Aujourd'hui</a>
-    <a class="cat-btn {{if eq .ActivePeriod "week"}}active{{end}}"
-        href="/stats?period=week">Cette semaine</a>
-    <a class="cat-btn {{if eq .ActivePeriod "month"}}active{{end}}"
-        href="/stats?period=month">Ce mois</a>
+<div class="flex gap-2 scroll-h mb-4">
+    <a class="btn {{if eq .ActivePeriod "day"}}active{{end}}" href="/stats?period=day">Aujourd'hui</a>
+    <a class="btn {{if eq .ActivePeriod "week"}}active{{end}}" href="/stats?period=week">Cette semaine</a>
+    <a class="btn {{if eq .ActivePeriod "month"}}active{{end}}" href="/stats?period=month">Ce mois</a>
 </div>
 
 {{if .HasPrinter}}
-<button class="btn btn-ghost"
-    style="width:100%;margin-bottom:16px;"
+<button class="btn btn--lg w-full mb-4"
     hx-post="/api/stats/print?period={{.ActivePeriod}}"
     hx-swap="none"
     hx-on::after-request="showToast('Impression envoyée ✓')">
     <i class="ph ph-printer"></i> Imprimer le récap
 </button>
-
-<script>
-    function showToast(msg) {
-        const t = document.createElement('div');
-        t.className = 'toast';
-        t.textContent = msg;
-        document.body.appendChild(t);
-        requestAnimationFrame(() => t.classList.add('show'));
-        setTimeout(() => {
-            t.classList.remove('show');
-            setTimeout(() => t.remove(), 300);
-        }, 1400);
-    }
-</script>
 {{end}}
 
 {{if .Stats}}
-
-<div class="card" style="margin-bottom:16px;">
-    <div>
-        <div class="card-meta">Chiffre d'affaires</div>
-        <div class="tab-header-name">{{formatPrice .Stats.TotalRevenue}}</div>
-    </div>
+<div class="card flex justify-between items-center mb-4">
+    <span class="text-dim text-sm uppercase">Chiffre d'affaires</span>
+    <span class="card__total">{{formatPrice .Stats.TotalRevenue}}</span>
 </div>
 
 {{if .Stats.TopByQty}}
-<div class="round-block" style="margin-bottom:16px;">
-    <div class="round-header">
-        <span class="round-label">Top 3 - Quantité</span>
+<div class="card flex flex-col mb-4">
+    <div class="flex items-center">
+        <span class="text-mono text-sm text-dim uppercase">Top 3 - Quantité</span>
     </div>
-    {{range $i, $s := .Stats.TopByQty}}
-    <div class="round-item">
-        <span class="round-item-qty">{{inc $i}}.</span>
-        <span class="round-item-name">{{$s.Name}}</span>
-        <span class="round-item-price text-dim">{{$s.Quantity}} vendus</span>
+    <div class="list list--slim">
+        {{range $i, $s := .Stats.TopByQty}}
+        <div class="list__item">
+            <span class="list__label">{{inc $i}}.</span>
+            <span class="list__name">{{$s.Name}}</span>
+            <span class="list__value">{{$s.Quantity}} vendus</span>
+        </div>
+        {{end}}
     </div>
-    {{end}}
 </div>
 {{end}}
 
 {{if .Stats.TopByRevenue}}
-<div class="round-block" style="margin-bottom:16px;">
-    <div class="round-header">
-        <span class="round-label">Top 3 - Chiffre d'affaires</span>
+<div class="card flex flex-col mb-4">
+    <div class="flex items-center">
+        <span class="text-mono text-sm text-dim uppercase">Top 3 - Chiffre d'affaires</span>
     </div>
-    {{range $i, $s := .Stats.TopByRevenue}}
-    <div class="round-item">
-        <span class="round-item-qty">{{inc $i}}.</span>
-        <span class="round-item-name">{{$s.Name}}</span>
-        <span class="round-item-price">{{formatPrice $s.Revenue}}</span>
+    <div class="list list--slim">
+        {{range $i, $s := .Stats.TopByRevenue}}
+        <div class="list__item">
+            <span class="list__label">{{inc $i}}.</span>
+            <span class="list__name">{{$s.Name}}</span>
+            <span class="list__total">{{formatPrice $s.Revenue}}</span>
+        </div>
+        {{end}}
     </div>
-    {{end}}
 </div>
 {{end}}
 
 {{if .Stats.ByCategory}}
-<div class="round-block" style="margin-bottom:16px;">
-    <div class="round-header">
-        <span class="round-label">Par catégorie</span>
+<div class="card flex flex-col mb-4">
+    <div class="flex items-center">
+        <span class="text-mono text-sm text-dim uppercase">Par catégorie</span>
     </div>
-    {{range $i, $s := .Stats.ByCategory}}
-    <div class="round-item">
-        <span class="round-item-qty">{{inc $i}}.</span>
-        <span class="round-item-name">{{$s.Name}}</span>
-        <span class="round-item-price">{{formatPrice $s.Revenue}}</span>
+    <div class="list list--slim">
+        {{range $i, $s := .Stats.ByCategory}}
+        <div class="list__item">
+            <span class="list__label">{{inc $i}}.</span>
+            <span class="list__name">{{$s.Name}}</span>
+            <span class="list__total">{{formatPrice $s.Revenue}}</span>
+        </div>
+        {{end}}
     </div>
-    {{end}}
 </div>
 {{end}}
 
-{{if .Stats.TotalRevenue | eq 0}}
+{{if eq .Stats.TotalRevenue 0}}
 <div class="empty">
-    <div class="empty-icon"><i class="ph ph-chart-bar"></i></div>
+    <div class="empty__icon"><i class="ph ph-chart-bar"></i></div>
     Aucune donnée pour cette période
 </div>
 {{end}}

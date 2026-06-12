@@ -43,19 +43,16 @@ func getPeriod(key string) statsPeriod {
 }
 
 func parsePriceFields(r *http.Request) (*int, *string) {
-	var price *int
-	var priceMod *string
-	if v := r.FormValue("price_mod"); v != "" {
-		priceMod = &v
-		return nil, priceMod
+	v := r.FormValue("price")
+	if v == "" {
+		return nil, nil
 	}
-
-	if v := r.FormValue("price"); v != "" {
-		p, err := strconv.Atoi(v)
-		if err == nil && p >= 0 {
-			price = &p
-		}
+	if v[0] == '+' || v[0] == '-' || v[0] == '*' {
+		return nil, &v
 	}
-
-	return price, nil
+	p, err := strconv.Atoi(v)
+	if err == nil && p >= 0 {
+		return &p, nil
+	}
+	return nil, nil
 }

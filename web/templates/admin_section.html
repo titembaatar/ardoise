@@ -1,0 +1,10 @@
+{{define "admin_section.html"}}
+{{template "base.html" .}}
+{{end}}
+
+{{define "content"}}
+<div id="admin-content"
+    hx-get="{{.FragmentURL}}"
+    hx-trigger="load">
+</div>
+{{end}}

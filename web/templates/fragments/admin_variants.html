@@ -1,142 +1,138 @@
 {{define "admin-variant-groups"}}
-<div class="collapsible">
-    <button class="collapsible-toggle" onclick="toggleCollapsible(this)">
-        <span>+ Nouveau groupe de variantes</span>
-        <i class="ph ph-caret-down collapsible-icon"></i>
+<form class="flex gap-2"
+    hx-post="/api/admin/variant-groups"
+    hx-swap="none"
+    hx-on::after-request="if(event.detail.successful){
+    this.reset(); htmx.ajax('GET', '/fragments/admin/variant-groups', {target:'#admin-content', swap:'innerHTML'});
+    }">
+    <input type="text" name="name" placeholder="Nouveau groupe de variants" class="input flex-1" required>
+    <button type="submit" class="btn btn--primary btn--stretch">
+        <i class="ph ph-plus"></i>
     </button>
-    <div class="collapsible-body">
-        <form hx-post="/api/admin/variant-groups"
-            hx-swap="none"
-            hx-on::after-request="if(event.detail.successful){refreshVG();}"
-            class="form-row">
-            <input type="text" name="name" placeholder="ex: Tailles, Formats…"
-            class="field-inline" required>
-            <button type="submit" class="btn btn-primary" style="width:auto;padding:0 20px;">
-                <i class="ph ph-plus"></i>
-            </button>
-        </form>
-    </div>
-</div>
+</form>
 
-<div class="card-list" id="vg-list">
+<div class="divider"></div>
+
+<div class="flex flex-col gap-2">
     {{range .VariantGroups}}
     {{$group := .}}
-    <div class="card admin-item-card" id="vg-{{$group.Id}}">
-        <div class="item-view">
-            <div class="card-name">{{$group.Name}}</div>
-            <div style="display:flex;gap:8px;">
-                <button class="btn-icon" onclick="toggleVGEdit({{$group.Id}})">
+    {{$open := eq $group.Id $.ActiveVariantGroupId}}
+    <div class="card flex-col" id="vg-{{$group.Id}}">
+
+        <div class="flex items-center gap-2 cursor-pointer"
+            id="vg-view-{{$group.Id}}"
+            onclick="toggleHidden(document.getElementById('vgi-section-{{$group.Id}}'));
+            toggleHidden(document.getElementById('vg-caret-down-{{$group.Id}}'));
+            toggleHidden(document.getElementById('vg-caret-up-{{$group.Id}}'))">
+            <i class="ph ph-caret-down text-dim {{if $open}}hidden{{end}}" id="vg-caret-down-{{$group.Id}}"></i>
+            <i class="ph ph-caret-up text-dim {{if not $open}}hidden{{end}}" id="vg-caret-up-{{$group.Id}}"></i>
+            <span class="card__name flex-1">{{$group.Name}}</span>
+            <div class="flex gap-2" onclick="event.stopPropagation()">
+                <button class="btn btn--icon btn--sm"
+                    onclick="toggleHidden(document.getElementById('vg-view-{{$group.Id}}'));
+                    toggleHidden(document.getElementById('vg-edit-{{$group.Id}}'))">
                     <i class="ph ph-pencil-simple"></i>
                 </button>
-                <button class="btn-icon danger"
+                <button class="btn btn--icon btn--sm btn--danger"
                     hx-delete="/api/admin/variant-groups/{{$group.Id}}"
                     hx-confirm="Supprimer {{$group.Name}} et toutes ses variantes ?"
                     hx-swap="none"
-                    hx-on::after-request="refreshVG()">
+                    hx-on::after-request="if(event.detail.successful){
+                    htmx.ajax('GET', '/fragments/admin/variant-groups', {target:'#admin-content', swap:'innerHTML'});
+                    }">
                     <i class="ph ph-trash"></i>
                 </button>
             </div>
         </div>
-        <div class="item-edit" id="vg-edit-{{$group.Id}}" style="display:none;width:100%;">
-            <form style="display:flex;gap:8px;padding-top:10px;"
+
+        <div class="hidden mt-2" id="vg-edit-{{$group.Id}}">
+            <form class="flex gap-2"
                 hx-patch="/api/admin/variant-groups/{{$group.Id}}"
                 hx-swap="none"
-                hx-on::after-request="if(event.detail.successful){refreshVG();}">
-                <input type="text" name="name" value="{{$group.Name}}"
-                class="field-inline" style="height:38px;" required>
-                <button type="submit" class="btn btn-primary btn-sm"><i class="ph ph-check"></i></button>
-                <button type="button" class="btn-icon" onclick="toggleVGEdit({{$group.Id}})"><i class="ph ph-x"></i></button>
+                hx-on::after-request="if(event.detail.successful){
+                toggleHidden(document.getElementById('vg-view-{{$group.Id}}'));
+                toggleHidden(document.getElementById('vg-edit-{{$group.Id}}'));
+                htmx.ajax('GET', '/fragments/admin/variant-groups?variant_group_id={{$group.Id}}', {target:'#admin-content', swap:'innerHTML'});
+                }">
+                <input type="text" name="name" value="{{$group.Name}}" class="input flex-1" required>
+                <button type="submit" class="btn btn--primary btn--stretch"><i class="ph ph-check"></i></button>
+                <button type="button" class="btn btn--stretch"
+                    onclick="toggleHidden(document.getElementById('vg-view-{{$group.Id}}'));
+                    toggleHidden(document.getElementById('vg-edit-{{$group.Id}}'))">
+                    <i class="ph ph-x"></i>
+                </button>
             </form>
         </div>
 
-        <div class="variant-list" style="margin-top:8px;">
+        <div id="vgi-section-{{$group.Id}}"
+            class="{{if not $open}}hidden {{end}}pl-4 bl-2 mt-2 flex flex-col gap-2"
+            onclick="event.stopPropagation()">
+
+            <form class="flex gap-2"
+                hx-post="/api/admin/variant-groups/{{$group.Id}}/items"
+                hx-swap="none"
+                hx-on::after-request="if(event.detail.successful){
+                this.reset();
+                htmx.ajax('GET', '/fragments/admin/variant-groups?variant_group_id={{$group.Id}}', {target:'#admin-content', swap:'innerHTML'});
+                }">
+                <input type="text" name="name" placeholder="Nom (ex: 33cl)" class="input flex-1" required>
+                <input type="text" name="price" placeholder="350 ou +100 ou *2" class="input flex-1">
+                <button type="submit" class="btn btn--primary btn--stretch"><i class="ph ph-plus"></i></button>
+            </form>
+
             {{range $group.Items}}
             {{$item := .}}
-            <div class="variant-row" id="vgi-row-{{$item.Id}}">
-                <div class="variant-display" id="vgi-display-{{$item.Id}}" style="display:flex;align-items:center;gap:8px;padding:4px 0;">
-                    <span class="text-dim" style="font-size:0.85rem;flex:1;">
+            <div id="vgi-{{$item.Id}}">
+                <div class="flex items-center gap-2" id="vgi-view-{{$item.Id}}">
+                    <span class="flex-1 text-dim">
                         {{$item.Name}}
-                        {{if $item.Price}}· {{formatPrice $item.Price}}{{end}}
-                        {{if $item.PriceMod}}<span class="text-mono" style="font-size:0.75rem;">{{$item.PriceMod}}</span>{{end}}
+                        {{if $item.Price}}<span class="text-mono text-sm">· {{formatPrice $item.Price}}</span>{{end}}
+                        {{if $item.PriceMod}}<span class="text-mono text-sm">{{$item.PriceMod}}</span>{{end}}
                     </span>
-                    <button class="btn-icon-sm" onclick="toggleVGIEdit({{$item.Id}})">
+                    <button class="btn btn--icon btn--sm"
+                        onclick="toggleHidden(document.getElementById('vgi-view-{{$item.Id}}'));
+                        toggleHidden(document.getElementById('vgi-edit-{{$item.Id}}'))">
                         <i class="ph ph-pencil-simple"></i>
                     </button>
-                    <button class="btn-icon-sm danger"
+                    <button class="btn btn--icon btn--sm btn--danger"
                         hx-delete="/api/admin/variant-groups/{{$group.Id}}/items/{{$item.Id}}"
                         hx-confirm="Supprimer {{$item.Name}} ?"
                         hx-swap="none"
-                        hx-on::after-request="refreshVG()">
+                        hx-on::after-request="if(event.detail.successful){
+                        htmx.ajax('GET', '/fragments/admin/variant-groups?variant_group_id={{$group.Id}}', {target:'#admin-content', swap:'innerHTML'});
+                        }">
                         <i class="ph ph-trash"></i>
                     </button>
                 </div>
-                <div class="variant-edit" id="vgi-edit-{{$item.Id}}" style="display:none;">
-                    <form style="display:flex;gap:8px;padding:4px 0;"
+                <div class="hidden mt-2" id="vgi-edit-{{$item.Id}}">
+                    <form class="flex gap-2"
                         hx-patch="/api/admin/variant-groups/{{$group.Id}}/items/{{$item.Id}}"
                         hx-swap="none"
-                        hx-on::after-request="if(event.detail.successful){refreshVG();}">
-                        <input type="text" name="name" value="{{$item.Name}}"
-                        class="field-inline" style="height:34px;font-size:0.85rem;" required>
-                        <input type="number" name="price" value="{{if $item.Price}}{{$item.Price}}{{end}}"
-                        placeholder="Prix fixe"
-                        class="field-inline" style="height:34px;font-size:0.85rem;max-width:100px;">
-                        <input type="text" name="price_mod" value="{{if $item.PriceMod}}{{$item.PriceMod}}{{end}}"
-                        placeholder="+100 ou *2"
-                        class="field-inline" style="height:34px;font-size:0.85rem;max-width:90px;">
-                        <button type="submit" class="btn btn-primary btn-sm"><i class="ph ph-check"></i></button>
-                        <button type="button" class="btn-icon-sm" onclick="toggleVGIEdit({{$item.Id}})"><i class="ph ph-x"></i></button>
+                        hx-on::after-request="if(event.detail.successful){
+                        toggleHidden(document.getElementById('vgi-view-{{$item.Id}}'));
+                        toggleHidden(document.getElementById('vgi-edit-{{$item.Id}}'));
+                        htmx.ajax('GET', '/fragments/admin/variant-groups?variant_group_id={{$group.Id}}', {target:'#admin-content', swap:'innerHTML'});
+                        }">
+                        <input type="text" name="name" value="{{$item.Name}}" class="input flex-1" required>
+                        <input type="text" name="price" value="{{if $item.PriceMod}}{{$item.PriceMod}}{{else if $item.Price}}{{$item.Price}}{{end}}" placeholder="350 ou +100 ou *2" class="input flex-1">
+                        <button type="submit" class="btn btn--primary btn--stretch"><i class="ph ph-check"></i></button>
+                        <button type="button" class="btn btn--stretch"
+                            onclick="toggleHidden(document.getElementById('vgi-view-{{$item.Id}}')); toggleHidden(document.getElementById('vgi-edit-{{$item.Id}}'))">
+                            <i class="ph ph-x"></i>
+                        </button>
                     </form>
                 </div>
             </div>
             {{end}}
         </div>
-
-        <form style="display:flex;gap:8px;margin-top:8px;"
-            hx-post="/api/admin/variant-groups/{{$group.Id}}/items"
-            hx-swap="none"
-            hx-on::after-request="if(event.detail.successful){refreshVG();}">
-            <input type="text" name="name" placeholder="Nom (ex: 33cl)"
-            class="field-inline" style="height:34px;font-size:0.85rem;" required>
-            <input type="number" name="price" placeholder="Prix fixe"
-            class="field-inline" style="height:34px;font-size:0.85rem;max-width:100px;">
-            <input type="text" name="price_mod" placeholder="+100"
-            class="field-inline" style="height:34px;font-size:0.85rem;max-width:80px;">
-            <button type="submit" class="btn btn-primary btn-sm"><i class="ph ph-plus"></i></button>
-        </form>
     </div>
     {{end}}
+
     {{if not .VariantGroups}}
     <div class="empty">
-        <div class="empty-icon"><i class="ph ph-rows"></i></div>
-        Aucun groupe de variantes
+        <div class="empty__icon"><i class="ph ph-rows"></i></div>
+        Aucun groupe de variants
     </div>
     {{end}}
 </div>
-
-<script>
-    function refreshVG() {
-        htmx.ajax('GET', '/fragments/admin/variant-groups', {target: '#admin-content', swap: 'innerHTML'});
-    }
-    function toggleVGEdit(id) {
-        const card = document.getElementById('vg-' + id);
-        const view = card.querySelector('.item-view');
-        const edit = document.getElementById('vg-edit-' + id);
-        const isEditing = edit.style.display !== 'none';
-        view.style.display = isEditing ? 'flex' : 'none';
-        edit.style.display = isEditing ? 'none' : 'block';
-    }
-    function toggleVGIEdit(id) {
-        const display = document.getElementById('vgi-display-' + id);
-        const edit = document.getElementById('vgi-edit-' + id);
-        const isEditing = edit.style.display !== 'none';
-        display.style.display = isEditing ? 'flex' : 'none';
-        edit.style.display = isEditing ? 'none' : 'block';
-    }
-    function toggleCollapsible(btn) {
-        const body = btn.nextElementSibling;
-        const icon = btn.querySelector('.collapsible-icon');
-        const isOpen = body.classList.toggle('open');
-        icon.className = isOpen ? 'ph ph-caret-up collapsible-icon' : 'ph ph-caret-down collapsible-icon';
-    }
-</script>
 {{end}}

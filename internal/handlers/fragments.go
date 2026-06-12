@@ -9,15 +9,27 @@ import (
 	"ardoise/internal/models"
 )
 
-func (h *Handler) FragmentItems(w http.ResponseWriter, r *http.Request) {
-	catIdStr := r.URL.Query().Get("category_id")
-	catId, err := strconv.Atoi(catIdStr)
+func (h *Handler) FragmentPicker(w http.ResponseWriter, r *http.Request) {
+	catId, err := strconv.Atoi(r.URL.Query().Get("cat_id"))
 	if err != nil {
-		http.Error(w, "identifiant invalide", http.StatusBadRequest)
+		http.Error(w, "cat ID invalid", http.StatusBadRequest)
 		return
 	}
 
-	items, err := db.GetItems(h.db, &catId, nil, false, h.getSortAlpha(r))
+	var subCatId *int
+	if v := r.URL.Query().Get("sub_cat_id"); v != "" {
+		id, err := strconv.Atoi(v)
+		if err == nil {
+			subCatId = &id
+		}
+	}
+
+	var activeSubCatId int
+	if subCatId != nil {
+		activeSubCatId = *subCatId
+	}
+
+	categories, err := db.GetCategories(h.db)
 	if err != nil {
 		http.Error(w, "erreur serveur", http.StatusInternalServerError)
 		return
@@ -29,38 +41,7 @@ func (h *Handler) FragmentItems(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	t, err := baseTmpl.Clone()
-	if err != nil {
-		http.Error(w, "template error: "+err.Error(), http.StatusInternalServerError)
-		return
-	}
-
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := t.ExecuteTemplate(w, "items-fragment", templateData{
-		Items:         items,
-		SubCategories: subCategories,
-		ActiveCatId:   catId,
-	}); err != nil {
-		slog.Error("template error: ", "error", err)
-	}
-}
-
-func (h *Handler) FragmentItemsFiltered(w http.ResponseWriter, r *http.Request) {
-	catIdStr := r.URL.Query().Get("category_id")
-	subCatIdStr := r.URL.Query().Get("sub_cat_id")
-	catId, err := strconv.Atoi(catIdStr)
-	if err != nil {
-		http.Error(w, "identifiant invalide", http.StatusBadRequest)
-		return
-	}
-
-	subCatId, err := strconv.Atoi(subCatIdStr)
-	if err != nil {
-		http.Error(w, "identifiant invalide", http.StatusBadRequest)
-		return
-	}
-
-	items, err := db.GetItems(h.db, &catId, &subCatId, false, h.getSortAlpha(r))
+	items, err := db.GetItems(h.db, &catId, subCatId, false, h.getSortAlpha(r))
 	if err != nil {
 		http.Error(w, "erreur serveur", http.StatusInternalServerError)
 		return
@@ -73,10 +54,14 @@ func (h *Handler) FragmentItemsFiltered(w http.ResponseWriter, r *http.Request) 
 	}
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := t.ExecuteTemplate(w, "items-only", templateData{
-		Items: items,
+	if err := t.ExecuteTemplate(w, "picker-fragment", templateData{
+		ActiveCatId:    catId,
+		ActiveSubCatId: activeSubCatId,
+		Categories:     categories,
+		SubCategories:  subCategories,
+		Items:          items,
 	}); err != nil {
-		slog.Error("template error", "error", err)
+		slog.Error("template error: ", "error", err)
 	}
 }
 
@@ -101,6 +86,8 @@ func (h *Handler) FragmentAdminWaiters(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) FragmentAdminCategories(w http.ResponseWriter, r *http.Request) {
+	activeCatId, _ := strconv.Atoi(r.URL.Query().Get("cat_id"))
+
 	categories, err := db.GetCategories(h.db)
 	if err != nil {
 		slog.Error("failed to fetch categories", "error", err)
@@ -140,6 +127,7 @@ func (h *Handler) FragmentAdminCategories(w http.ResponseWriter, r *http.Request
 		SubCategories:     subCategories,
 		AddonGroups:       addonGroups,
 		SubCatAddonGroups: subCatAddonGroups,
+		ActiveCatId:       activeCatId,
 	}); err != nil {
 		slog.Error("template error", "template", "admin-categories", "error", err)
 	}
@@ -210,6 +198,8 @@ func (h *Handler) FragmentAdminItems(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) FragmentAdminVariantGroups(w http.ResponseWriter, r *http.Request) {
+	activeVariantGroupId, _ := strconv.Atoi(r.URL.Query().Get("variant_group_id"))
+
 	variantGroups, err := db.GetVariantGroups(h.db)
 	if err != nil {
 		slog.Error("failed to fetch variant groups", "error", err)
@@ -225,13 +215,16 @@ func (h *Handler) FragmentAdminVariantGroups(w http.ResponseWriter, r *http.Requ
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := t.ExecuteTemplate(w, "admin-variant-groups", templateData{
-		VariantGroups: variantGroups,
+		VariantGroups:        variantGroups,
+		ActiveVariantGroupId: activeVariantGroupId,
 	}); err != nil {
 		slog.Error("template error", "template", "admin-variant-groups", "error", err)
 	}
 }
 
 func (h *Handler) FragmentAdminAddonGroups(w http.ResponseWriter, r *http.Request) {
+	activeAddonGroupId, _ := strconv.Atoi(r.URL.Query().Get("addon_group_id"))
+
 	addonGroups, err := db.GetAddonGroups(h.db)
 	if err != nil {
 		slog.Error("failed to fetch addon groups", "error", err)
@@ -247,7 +240,8 @@ func (h *Handler) FragmentAdminAddonGroups(w http.ResponseWriter, r *http.Reques
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := t.ExecuteTemplate(w, "admin-addon-groups", templateData{
-		AddonGroups: addonGroups,
+		AddonGroups:        addonGroups,
+		ActiveAddonGroupId: activeAddonGroupId,
 	}); err != nil {
 		slog.Error("template error", "template", "admin-addon-groups", "error", err)
 	}
@@ -354,5 +348,30 @@ func (h *Handler) FragmentAdminCSV(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := t.ExecuteTemplate(w, "admin-csv", templateData{}); err != nil {
 		slog.Error("template error", "template", "admin-csv", "error", err)
+	}
+}
+
+func (h *Handler) FragmentHistoryTabRounds(w http.ResponseWriter, r *http.Request) {
+	tabId, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "invalid tab id", http.StatusBadRequest)
+		return
+	}
+
+	tab, err := db.GetTab(h.db, tabId)
+	if err != nil {
+		http.Error(w, "tab not found", http.StatusNotFound)
+		return
+	}
+
+	t, err := baseTmpl.Clone()
+	if err != nil {
+		http.Error(w, "template error", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	if err := t.ExecuteTemplate(w, "history-tab-rounds", tab); err != nil {
+		slog.Error("template error", "template", "history-tab-rounds", "error", err)
 	}
 }

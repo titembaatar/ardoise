@@ -51,9 +51,76 @@ func (h *Handler) PostSetup(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) PageAdmin(w http.ResponseWriter, r *http.Request) {
 	h.render(w, "admin.html", templateData{
-		Title:   "Admin",
-		BackURL: "/",
-		IsAdmin: true,
+		Title:     "Admin",
+		ShowNav:   true,
+		ActiveNav: "admin",
+		IsAdmin:   true,
+	})
+}
+
+func (h *Handler) PageAdminWaiters(w http.ResponseWriter, r *http.Request) {
+	h.render(w, "admin_section.html", templateData{
+		Title:       "Serveurs",
+		BackURL:     "/admin",
+		IsAdmin:     true,
+		FragmentURL: "/fragments/admin/waiters",
+		ShowNav:     true,
+		ActiveNav:   "admin",
+	})
+}
+
+func (h *Handler) PageAdminCategories(w http.ResponseWriter, r *http.Request) {
+	h.render(w, "admin_section.html", templateData{
+		Title:       "Catégories",
+		BackURL:     "/admin",
+		IsAdmin:     true,
+		FragmentURL: "/fragments/admin/categories",
+		ShowNav:     true,
+		ActiveNav:   "admin",
+	})
+}
+
+func (h *Handler) PageAdminItems(w http.ResponseWriter, r *http.Request) {
+	h.render(w, "admin_section.html", templateData{
+		Title:       "Articles",
+		BackURL:     "/admin",
+		IsAdmin:     true,
+		FragmentURL: "/fragments/admin/items",
+		ShowNav:     true,
+		ActiveNav:   "admin",
+	})
+}
+
+func (h *Handler) PageAdminVariants(w http.ResponseWriter, r *http.Request) {
+	h.render(w, "admin_section.html", templateData{
+		Title:       "Variants",
+		BackURL:     "/admin",
+		IsAdmin:     true,
+		FragmentURL: "/fragments/admin/variant-groups",
+		ShowNav:     true,
+		ActiveNav:   "admin",
+	})
+}
+
+func (h *Handler) PageAdminAddons(w http.ResponseWriter, r *http.Request) {
+	h.render(w, "admin_section.html", templateData{
+		Title:       "Extras",
+		BackURL:     "/admin",
+		IsAdmin:     true,
+		FragmentURL: "/fragments/admin/addon-groups",
+		ShowNav:     true,
+		ActiveNav:   "admin",
+	})
+}
+
+func (h *Handler) PageAdminCSV(w http.ResponseWriter, r *http.Request) {
+	h.render(w, "admin_section.html", templateData{
+		Title:       "CSV",
+		BackURL:     "/admin",
+		IsAdmin:     true,
+		FragmentURL: "/fragments/admin/csv",
+		ShowNav:     true,
+		ActiveNav:   "admin",
 	})
 }
 
@@ -215,37 +282,6 @@ func (h *Handler) PageHistory(w http.ResponseWriter, r *http.Request) {
 		IsAdmin:   isAdmin,
 		Tabs:      tabs,
 		Date:      date,
-	})
-}
-
-func (h *Handler) PageHistoryTab(w http.ResponseWriter, r *http.Request) {
-	if _, ok := getWaiterIdFromCookie(r); !ok {
-		http.Redirect(w, r, "/setup", http.StatusSeeOther)
-		return
-	}
-
-	tabId, err := strconv.Atoi(r.PathValue("id"))
-	if err != nil {
-		http.Error(w, "identifiant invalide", http.StatusBadRequest)
-		return
-	}
-
-	tab, err := db.GetTab(h.db, tabId)
-	if err != nil {
-		http.Error(w, "ardoise introuvable", http.StatusNotFound)
-		return
-	}
-
-	if tab.Status != "paid" {
-		http.Error(w, "ardoise introuvable", http.StatusNotFound)
-		return
-	}
-
-	h.render(w, "history_tab.html", templateData{
-		Title:   tab.Name,
-		BackURL: "/history",
-		Tab:     tab,
-		IsAdmin: h.getIsAdmin(r),
 	})
 }
 

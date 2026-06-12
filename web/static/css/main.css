@@ -1,0 +1,98 @@
+@import './util.css';
+@import './components/layout.css';
+@import './components/button.css';
+@import './components/card.css';
+@import './components/list.css';
+@import './components/form.css';
+@import './components/modal.css';
+@import './components/pill.css';
+@import './components/toast.css';
+
+:root {
+  --clr-bg:          #1a1814;
+  --clr-bg-card:     #242019;
+  --clr-bg-raised:   #2e2a24;
+  --clr-border:      #3d3830;
+  --clr-text:        #e8e0d0;
+  --clr-text-dim:    #8a8070;
+  --clr-accent:      #c8943a;
+  --clr-accent-dim:  #7a5a22;
+  --clr-danger:      #c84a3a;
+  --clr-success:     #4a8a5a;
+
+  --shadow-accent: rgba(200, 148, 58, 0.35);
+  --shadow-accent-sm: rgba(200, 148, 58, 0.2);
+
+  --font-ui:   'DM Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --font-disp: 'Bebas Neue', sans-serif;
+
+  --text-xs:   0.7rem;
+  --text-sm:   0.85rem;
+  --text-base: 1rem;
+  --text-md:   1.2rem;
+  --text-lg:   1.4rem;
+  --text-xl:   2rem;
+  --text-2xl:  3rem;
+
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-bold:   600;
+  --weight-black:  700;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  --round-sm:     4px;
+  --round:        6px;
+  --round-lg:     12px;
+  --round-full:   999px;
+  --round-circle: 50%;
+
+  --size-sm:   28px;
+  --size-base: 36px;
+  --size-md:   44px;
+  --size-lg:   52px;
+
+  --nav-h:  60px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: var(--text-base);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--clr-bg);
+  color: var(--clr-text);
+  font-family: var(--font-ui);
+  min-height: 100dvh;
+  overscroll-behavior: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+i {
+  color: var(--clr-text);
+  font-size: var(--text-base);
+}
+
+button {
+  cursor: pointer;
+  font-family: var(--font-ui);
+  border: none;
+  background: none;
+}

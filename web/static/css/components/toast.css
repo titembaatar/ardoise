@@ -1,0 +1,22 @@
+.toast {
+  position: fixed;
+  bottom: calc(var(--nav-h) + var(--space-6));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 500;
+  background: var(--clr-success);
+  color: var(--clr-text);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--round);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  width: fit-content;
+  opacity: 1;
+  transition: opacity 0.25s ease;
+}
+
+.toast.hidden {
+  opacity: 0;
+  pointer-events: none;
+}

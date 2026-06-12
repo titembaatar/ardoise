@@ -39,12 +39,13 @@ func (h *Handler) registerPageRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /", h.PageTabs)
 	mux.HandleFunc("GET /setup", h.PageSetup)
 	mux.HandleFunc("GET /history", h.PageHistory)
-	mux.HandleFunc("GET /history/tabs/{id}", h.PageHistoryTab)
 	mux.HandleFunc("GET /tabs/{id}", h.PageTab)
 	mux.HandleFunc("GET /tabs/{id}/rounds/new", h.PageNewRound)
 	mux.HandleFunc("GET /rounds/new", h.PageNewRound)
-	mux.HandleFunc("GET /fragments/items", h.FragmentItems)
-	mux.HandleFunc("GET /fragments/items/filter", h.FragmentItemsFiltered)
+
+	mux.HandleFunc("GET /fragments/history/tabs/{id}/rounds", h.FragmentHistoryTabRounds)
+	mux.HandleFunc("GET /fragments/picker", h.FragmentPicker)
+
 	mux.HandleFunc("POST /setup", h.PostSetup)
 	mux.HandleFunc("POST /logout", h.PostLogout)
 }
@@ -132,8 +133,16 @@ func (h *Handler) registerStatsRoutes(mux *http.ServeMux) {
 }
 
 func (h *Handler) registerAdminRoutes(mux *http.ServeMux) {
-	// pages & fragments
+	// pages
 	mux.HandleFunc("GET /admin", h.basicAuth(h.PageAdmin))
+	mux.HandleFunc("GET /admin/waiters", h.basicAuth(h.PageAdminWaiters))
+	mux.HandleFunc("GET /admin/categories", h.basicAuth(h.PageAdminCategories))
+	mux.HandleFunc("GET /admin/items", h.basicAuth(h.PageAdminItems))
+	mux.HandleFunc("GET /admin/variants", h.basicAuth(h.PageAdminVariants))
+	mux.HandleFunc("GET /admin/addons", h.basicAuth(h.PageAdminAddons))
+	mux.HandleFunc("GET /admin/csv", h.basicAuth(h.PageAdminCSV))
+
+	// fragments
 	mux.HandleFunc("GET /fragments/admin/waiters", h.basicAuth(h.FragmentAdminWaiters))
 	mux.HandleFunc("GET /fragments/admin/categories", h.basicAuth(h.FragmentAdminCategories))
 	mux.HandleFunc("GET /fragments/admin/items", h.basicAuth(h.FragmentAdminItems))

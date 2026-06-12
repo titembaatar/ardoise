@@ -8,23 +8,16 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="/static/style.css">
+        <link rel="stylesheet" href="/static/css/main.css">
     </head>
-    <body>
-        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100dvh;gap:24px;padding:24px;">
-            <div style="font-family:var(--font-disp);font-size:3rem;color:var(--accent);letter-spacing:0.05em;">
-                {{.BarName}}
-            </div>
-            <div style="color:var(--text-dim);font-size:0.9rem;text-transform:uppercase;letter-spacing:0.1em;">
-                Qui êtes-vous ?
-            </div>
-            <form method="POST" action="/setup" style="width:100%;max-width:320px;display:flex;flex-direction:column;gap:12px;">
-                {{range .Waiters}}
-                <button type="submit" name="waiter_id" value="{{.Id}}" class="btn btn-primary">
-                    {{.Name}}
-                </button>
-                {{end}}
-            </form>
-        </div>
+    <body class="page-setup">
+        <div class="page-setup__title">{{.BarName}}</div>
+        <form method="POST" action="/setup" class="page-setup__form">
+            {{range .Waiters}}
+            <button type="submit" name="waiter_id" value="{{.Id}}" class="btn btn--primary">
+                {{.Name}}
+            </button>
+            {{end}}
+        </form>
     </body>
 </html>

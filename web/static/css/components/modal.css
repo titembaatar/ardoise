@@ -1,0 +1,28 @@
+dialog {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  top: auto;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) var(--space-6);
+  background: var(--clr-bg-card);
+  border: none;
+  border-top: 1px solid var(--clr-border);
+  border-radius: var(--round-lg) var(--round-lg) 0 0;
+  color: var(--clr-text);
+
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(2px);
+  }
+}
+
+.dialog__title {
+  font-family: var(--font-disp);
+  font-size: var(--text-lg);
+  color: var(--clr-accent);
+  margin-bottom: var(--space-4);
+}

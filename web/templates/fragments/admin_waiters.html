@@ -1,51 +1,66 @@
 {{define "admin-waiters"}}
-<div class="card-list">
+<form class="flex gap-2"
+    hx-post="/api/waiters"
+    hx-swap="none"
+    hx-on::after-request="if(event.detail.successful){ this.reset(); htmx.ajax('GET', '/fragments/admin/waiters', {target:'#admin-content', swap:'innerHTML'}); }">
+    <input type="text" name="name" placeholder="Nouveau serveur" class="input flex-1" required>
+    <button type="submit" class="btn btn--primary btn--stretch">
+        <i class="ph ph-plus"></i>
+    </button>
+</form>
+
+<div class="divider"></div>
+
+<div class="flex flex-col gap-2">
     {{range .Waiters}}
-    <div class="card admin-item-card" id="waiter-{{.Id}}">
-        <div class="item-view">
-            <div>
-                <div class="card-name">{{.Name}}</div>
-                <div class="card-meta">
-                    {{if .IsAdmin}}<span class="text-accent">Admin</span>{{end}}
-                    {{if .SortAlpha}}<span class="text-dim">· Tri alpha</span>{{end}}
-                </div>
+    <div class="card flex-col" id="waiter-{{.Id}}">
+        <div class="flex items-center gap-2" id="waiter-view-{{.Id}}">
+            <div class="flex-1">
+                <div class="card__name">{{.Name}}</div>
             </div>
-            <div style="display:flex;gap:8px;">
-                <button class="btn-icon" onclick="toggleWaiterEdit({{.Id}})">
+            <div class="flex gap-2">
+                <button class="btn btn--icon"
+                    onclick="toggleHidden(document.getElementById('waiter-view-{{.Id}}')); toggleHidden(document.getElementById('waiter-edit-{{.Id}}'))">
                     <i class="ph ph-pencil-simple"></i>
                 </button>
-                <button class="btn-icon {{if .IsAdmin}}active{{end}}"
-                    hx-post="/api/admin/waiters/{{.Id}}/toggle"
-                    hx-swap="none"
-                    hx-on::after-request="document.querySelector('.cat-btn.active').click()">
-                    <i class="ph ph-user-gear"></i>
-                </button>
-                <button class="btn-icon {{if .SortAlpha}}active{{end}}"
-                    hx-post="/api/admin/waiters/{{.Id}}/toggle-sort"
-                    hx-swap="none"
-                    hx-on::after-request="document.querySelector('.cat-btn.active').click()"
-                    title="Tri alphabétique">
-                    <i class="ph ph-sort-ascending"></i>
-                </button>
-                <button class="btn-icon danger"
+                <button class="btn btn--icon btn--danger"
                     hx-delete="/api/admin/waiters/{{.Id}}"
                     hx-confirm="Supprimer {{.Name}} ?"
-                    hx-on::after-request="document.querySelector('.cat-btn.active').click()">
+                    hx-swap="none"
+                    hx-on::after-request="if(event.detail.successful){ htmx.ajax('GET', '/fragments/admin/waiters', {target:'#admin-content', swap:'innerHTML'}); }">
                     <i class="ph ph-trash"></i>
                 </button>
             </div>
         </div>
-        <div class="item-edit" id="waiter-edit-{{.Id}}" style="display:none;width:100%;">
-            <form style="display:flex;gap:8px;padding-top:10px;"
+        <div class="grid-4 mt-2">
+            <button class="btn gap-1 flex-1 {{if .IsAdmin}}btn--primary{{end}}"
+                hx-post="/api/admin/waiters/{{.Id}}/toggle"
+                hx-swap="none"
+                hx-on::after-request="if(event.detail.successful){ htmx.ajax('GET', '/fragments/admin/waiters', {target:'#admin-content', swap:'innerHTML'}); }"
+                title="Toggle admin">
+                <i class="ph ph-user-gear"></i>
+                <span class="text-xs uppercase">Admin</span>
+            </button>
+            <button class="btn gap-1 flex-1 {{if .SortAlpha}}btn--primary{{end}}"
+                hx-post="/api/admin/waiters/{{.Id}}/toggle-sort"
+                hx-swap="none"
+                hx-on::after-request="if(event.detail.successful){ htmx.ajax('GET', '/fragments/admin/waiters', {target:'#admin-content', swap:'innerHTML'}); }"
+                title="Tri alphabétique">
+                <i class="ph ph-sort-ascending"></i>
+                <span class="text-xs uppercase">ABC</span>
+            </button>
+        </div>
+        <div class="hidden mt-2" id="waiter-edit-{{.Id}}">
+            <form class="flex gap-2"
                 hx-patch="/api/admin/waiters/{{.Id}}"
                 hx-swap="none"
-                hx-on::after-request="handleWaiterUpdate(event, {{.Id}})">
-                <input type="text" name="name" value="{{.Name}}"
-                class="field-inline" style="height:38px;font-size:0.9rem;" required>
-                <button type="submit" class="btn btn-primary btn-sm">
+                hx-on::after-request="if(event.detail.successful){ toggleHidden(document.getElementById('waiter-view-{{.Id}}')); toggleHidden(document.getElementById('waiter-edit-{{.Id}}')); htmx.ajax('GET', '/fragments/admin/waiters', {target:'#admin-content', swap:'innerHTML'}); }">
+                <input type="text" name="name" value="{{.Name}}" class="input flex-1" required>
+                <button type="submit" class="btn btn--primary btn--stretch">
                     <i class="ph ph-check"></i>
                 </button>
-                <button type="button" class="btn-icon" onclick="toggleWaiterEdit({{.Id}})">
+                <button type="button" class="btn btn--stretch"
+                    onclick="toggleHidden(document.getElementById('waiter-view-{{.Id}}')); toggleHidden(document.getElementById('waiter-edit-{{.Id}}'))">
                     <i class="ph ph-x"></i>
                 </button>
             </form>
@@ -53,33 +68,4 @@
     </div>
     {{end}}
 </div>
-
-<div class="divider"></div>
-
-<form hx-post="/api/waiters"
-    hx-swap="none"
-    hx-on::after-request="document.querySelector('.cat-btn.active').click()"
-    class="form-row">
-    <input type="text" name="name" placeholder="Nouveau serveur" class="field-inline" required>
-    <button type="submit" class="btn btn-primary" style="width:auto;padding:0 20px;">
-        <i class="ph ph-plus"></i>
-    </button>
-</form>
-
-<script>
-    function toggleWaiterEdit(id) {
-        const card = document.getElementById('waiter-' + id);
-        const view = card.querySelector('.item-view');
-        const edit = document.getElementById('waiter-edit-' + id);
-        const isEditing = edit.style.display !== 'none';
-        view.style.display = isEditing ? 'flex' : 'none';
-        edit.style.display = isEditing ? 'none' : 'block';
-    }
-
-    function handleWaiterUpdate(e, id) {
-        if (!e.detail.successful) return;
-        toggleWaiterEdit(id);
-        document.querySelector('.cat-btn.active').click();
-    }
-</script>
 {{end}}

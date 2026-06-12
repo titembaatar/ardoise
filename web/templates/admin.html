@@ -1,54 +1,48 @@
 {{template "base.html" .}}
 
 {{define "content"}}
-<div class="cat-bar">
-    <button class="cat-btn active"
-        hx-get="/fragments/admin/waiters"
-        hx-target="#admin-content"
-        onclick="setActiveSection(this)">
-        Serveurs
-    </button>
-    <button class="cat-btn"
-        hx-get="/fragments/admin/categories"
-        hx-target="#admin-content"
-        onclick="setActiveSection(this)">
-        Catégories
-    </button>
-    <button class="cat-btn"
-        hx-get="/fragments/admin/items"
-        hx-target="#admin-content"
-        onclick="setActiveSection(this)">
-        Articles
-    </button>
-    <button class="cat-btn"
-        hx-get="/fragments/admin/variant-groups"
-        hx-target="#admin-content"
-        onclick="setActiveSection(this)">
-        Variants
-    </button>
-    <button class="cat-btn"
-        hx-get="/fragments/admin/addon-groups"
-        hx-target="#admin-content"
-        onclick="setActiveSection(this)">
-        Extras
-    </button>
-    <button class="cat-btn"
-        hx-get="/fragments/admin/csv"
-        hx-target="#admin-content"
-        onclick="setActiveSection(this)">
-        CSV
-    </button>
+<div class="flex flex-col gap-3">
+    <a class="card flex items-center gap-3" href="/admin/waiters">
+        <i class="ph ph-users text-accent text-xl"></i>
+        <div>
+            <div class="card__name">Serveurs</div>
+            <div class="card__meta">Gérer les serveurs</div>
+        </div>
+    </a>
+    <a class="card flex items-center gap-3" href="/admin/categories">
+        <i class="ph ph-folders text-accent text-xl"></i>
+        <div>
+            <div class="card__name">Catégories</div>
+            <div class="card__meta">Gérer les catégories et sous-catégories</div>
+        </div>
+    </a>
+    <a class="card flex items-center gap-3" href="/admin/items">
+        <i class="ph ph-beer-bottle text-accent text-xl"></i>
+        <div>
+            <div class="card__name">Articles</div>
+            <div class="card__meta">Gérer les articles et prix</div>
+        </div>
+    </a>
+    <a class="card flex items-center gap-3" href="/admin/variants">
+        <i class="ph ph-sliders text-accent text-xl"></i>
+        <div>
+            <div class="card__name">Variants</div>
+            <div class="card__meta">Gérer les groupes de variants</div>
+        </div>
+    </a>
+    <a class="card flex items-center gap-3" href="/admin/addons">
+        <i class="ph ph-plus-circle text-accent text-xl"></i>
+        <div>
+            <div class="card__name">Extras</div>
+            <div class="card__meta">Gérer les groupes d'extras</div>
+        </div>
+    </a>
+    <a class="card flex items-center gap-3" href="/admin/csv">
+        <i class="ph ph-file-csv text-accent text-xl"></i>
+        <div>
+            <div class="card__name">CSV</div>
+            <div class="card__meta">Importer / exporter les articles</div>
+        </div>
+    </a>
 </div>
-
-<div id="admin-content"
-    hx-get="/fragments/admin/waiters"
-    hx-trigger="load">
-</div>
-
-<script>
-    function setActiveSection(btn) {
-        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-    }
-</script>
 {{end}}

@@ -4,47 +4,54 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
         <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+        <meta name="apple-mobile-web-app-title" content="Ardoise">
         <meta name="theme-color" content="#1a1814">
         <title>{{.Title}} - Ardoise</title>
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="/static/style.css">
+        <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" rel="stylesheet">
+        <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css" rel="stylesheet">
+        <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" rel="stylesheet">
+        <link rel="stylesheet" href="/static/css/main.css">
         <link rel="manifest" href="/static/icons/manifest.json">
         <link rel="apple-touch-icon" href="/static/icons/icon-180.png">
-        <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" rel="stylesheet">
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-        <meta name="apple-mobile-web-app-title" content="Ardoise">
         <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
+        <script src="/static/js/ui.js" defer></script>
         {{if .WithBasket}}
-        <script src="/static/basket.js" defer></script>
+        <script src="/static/js/basket.js" defer></script>
+        {{end}}
+        {{if .IsAdmin}}
+        <script src="/static/js/fragment_admin_items.js" defer></script>
+        <script src="/static/js/fragment_admin_categories.js" defer></script>
         {{end}}
     </head>
     <body>
         <header class="topbar">
-            <div class="topbar-left">
+            <div>
                 {{if .BackURL}}
-                <a href="{{.BackURL}}" class="back-btn">
-                    <i class="ph ph-arrow-left"></i>
+                <a href="{{.BackURL}}" class="btn btn--icon btn--accent w-fit">
+                    <i class="ph-bold ph-arrow-left"></i>
                 </a>
                 {{else if .ShowNav}}
                 <form method="POST" action="/logout">
-                    <button type="submit" class="back-btn" title="Changer de serveur">
-                        <i class="ph ph-sign-out"></i>
+                    <button type="submit" class="btn btn--icon btn--accent" title="Déconnecter">
+                        <i class="ph-bold ph-sign-out"></i>
                     </button>
                 </form>
                 {{end}}
             </div>
-            <div class="topbar-title">{{.Title}}</div>
-            <div class="topbar-right">{{.BarName}}</div>
+            <div class="topbar__title">{{.Title}}</div>
+            <div class="topbar__barname">{{.BarName}}</div>
         </header>
 
         <main class="main">
             {{template "content" .}}
         </main>
+
         {{if .ShowNav}}
-        <style>:root { --nav-height: 60px; }</style>
-        {{template "bottom-nav" .}}
+        {{template "navbar" .}}
         {{end}}
     </body>
 </html>

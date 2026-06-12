@@ -1,31 +1,40 @@
 {{template "base.html" .}}
 
 {{define "content"}}
-<div class="tab-header" id="tab-header">
-    <div id="tab-header-view" style="display:flex;justify-content:space-between;align-items:center;width:100%;">
+<div class="card flex flex-col mb-4" id="tab-header">
+    <div id="tab-header-view" class="flex items-center justify-between w-full">
         <div>
-            <div class="tab-header-name">{{.Tab.Name}}</div>
-            <div class="card-meta text-mono">{{.Tab.DisplayId}}</div>
+            <div class="flex items-center flex-1">
+                <span class="card__title">{{.Tab.Name}}</span>
+                {{if eq .Tab.Status "active"}}
+                <button class="btn btn--icon"
+                    onclick="toggleHidden(document.getElementById('tab-header-view'));
+                    toggleHidden(document.getElementById('tab-header-edit'))"
+                    title="Renommer">
+                    <i class="ph ph-pencil-line"></i>
+                </button>
+                {{end}}
+            </div>
+            <div class="card__meta">{{.Tab.DisplayId}}</div>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-            {{if eq .Tab.Status "active"}}
-            <button class="btn-icon" onclick="toggleTabUpdate()" title="Renommer">
-                <i class="ph ph-pencil-simple"></i>
-            </button>
-            {{end}}
-            <div class="tab-header-total">{{formatPrice .Tab.Total}}</div>
-        </div>
+        <div class="card__total">{{formatPrice .Tab.Total}}</div>
     </div>
     {{if eq .Tab.Status "active"}}
-    <div id="tab-header-edit" style="display:none;width:100%;padding-top:10px;">
-        <form style="display:flex;gap:8px;"
+    <div id="tab-header-edit" class="hidden w-full mt-2">
+        <form class="flex gap-2"
             hx-patch="/api/tabs/{{.Tab.Id}}/update"
             hx-swap="none"
             hx-on::after-request="if(event.detail.successful){window.location.reload();}">
-            <input type="text" name="name" value="{{.Tab.Name}}"
-            class="field-inline" style="height:38px;font-size:0.9rem;" required>
-            <button type="submit" class="btn btn-primary btn-sm"><i class="ph ph-check"></i></button>
-            <button type="button" class="btn-icon" onclick="toggleTabUpdate()"><i class="ph ph-x"></i></button>
+            <input type="text" name="name" value="{{.Tab.Name}}" class="input flex-1" required>
+            <button type="submit" class="btn btn--stretch btn--primary">
+                <i class="ph ph-check"></i>
+            </button>
+            <button type="button"
+                class="btn btn--stretch"
+                onclick="toggleHidden(document.getElementById('tab-header-view'));
+                toggleHidden(document.getElementById('tab-header-edit'))">
+                <i class="ph ph-x"></i>
+            </button>
         </form>
     </div>
     {{end}}
@@ -33,131 +42,101 @@
 
 {{if .Tab.Rounds}}
 {{range $round := .Tab.Rounds}}
-<div class="round-block">
-    <div class="round-header">
-        <span class="round-label">
-            Tournée #{{.RoundNum}} · {{formatTime .CreatedAt}}
-            {{if eq .Status "paid"}}
-            <span class="badge-paid">Payé</span>
+<div class="card flex flex-col overflow-hidden mb-4">
+    <div class="flex items-center gap-4 text-mono text-dim text-sm uppercase">
+            <span>Tournée #{{.RoundNum}} / {{formatTime .CreatedAt}}</span>
+            {{if eq $round.Status "paid"}}
+            <span class="pill pill--success">Payé</span>
             {{end}}
-        </span>
-        <span class="round-subtotal {{if eq $round.Status "paid"}}paid{{end}}">
-            {{formatPrice .SubTotal}}
-        </span>
-    </div>
-    {{range .Items}}
-    <div class="round-item">
-        <span class="round-item-qty">{{.Quantity}}×</span>
-        <span class="round-item-name">
-            {{.ItemName}}{{if .VariantName}} <span class="text-dim">{{.VariantName}}</span>{{end}}
-            {{if .Addons}}
-            {{range .Addons}}
-            <br><span class="text-dim" style="font-size:0.8rem;padding-left:1rem;">+ {{.Quantity}}× {{.AddonName}}</span>
-            {{end}}
-            {{end}}
-            {{if .Note}}<br><span class="text-dim" style="font-size:0.8rem;padding-left:1rem;">* {{.Note}}</span>{{end}}
-        </span>
-        <span class="round-item-price">{{formatPrice .LineTotal}}</span>
-    </div>
-    {{end}}
-    {{if eq $round.Status "active"}}
-    {{if eq $.Tab.Status "active"}}
-    <div style="padding:10px 16px;display:flex;gap:8px;">
-        <button class="btn btn-ghost"
-            style="flex:1;height:38px;font-size:0.85rem;"
-            hx-patch="/api/tabs/{{$.Tab.Id}}/rounds/{{$round.Id}}/close"
-            hx-on::after-request="window.location.reload()">
-            Régler
-        </button>
-        <button class="btn btn-ghost"
-            style="height:38px;font-size:0.85rem;border-color:var(--danger);color:var(--danger);"
+        <div class="flex-1"></div>
+        <button class="btn btn--icon"
             hx-delete="/api/tabs/{{$.Tab.Id}}/rounds/{{$round.Id}}"
             hx-confirm="Annuler la tournée #{{$round.RoundNum}} ?"
             hx-on::after-request="window.location.reload()">
-            Annuler
+            <i class="ph ph-x"></i>
         </button>
     </div>
+    <div class="list list--slim">
+        {{range .Items}}
+        <div class="list__item {{if eq $round.Status "paid"}}text-dim strikethrough{{end}}">
+            <span class="list__label">{{.Quantity}}x</span>
+            <span class="list__name">
+                {{.ItemName}}{{if .VariantName}} <span class="text-dim">{{.VariantName}}</span>{{end}}
+                {{range .Addons}}
+                <br><span class="text-dim text-xs">+ {{.Quantity}}x {{.AddonName}}</span>
+                {{end}}
+                {{if .Note}}<br><span class="text-dim text-xs">- {{.Note}}</span>{{end}}
+            </span>
+            <span class="list__value">{{formatPrice .LineTotal}}</span>
+        </div>
+        {{end}}
+    </div>
+    <div class="mb-4 bt-1">
+    <div class="flex items-end text-mono text-base text-accent slim">
+        <div class="flex-1"></div>
+        <span class="{{if eq $round.Status "paid"}}text-dim{{end}}">
+            {{formatPrice .SubTotal}}
+        </span>
+    </div>
+    </div>
+    {{if eq $round.Status "active"}}
+    {{if eq $.Tab.Status "active"}}
+    <button class="btn w-full"
+        hx-patch="/api/tabs/{{$.Tab.Id}}/rounds/{{$round.Id}}/close"
+        hx-on::after-request="window.location.reload()">
+        <i class="ph ph-coins"></i> Régler la tournée
+    </button>
     {{end}}
     {{end}}
 </div>
 {{end}}
 {{else}}
 <div class="empty">
-    <div class="empty-icon"><i class="ph ph-receipt"></i></div>
+    <div class="empty__icon"><i class="ph ph-receipt"></i></div>
     Aucune tournée pour l'instant
 </div>
 {{end}}
 
 {{if eq .Tab.Status "active"}}
-<div class="modal-backdrop" id="modal-close-tab">
-    <div class="modal">
-        <div class="modal-title">Régler l'ardoise</div>
-        <p class="text-dim" style="margin-bottom:16px;font-size:0.9rem;">
-        Total : <span class="text-accent text-mono">{{formatPrice .Tab.Total}}</span><br>
-        Confirmer le règlement de <strong>{{.Tab.Name}}</strong> ?
-        </p>
-        <button class="btn btn-primary"
-            hx-patch="/api/tabs/{{.Tab.Id}}/close"
-            hx-on::after-request="window.location.href='/'">
-            Confirmer le règlement
-        </button>
-        <button type="button" class="btn btn-ghost" onclick="closeModal('modal-close-tab')">Annuler</button>
-    </div>
-</div>
-
-<button class="btn btn-danger btn-full"
-    style="width:100%"
-    onclick="openModal('modal-close-tab')">
-    Régler l'ardoise
-</button>
-
 {{if .HasPrinter}}
-<button class="btn btn-ghost"
-    style="width:100%;margin-top:8px;"
-    hx-post="/api/tabs/{{.Tab.Id}}/print"
-    hx-swap="none"
-    hx-on::after-request="showToast('Impression envoyée ✓')">
-    <i class="ph ph-printer"></i> Imprimer l'addition
-</button>
+<div class="flex gap-4 mb-4">
+    <button class="btn btn--lg w-full"
+        hx-post="/api/tabs/{{.Tab.Id}}/print"
+        hx-swap="none"
+        hx-on::after-request="showToast('Impression envoyée')">
+        <i class="ph ph-printer"></i> Détail
+    </button>
+    <button class="btn btn--lg w-full"
+        hx-post="/api/tabs/{{.Tab.Id}}/print"
+        hx-swap="none"
+        hx-on::after-request="showToast('Impression envoyée')">
+        <i class="ph ph-printer"></i> Addition
+    </button>
+</div>
 {{end}}
 
-<a class="fab" href="/tabs/{{.Tab.Id}}/rounds/new">
+<button class="btn btn--primary btn--lg w-full" commandfor="modal-close-tab" command="show-modal">
+    <i class="ph ph-coins"></i> Régler l'ardoise
+</button>
+
+<dialog id="modal-close-tab">
+    <div class="dialog__title">Régler l'ardoise</div>
+    <p class="text-base mb-4">
+    Total : <span class="text-accent text-mono">{{formatPrice .Tab.Total}}</span><br>
+    Confirmer le règlement de <strong>{{.Tab.Name}}</strong> ?
+    </p>
+    <button class="btn btn--primary btn--lg w-full mb-2"
+        hx-patch="/api/tabs/{{.Tab.Id}}/close"
+        hx-on::after-request="window.location.href='/'">
+        Confirmer le règlement
+    </button>
+    <button type="button" class="btn w-full" commandfor="modal-close-tab" command="close">
+        Annuler
+    </button>
+</dialog>
+
+<a class="btn fab" href="/tabs/{{.Tab.Id}}/rounds/new">
     <i class="ph ph-plus"></i> Tournée
 </a>
 {{end}}
-
-<script>
-    function toggleTabUpdate() {
-        const view = document.getElementById('tab-header-view');
-        const edit = document.getElementById('tab-header-edit');
-        const isEditing = edit.style.display !== 'none';
-        view.style.display = isEditing ? 'flex' : 'none';
-        edit.style.display = isEditing ? 'none' : 'block';
-        if (!isEditing) edit.querySelector('input').focus();
-    }
-
-    function openModal(id) {
-        document.getElementById(id).classList.add('open');
-    }
-
-    function closeModal(id) {
-        document.getElementById(id).classList.remove('open');
-    }
-
-    function showToast(msg) {
-        const t = document.createElement('div');
-        t.className = 'toast';
-        t.textContent = msg;
-        document.body.appendChild(t);
-        requestAnimationFrame(() => t.classList.add('show'));
-        setTimeout(() => {
-            t.classList.remove('show');
-            setTimeout(() => t.remove(), 300);
-        }, 1400);
-    }
-
-    document.querySelectorAll('.modal-backdrop').forEach(el => {
-        el.addEventListener('click', e => { if (e.target === el) closeModal(el.id); });
-    });
-</script>
 {{end}}

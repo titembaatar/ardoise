@@ -1,0 +1,53 @@
+.list {
+  --_padding: var(--list-padding, var(--space-2) 0 0);
+  --_border: var(--list-border, 1px solid var(--clr-border));
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  border-top: var(--_border);
+  margin: var(--space-2) 0;
+  padding: var(--_padding);
+}
+
+.list--slim {
+  --list-padding: var(--space-2) var(--space-4) 0;
+}
+
+.list--indent {
+  --list-padding: var(--space-2) 0 0 var(--space-4);
+}
+
+.list--no-border {
+  --list-border: none;
+}
+
+.list__item {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  font-size: var(--text-base);
+}
+
+.list__label {
+  font-family: var(--font-mono);
+  color: var(--clr-text-dim);
+  min-width: var(--space-6);
+}
+
+.list__name {
+  flex: 1;
+  padding: 0 var(--space-2);
+}
+
+.list__value {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--clr-text-dim);
+}
+
+.list__total {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--clr-accent);
+}

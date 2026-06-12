@@ -1,54 +1,37 @@
 {{define "admin-csv"}}
-<div class="card" style="flex-direction:column;align-items:stretch;gap:16px;">
-    <div>
-        <div class="card-name">Exporter</div>
-        <div class="card-meta" style="margin-top:4px;">
-            Télécharger tous les articles au format CSV
-        </div>
+<div class="flex flex-col gap-4">
+    <div class="card flex flex-col gap-2">
+        <div class="card__name">Exporter</div>
+        <div class="card__text">Télécharger tous les articles au format CSV</div>
+        <a href="/api/admin/csv/export" class="btn btn--primary">
+            <i class="ph ph-download-simple"></i> Télécharger ardoise-items.csv
+        </a>
     </div>
-    <a href="/api/admin/csv/export" class="btn btn-primary">
-        <i class="ph ph-download-simple"></i> Télécharger ardoise-items.csv
-    </a>
-</div>
 
-<div class="divider"></div>
-
-<div class="card" style="flex-direction:column;align-items:stretch;gap:16px;">
-    <div>
-        <div class="card-name">Importer</div>
-        <div class="card-meta" style="margin-top:4px;">
-            Format attendu : <span class="text-mono">name, category, subcategory, price</span>
+    <div class="card flex flex-col gap-2">
+        <div class="card__name">Importer</div>
+        <div class="card__text">
+            Format attendu : name, category, subcategory, price
         </div>
-        <div class="card-meta" style="margin-top:4px;">
+        <div class="card__text">
             Les catégories et sous-catégories sont créées automatiquement.
             Les articles existants avec le même nom et la même catégorie sont ignorés.
         </div>
+        <form class="flex flex-col gap-2"
+            hx-post="/api/admin/csv/import"
+            hx-swap="none"
+            hx-encoding="multipart/form-data"
+            hx-on::after-request="if(event.detail.successful){
+            const d=JSON.parse(event.detail.xhr.responseText);
+            showToast(`${d.imported} importé(s), ${d.skipped} ignoré(s)${d.warned > 0 ? ', ' + d.warned + ' avertissement(s)' : ''}`);
+            } else {
+            showToast('Erreur lors de l\'import.');
+            }">
+            <input type="file" name="file" accept=".csv" class="input flex content-center" required>
+            <button type="submit" class="btn btn--primary">
+                <i class="ph ph-upload-simple"></i> Importer
+            </button>
+        </form>
     </div>
-    <form hx-post="/api/admin/csv/import"
-        hx-swap="none"
-        hx-encoding="multipart/form-data"
-        hx-on::after-request="showImportResult(event)"
-        class="form-col">
-        <input type="file" name="file" accept=".csv" class="field-inline" required>
-        <button type="submit" class="btn btn-primary">
-            <i class="ph ph-upload-simple"></i> Importer
-        </button>
-    </form>
-    <div id="import-result" style="display:none;" class="card-meta"></div>
 </div>
-
-<script>
-    function showImportResult(e) {
-        const el = document.getElementById('import-result');
-        el.style.display = 'block';
-        if (!e.detail.successful) {
-            el.style.color = 'var(--danger)';
-            el.textContent = 'Erreur lors de l\'import.';
-            return;
-        }
-        const data = JSON.parse(e.detail.xhr.responseText);
-        el.style.color = 'var(--success)';
-        el.textContent = `${data.imported} article(s) importé(s), ${data.skipped} ignoré(s)${data.warned > 0 ? ', ' + data.warned + ' avertissement(s); voir les logs' : ''}.`;
-    }
-</script>
 {{end}}

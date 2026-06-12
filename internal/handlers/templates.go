@@ -5,37 +5,41 @@ import (
 	"html/template"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"time"
 
 	"ardoise/internal/models"
 )
 
 type templateData struct {
-	Title             string
-	BarName           string
-	BackURL           string
-	Tabs              any
-	Tab               any
-	TabName           string
-	Waiters           any
-	Categories        any
-	SubCategories     any
-	SubCatBar         any
-	Items             any
-	ActiveCatId       int
-	ActiveSubCatId    int
-	ActiveWaiterId    int
-	WithBasket        bool
-	IsAdmin           bool
-	HasPrinter        bool
-	ActiveNav         string
-	ShowNav           bool
-	Date              time.Time
-	Stats             *models.PeriodStats
-	ActivePeriod      string
-	VariantGroups     any
-	AddonGroups       any
-	SubCatAddonGroups map[int][]models.AddonGroup
+	Title                string
+	BarName              string
+	BackURL              string
+	Tabs                 any
+	Tab                  any
+	TabName              string
+	Waiters              any
+	Categories           any
+	SubCategories        any
+	SubCatBar            any
+	Items                any
+	ActiveCatId          int
+	ActiveSubCatId       int
+	ActiveVariantGroupId int
+	ActiveAddonGroupId   int
+	ActiveWaiterId       int
+	WithBasket           bool
+	IsAdmin              bool
+	HasPrinter           bool
+	ActiveNav            string
+	ShowNav              bool
+	Date                 time.Time
+	Stats                *models.PeriodStats
+	ActivePeriod         string
+	VariantGroups        any
+	AddonGroups          any
+	SubCatAddonGroups    map[int][]models.AddonGroup
+	FragmentURL          string
 }
 
 var baseTmpl *template.Template
@@ -69,6 +73,20 @@ func InitTemplates() error {
 			if v.Price != nil {
 				return *v.Price
 			}
+			if v.PriceMod != nil && len(*v.PriceMod) > 1 {
+				mod := *v.PriceMod
+				val, err := strconv.Atoi(mod[1:])
+				if err == nil {
+					switch mod[0] {
+					case '+':
+						return itemPrice + val
+					case '-':
+						return itemPrice - val
+					case '*':
+						return itemPrice * val
+					}
+				}
+			}
 			return itemPrice
 		},
 		"variantLabel": func(itemName, variantName string) string {
@@ -99,6 +117,8 @@ func InitTemplates() error {
 }
 
 func (h *Handler) render(w http.ResponseWriter, name string, data templateData) {
+	slog.Info("render called", "name", name)
+
 	data.BarName = h.barName
 	t, err := baseTmpl.Clone()
 	if err != nil {

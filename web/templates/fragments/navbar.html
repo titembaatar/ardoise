@@ -1,0 +1,22 @@
+{{define "navbar"}}
+<nav class="navbar">
+    <a class="navbar__item {{if eq .ActiveNav "tabs"}}active{{end}}" href="/">
+        <i class="{{if eq .ActiveNav "tabs"}}ph-fill{{else}}ph{{end}} ph-beer-bottle"></i>
+        <span>Ardoises</span>
+    </a>
+    <a class="navbar__item {{if eq .ActiveNav "history"}}active{{end}}" href="/history">
+        <i class="{{if eq .ActiveNav "history"}}ph-bold{{else}}ph{{end}} ph-clock-counter-clockwise"></i>
+        <span>Historique</span>
+    </a>
+    {{if .IsAdmin}}
+    <a class="navbar__item {{if eq .ActiveNav "stats"}}active{{end}}" href="/stats">
+        <i class="{{if eq .ActiveNav "stats"}}ph-fill{{else}}ph{{end}} ph-chart-bar"></i>
+        <span>Stats</span>
+    </a>
+    <a class="navbar__item {{if eq .ActiveNav "admin"}}active{{end}}" href="/admin">
+        <i class="{{if eq .ActiveNav "admin"}}ph-fill{{else}}ph{{end}} ph-gear"></i>
+        <span>Admin</span>
+    </a>
+    {{end}}
+</nav>
+{{end}}

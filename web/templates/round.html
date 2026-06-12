@@ -1,29 +1,8 @@
 {{template "base.html" .}}
 
 {{define "content"}}
-<div class="field">
-    <label>Serveur</label>
-    <select id="waiter-select">
-        {{range .Waiters}}
-        <option value="{{.Id}}" {{if eq .Id $.ActiveWaiterId}}selected{{end}}>{{.Name}}</option>
-        {{end}}
-    </select>
-</div>
-
-<div class="cat-bar" id="cat-bar">
-    {{range .Categories}}
-    <button class="cat-btn {{if eq .Id $.ActiveCatId}}active{{end}}"
-        hx-get="/fragments/items?category_id={{.Id}}"
-        hx-target="#items-section"
-        hx-swap="innerHTML"
-        onclick="setActiveCategory(this)">
-        {{.Name}}
-    </button>
-    {{end}}
-</div>
-
-<div id="items-section">
-    {{template "items-fragment" .}}
+<div id="picker-section">
+    {{template "picker-fragment" .}}
 </div>
 
 <div id="round-data"
@@ -32,13 +11,13 @@
     data-waiter-id="{{.ActiveWaiterId}}">
 </div>
 
-<div class="basket-bar" id="basket-bar">
-    <div class="basket-summary">
-        <span id="basket-count">0 article</span>
-        <span class="basket-total" id="basket-total">0.00 €</span>
+<div class="basket-bar flex items-center justify-between hidden" id="basket-bar">
+    <div class="flex flex-col">
+        <span id="basket-count" class="text-sm text-dim">0 article</span>
+        <span id="basket-total" class="text-lg text-accent text-mono">0.00 €</span>
     </div>
-    <button class="btn-send" id="btn-send" onclick="submitRound()" disabled>
-        Envoyer ↑
+    <button class="btn btn--primary btn--lg" id="btn-send" onclick="submitRound()" disabled>
+        Envoyer
     </button>
 </div>
 {{end}}

@@ -1,0 +1,110 @@
+.btn {
+  --_bg:      var(--btn-bg,     var(--clr-bg-raised));
+  --_color:   var(--btn-color,  var(--clr-text-dim));
+  --_border:  var(--btn-border, var(--clr-border));
+  --_size:    var(--btn-size,   var(--size-base));
+  --_padding: var(--padding,    var(--space-3));
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: var(--_size);
+  padding: 0 var(--_padding);
+  border-radius: var(--round);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-base);
+  background: var(--_bg);
+  color: var(--_color);
+  border: 1px solid var(--_border);
+  transition: opacity 0.15s;
+  touch-action: manipulation;
+
+  i {
+    --_icon-size: var(--btn-icon-size, var(--text-base));
+    --_icon-clr:  var(--btn-icon-clr,  var(--clr-text-dim));
+
+    font-size: var(--_icon-size);
+    color: var(--_icon-clr);
+  }
+
+  &:active { opacity: 0.8; }
+}
+
+.btn--square {
+  width: var(--_size)
+}
+
+.btn--icon {
+  --btn-bg: none !important;
+  --btn-border: none !important;
+  --btn-icon-size: var(--text-md);
+}
+
+.btn--primary,
+.btn.active {
+  --btn-bg:       var(--clr-accent);
+  --btn-border:   var(--clr-accent-dim);
+  --btn-color:    var(--clr-bg);
+  --btn-icon-clr: var(--clr-bg);
+}
+
+.btn--accent {
+  --btn-color:    var(--clr-accent);
+  --btn-icon-clr: var(--clr-accent);
+}
+
+.btn--danger {
+  --btn-bg:       rgba(200, 74, 58, 0.2);
+  --btn-border:   var(--clr-danger);
+  --btn-color:    var(--clr-danger);
+  --btn-icon-clr: var(--clr-danger);
+}
+
+.btn--sm {
+  --btn-size: var(--size-sm);
+
+  padding: var(--space-2);
+}
+
+.btn--lg {
+  --btn-size: var(--size-lg);
+
+  padding: var(--space-4);
+}
+
+.btn--stretch {
+  --btn-size:      auto;
+  --btn-icon-size: var(--text-md);
+
+  align-self: stretch;
+}
+
+.fab {
+  --btn-bg:        var(--clr-accent);
+  --btn-border:    var(--clr-accent);
+  --btn-color:     var(--clr-bg);
+  --btn-icon-clr:  var(--clr-bg);
+  --btn-icon-size: var(--text-lg);
+
+  position: fixed;
+  bottom: calc(var(--nav-h) + var(--space-5));
+  right: var(--space-5);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--size-lg);
+  padding: var(--space-5) var(--space-4);
+  border-radius: var(--round-lg);
+  border: 1px solid var(--clr-accent-dim);
+  font-weight: var(--weight-bold);
+  font-size: var(--text-base);
+  box-shadow: 0 var(--space-1) var(--space-5) var(--shadow-accent);
+  transition: transform 0.15s, box-shadow 0.15s;
+
+  &:active {
+    transform: scale(0.96);
+    box-shadow: 0 var(--space-1) var(--space-3) var(--shadow-accent-sm);
+  }
+}

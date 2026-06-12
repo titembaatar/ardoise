@@ -1,157 +1,134 @@
 {{define "admin-categories"}}
-<div class="card-list">
-    {{range .Categories}}
-    {{$cat := .}}
-    <div class="card admin-item-card" id="cat-{{$cat.Id}}">
-        <div class="item-view">
-            <div class="card-name">{{$cat.Name}}</div>
-            <div style="display:flex;gap:8px;">
-                <button class="btn-icon" onclick="toggleCatEdit({{$cat.Id}})">
-                    <i class="ph ph-pencil-simple"></i>
-                </button>
-                <button class="btn-icon danger"
-                    hx-delete="/api/admin/categories/{{$cat.Id}}"
-                    hx-confirm="Supprimer {{$cat.Name}} ?"
-                    hx-on::after-request="document.querySelector('.cat-btn.active').click()">
-                    <i class="ph ph-trash"></i>
-                </button>
-            </div>
-        </div>
-        <div class="item-edit" id="cat-edit-{{$cat.Id}}" style="display:none;width:100%;">
-            <form style="display:flex;gap:8px;padding-top:10px;"
-                hx-patch="/api/admin/categories/{{$cat.Id}}"
-                hx-swap="none"
-                hx-on::after-request="if(event.detail.successful){toggleCatEdit({{$cat.Id}});document.querySelector('.cat-btn.active').click();}">
-                <input type="text" name="name" value="{{$cat.Name}}"
-                class="field-inline" style="height:38px;font-size:0.9rem;" required>
-                <button type="submit" class="btn btn-primary btn-sm"><i class="ph ph-check"></i></button>
-                <button type="button" class="btn-icon" onclick="toggleCatEdit({{$cat.Id}})"><i class="ph ph-x"></i></button>
-            </form>
-        </div>
-
-        <div class="subcat-indent">
-            {{range $.SubCategories}}
-            {{if eq .CategoryId $cat.Id}}
-            {{$subcat := .}}
-            {{$linkedGroups := index $.SubCatAddonGroups $subcat.Id}}
-            <div class="subcat-row" id="subcat-{{$subcat.Id}}">
-                <div id="subcat-view-{{$subcat.Id}}" style="display:flex;align-items:center;gap:8px;flex:1;">
-                    <span class="text-dim" style="font-size:0.9rem;">{{$subcat.Name}}</span>
-                    <button class="btn-icon-sm" onclick="toggleSubCatEdit({{$subcat.Id}})">
-                        <i class="ph ph-pencil-simple"></i>
-                    </button>
-                    <button class="btn-icon-sm danger"
-                        hx-delete="/api/admin/subcategories/{{$subcat.Id}}"
-                        hx-confirm="Supprimer {{$subcat.Name}} ?"
-                        hx-on::after-request="document.querySelector('.cat-btn.active').click()">
-                        <i class="ph ph-trash"></i>
-                    </button>
-                </div>
-                <div id="subcat-edit-{{$subcat.Id}}" style="display:none;width:100%;margin-top:4px;">
-                    <form style="display:flex;gap:8px;"
-                        hx-patch="/api/admin/subcategories/{{$subcat.Id}}"
-                        hx-swap="none"
-                        hx-on::after-request="if(event.detail.successful){toggleSubCatEdit({{$subcat.Id}});document.querySelector('.cat-btn.active').click();}">
-                        <input type="text" name="name" value="{{$subcat.Name}}"
-                        class="field-inline" style="height:34px;font-size:0.85rem;" required>
-                        <button type="submit" class="btn btn-primary btn-sm"><i class="ph ph-check"></i></button>
-                        <button type="button" class="btn-icon-sm" onclick="toggleSubCatEdit({{$subcat.Id}})"><i class="ph ph-x"></i></button>
-                    </form>
-                </div>
-
-                {{if $linkedGroups}}
-                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
-                    {{range $linkedGroups}}
-                    <span class="tag-linked">
-                        {{.Name}}
-                        <button class="tag-unlink"
-                            hx-delete="/api/admin/subcategories/{{$subcat.Id}}/addon-groups/{{.Id}}/link"
-                            hx-swap="none"
-                            hx-on::after-request="document.querySelector('.cat-btn.active').click()"
-                            title="Délier">×</button>
-                    </span>
-                    {{end}}
-                </div>
-                {{end}}
-
-                <div style="margin-top:6px;">
-                    <button class="btn btn-ghost btn-sm" style="justify-content:center;width:100%;"
-                        onclick="toggleSection('subcat-ag-link-{{$subcat.Id}}')">
-                        <i class="ph ph-link"></i> Lier un groupe d'extras
-                    </button>
-                    <div id="subcat-ag-link-{{$subcat.Id}}" style="display:none;margin-top:6px;">
-                        <div style="display:flex;gap:8px;">
-                            <select id="subcat-ag-select-{{$subcat.Id}}" class="field-inline" style="height:34px;font-size:0.85rem;">
-                                <option value="">— choisir —</option>
-                                {{range $.AddonGroups}}
-                                <option value="{{.Id}}">{{.Name}}</option>
-                                {{end}}
-                            </select>
-                            <button class="btn btn-primary btn-sm"
-                                onclick="subcatLinkAG({{$subcat.Id}})">
-                                <i class="ph ph-link"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            {{end}}
-            {{end}}
-
-            <form hx-post="/api/categories/{{$cat.Id}}/subcategories"
-                hx-swap="none"
-                hx-on::after-request="document.querySelector('.cat-btn.active').click()"
-                class="form-row" style="margin-top:8px;">
-                <input type="text" name="name" placeholder="Nouvelle sous-catégorie"
-                class="field-inline" style="height:36px;font-size:0.85rem;" required>
-                <button type="submit" class="btn btn-primary btn-sm"><i class="ph ph-plus"></i></button>
-            </form>
-        </div>
-    </div>
-    {{end}}
-</div>
-
-<div class="divider"></div>
-
-<form hx-post="/api/categories"
+<form class="flex gap-2"
+    hx-post="/api/categories"
     hx-swap="none"
-    hx-on::after-request="document.querySelector('.cat-btn.active').click()"
-    class="form-row">
-    <input type="text" name="name" placeholder="Nouvelle catégorie" class="field-inline" required>
-    <button type="submit" class="btn btn-primary" style="width:auto;padding:0 20px;">
+    hx-on::after-request="if(event.detail.successful){ this.reset(); htmx.ajax('GET', '/fragments/admin/categories', {target:'#admin-content', swap:'innerHTML'}); }">
+    <input type="text" name="name" placeholder="Nouvelle catégorie" class="input flex-1" required>
+    <button type="submit" class="btn btn--primary btn--stretch">
         <i class="ph ph-plus"></i>
     </button>
 </form>
 
-<script>
-    function toggleCatEdit(id) {
-        const card = document.getElementById('cat-' + id);
-        const view = card.querySelector('.item-view');
-        const edit = document.getElementById('cat-edit-' + id);
-        const isEditing = edit.style.display !== 'none';
-        view.style.display = isEditing ? 'flex' : 'none';
-        edit.style.display = isEditing ? 'none' : 'block';
-    }
+<div class="divider"></div>
 
-    function toggleSubCatEdit(id) {
-        const view = document.getElementById('subcat-view-' + id);
-        const edit = document.getElementById('subcat-edit-' + id);
-        const isEditing = edit.style.display !== 'none';
-        view.style.display = isEditing ? 'flex' : 'none';
-        edit.style.display = isEditing ? 'none' : 'block';
-    }
+<div class="flex flex-col gap-2">
+    {{range .Categories}}
+    {{$cat := .}}
+    {{$open := eq $cat.Id $.ActiveCatId}}
 
-    function toggleSection(id) {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.style.display = el.style.display === 'none' ? 'block' : 'none';
-    }
+    <div class="card flex-col" id="cat-{{$cat.Id}}">
+        <div class="flex items-center gap-2 cursor-pointer"
+            id="cat-view-{{$cat.Id}}"
+            onclick="toggleHidden(document.getElementById('subcat-section-{{$cat.Id}}'));
+            toggleHidden(document.getElementById('caret-down-{{$cat.Id}}'));
+            toggleHidden(document.getElementById('caret-up-{{$cat.Id}}'));
+            toggleCategory('{{$cat.Id}}')">
+            <i class="ph ph-caret-down text-dim {{if $open}}hidden{{end}}" id="caret-down-{{$cat.Id}}"></i>
+            <i class="ph ph-caret-up text-dim {{if not $open}}hidden{{end}}" id="caret-up-{{$cat.Id}}"></i>
+            <span class="card__name flex-1">{{$cat.Name}}</span>
+            <div class="flex gap-2" onclick="event.stopPropagation()">
+                <button class="btn btn--icon btn--sm"
+                    onclick="toggleHidden(document.getElementById('cat-view-{{$cat.Id}}')); toggleHidden(document.getElementById('cat-edit-{{$cat.Id}}'))">
+                    <i class="ph ph-pencil-simple"></i>
+                </button>
+                <button class="btn btn--icon btn--sm btn--danger"
+                    hx-delete="/api/admin/categories/{{$cat.Id}}"
+                    hx-confirm="Supprimer {{$cat.Name}} ?"
+                    hx-swap="none"
+                    hx-on::after-request="if(event.detail.successful){ htmx.ajax('GET', '/fragments/admin/categories', {target:'#admin-content', swap:'innerHTML'}); }">
+                    <i class="ph ph-trash"></i>
+                </button>
+            </div>
+        </div>
 
-    function subcatLinkAG(subCatId) {
-        const groupId = document.getElementById('subcat-ag-select-' + subCatId)?.value;
-        if (!groupId) return;
-        fetch(`/api/admin/subcategories/${subCatId}/addon-groups/${groupId}/link`, {method: 'POST'})
-            .then(r => { if (r.ok) document.querySelector('.cat-btn.active').click(); });
-    }
-</script>
+        <div class="hidden mt-2" id="cat-edit-{{$cat.Id}}">
+            <form class="flex gap-2"
+                hx-patch="/api/admin/categories/{{$cat.Id}}"
+                hx-swap="none"
+                hx-on::after-request="if(event.detail.successful){ toggleHidden(document.getElementById('cat-view-{{$cat.Id}}')); toggleHidden(document.getElementById('cat-edit-{{$cat.Id}}')); htmx.ajax('GET', '/fragments/admin/categories', {target:'#admin-content', swap:'innerHTML'}); }">
+                <input type="text" name="name" value="{{$cat.Name}}" class="input flex-1" required>
+                <button type="submit" class="btn btn--primary btn--stretch"><i class="ph ph-check"></i></button>
+                <button type="button" class="btn btn--stretch"
+                    onclick="toggleHidden(document.getElementById('cat-view-{{$cat.Id}}')); toggleHidden(document.getElementById('cat-edit-{{$cat.Id}}'))">
+                    <i class="ph ph-x"></i>
+                </button>
+            </form>
+        </div>
+
+        <div id="subcat-section-{{$cat.Id}}"
+            class="{{if not $open}}hidden {{end}}pl-4 bl-2 mt-2 flex flex-col gap-2"
+            onclick="event.stopPropagation()">
+
+            <form class="flex gap-2"
+                hx-post="/api/categories/{{$cat.Id}}/subcategories"
+                hx-swap="none"
+                hx-on::after-request="if(event.detail.successful){ this.reset(); htmx.ajax('GET', '/fragments/admin/categories?cat_id={{$cat.Id}}', {target:'#admin-content', swap:'innerHTML'}); }">
+                <input type="text" name="name" placeholder="Nouvelle sous-catégorie" class="input flex-1" required>
+                <button type="submit" class="btn btn--primary btn--stretch"><i class="ph ph-plus"></i></button>
+            </form>
+
+            {{range $.SubCategories}}
+            {{if eq .CategoryId $cat.Id}}
+            {{$subcat := .}}
+            {{$linkedGroups := index $.SubCatAddonGroups $subcat.Id}}
+            <div id="subcat-{{$subcat.Id}}">
+                <div class="flex items-center gap-2" id="subcat-view-{{$subcat.Id}}">
+                    <span class="flex-1 text-dim">{{$subcat.Name}}</span>
+                    <button class="btn btn--icon btn--sm"
+                        onclick="document.getElementById('subcat-ag-select-{{$subcat.Id}}').showPicker ? document.getElementById('subcat-ag-select-{{$subcat.Id}}').showPicker() : document.getElementById('subcat-ag-select-{{$subcat.Id}}').click()">
+                        <i class="ph ph-link"></i>
+                    </button>
+                    <select id="subcat-ag-select-{{$subcat.Id}}" class="sr-only"
+                        onchange="if(this.value){ const v=this.value; this.value=''; apiLink('POST', `/api/admin/subcategories/{{$subcat.Id}}/addon-groups/${v}/link`, () => htmx.ajax('GET', '/fragments/admin/categories?cat_id={{$cat.Id}}', {target:'#admin-content', swap:'innerHTML'})); }">
+                        <option value="">Choisir un groupe d'extras</option>
+                        {{range $.AddonGroups}}
+                        <option value="{{.Id}}">{{.Name}}</option>
+                        {{end}}
+                    </select>
+                    <button class="btn btn--icon btn--sm"
+                        onclick="toggleHidden(document.getElementById('subcat-view-{{$subcat.Id}}')); toggleHidden(document.getElementById('subcat-edit-{{$subcat.Id}}'))">
+                        <i class="ph ph-pencil-simple"></i>
+                    </button>
+                    <button class="btn btn--icon btn--sm btn--danger"
+                        hx-delete="/api/admin/subcategories/{{$subcat.Id}}"
+                        hx-confirm="Supprimer {{$subcat.Name}} ?"
+                        hx-swap="none"
+                        hx-on::after-request="if(event.detail.successful){ htmx.ajax('GET', '/fragments/admin/categories?cat_id={{$cat.Id}}', {target:'#admin-content', swap:'innerHTML'}); }">
+                        <i class="ph ph-trash"></i>
+                    </button>
+                </div>
+
+                <div id="pills-{{$subcat.Id}}" class="flex flex-wrap gap-2 mt-2">
+                    {{range $linkedGroups}}
+                    <span class="pill pill--accent">
+                        {{.Name}}
+                        <button
+                            hx-delete="/api/admin/subcategories/{{$subcat.Id}}/addon-groups/{{.Id}}/link"
+                            hx-swap="none"
+                            hx-on::after-request="if(event.detail.successful){ htmx.ajax('GET', '/fragments/admin/categories?cat_id={{$cat.Id}}', {target:'#admin-content', swap:'innerHTML'}); }"
+                            title="Délier">x</button>
+                    </span>
+                    {{end}}
+                </div>
+
+                <div class="hidden mt-2" id="subcat-edit-{{$subcat.Id}}">
+                    <form class="flex gap-2"
+                        hx-patch="/api/admin/subcategories/{{$subcat.Id}}"
+                        hx-swap="none"
+                        hx-on::after-request="if(event.detail.successful){ toggleHidden(document.getElementById('subcat-view-{{$subcat.Id}}')); toggleHidden(document.getElementById('subcat-edit-{{$subcat.Id}}')); htmx.ajax('GET', '/fragments/admin/categories?cat_id={{$cat.Id}}', {target:'#admin-content', swap:'innerHTML'}); }">
+                        <input type="text" name="name" value="{{$subcat.Name}}" class="input flex-1" required>
+                        <button type="submit" class="btn btn--primary btn--stretch"><i class="ph ph-check"></i></button>
+                        <button type="button" class="btn btn--stretch"
+                            onclick="toggleHidden(document.getElementById('subcat-view-{{$subcat.Id}}')); toggleHidden(document.getElementById('subcat-edit-{{$subcat.Id}}'))">
+                            <i class="ph ph-x"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {{end}}
+            {{end}}
+        </div>
+    </div>
+    {{end}}
+</div>
 {{end}}

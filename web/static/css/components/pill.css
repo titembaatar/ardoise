@@ -1,0 +1,46 @@
+.pill {
+  --_bg:     var(--tag-bg, var(--clr-bg-raised));
+  --_clr:  var(--tag-clr, var(--clr-text-dim));
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  background: var(--_bg);
+  border-radius: var(--round-full);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  color: var(--_clr);
+
+  & button {
+    --_btn-clr: var(--pill-btn-clr, var(--clr-text-dim));
+
+    color: var(--_btn-clr);
+    line-height: 1;
+    padding: 0;
+    transition: clr 0.15s;
+
+    &:hover { color: var(--clr-danger); }
+  }
+}
+
+.pill--success {
+  --tag-bg:     var(--clr-success);
+  --tag-border: var(--clr-success);
+  --tag-clr:  var(--clr-text);
+
+  button {
+    --pill-btn-clr: var(--clr-text);
+  }
+}
+
+.pill--accent {
+  --tag-bg:     var(--clr-accent);
+  --tag-border: var(--clr-accent);
+  --tag-clr:  var(--clr-bg);
+
+  button {
+    --pill-btn-clr: var(--clr-bg);
+  }
+}
