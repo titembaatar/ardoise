@@ -5,7 +5,7 @@ function basketKey(itemId, variantId) {
   return `${itemId}:${variantId ?? 0}`;
 }
 
-function setQty(itemId, variantId, name, price, delta, hasAddons) {
+function setQty(itemId, variantId, name, price, delta) {
   const key = basketKey(itemId, variantId);
   const existing = basket.get(key);
   const currentQty = existing?.qty ?? 0;
@@ -25,14 +25,6 @@ function setQty(itemId, variantId, name, price, delta, hasAddons) {
   if (qtyEl) {
     qtyEl.textContent = newQty;
     qtyEl.className = 'text-mono text-center text-lg ' + (newQty === 0 ? 'text-dim' : 'text-accent');
-  }
-
-  if (hasAddons) {
-    const tray = document.getElementById(`note-${itemId}-${variantId ?? 0}`);
-    if (tray) {
-      if (newQty === 1 && currentQty === 0) tray.classList.remove('hidden');
-      else if (newQty === 0) tray.classList.add('hidden');
-    }
   }
 
   syncBasketBar();
