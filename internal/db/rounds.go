@@ -139,6 +139,11 @@ func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.R
 			if err != nil {
 				return models.Round{}, fmt.Errorf("failed to insert addon: %w", err)
 			}
+
+			roundItems[i].Addons = append(roundItems[i].Addons, models.RoundItemAddon{
+				AddonName: addon.Name,
+				Quantity:  addon.Quantity,
+			})
 		}
 	}
 
@@ -309,6 +314,11 @@ func CreateTabWithRound(db *sql.DB, tabName string, waiterId int, inputs []Round
 			if err != nil {
 				return models.Tab{}, models.Round{}, fmt.Errorf("failed to insert addon: %w", err)
 			}
+
+			roundItems[i].Addons = append(roundItems[i].Addons, models.RoundItemAddon{
+				AddonName: addon.Name,
+				Quantity:  addon.Quantity,
+			})
 		}
 	}
 
