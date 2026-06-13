@@ -100,6 +100,8 @@ func (h *Handler) registerVariantRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/admin/variant-groups/{id}/items", h.CreateVariantGroupItem)
 	mux.HandleFunc("PATCH /api/admin/variant-groups/{id}/items/{vid}", h.UpdateVariantGroupItem)
 	mux.HandleFunc("DELETE /api/admin/variant-groups/{id}/items/{vid}", h.DeleteVariantGroupItem)
+	mux.HandleFunc("PATCH /api/admin/variant-groups/{id}/items/{vid}/default", h.basicAuth(h.SetVariantGroupItemDefault))
+	mux.HandleFunc("DELETE /api/admin/variant-groups/{id}/items/default", h.basicAuth(h.ClearVariantGroupItemDefault))
 
 	mux.HandleFunc("POST /api/admin/subcategories/{id}/variant-groups/{gid}/link", h.basicAuth(h.LinkVariantGroup))
 	mux.HandleFunc("DELETE /api/admin/subcategories/{id}/variant-groups/{gid}/link", h.basicAuth(h.UnlinkVariantGroup))

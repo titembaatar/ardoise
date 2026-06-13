@@ -111,11 +111,12 @@ type RoundItemAddon struct {
 }
 
 type VariantGroupItem struct {
-	Id       int
-	GroupId  int
-	Name     string
-	Price    *int
-	PriceMod *string
+	Id        int
+	GroupId   int
+	Name      string
+	Price     *int
+	PriceMod  *string
+	IsDefault bool
 }
 
 type VariantGroup struct {

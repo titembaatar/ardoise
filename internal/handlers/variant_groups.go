@@ -248,3 +248,42 @@ func (h *Handler) UnlinkVariantGroup(w http.ResponseWriter, r *http.Request) {
 	slog.Info("variant group unlinked", "item_id", itemId, "group_id", groupId)
 	w.WriteHeader(http.StatusNoContent)
 }
+
+func (h *Handler) SetVariantGroupItemDefault(w http.ResponseWriter, r *http.Request) {
+	groupId, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "invalid group id", http.StatusBadRequest)
+		return
+	}
+
+	vid, err := strconv.Atoi(r.PathValue("vid"))
+	if err != nil {
+		http.Error(w, "invalid item id", http.StatusBadRequest)
+		return
+	}
+
+	if err := db.SetVariantGroupItemDefault(h.db, groupId, vid); err != nil {
+		slog.Error("failed to set variant group item default", "group_id", groupId, "vid", vid, "error", err)
+		http.Error(w, "failed to set variant group item default", http.StatusInternalServerError)
+		return
+	}
+
+	slog.Info("variant group item default set", "group_id", groupId, "vid", vid)
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *Handler) ClearVariantGroupItemDefault(w http.ResponseWriter, r *http.Request) {
+	groupId, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "invalid group id", http.StatusBadRequest)
+		return
+	}
+
+	if err := db.SetVariantGroupItemDefault(h.db, groupId, 0); err != nil {
+		slog.Error("failed to clear variant group item default", "group_id", groupId, "error", err)
+		http.Error(w, "failed to clear variant group item default", http.StatusInternalServerError)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}

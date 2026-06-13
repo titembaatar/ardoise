@@ -74,6 +74,7 @@ CREATE TABLE IF NOT EXISTS variant_group_items (
 	name TEXT NOT NULL,
 	price INTEGER NULL,
 	price_mod TEXT NULL,
+	is_default INTEGER NOT NULL DEFAULT 0,
 	FOREIGN KEY (group_id) REFERENCES variant_groups(id) ON DELETE CASCADE
 );
 

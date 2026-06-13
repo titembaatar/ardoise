@@ -94,6 +94,11 @@ func runMigrations(db *sql.DB) error {
 			column: "price_mod",
 			sql:    "ALTER TABLE item_variants ADD COLUMN price_mod TEXT NULL",
 		},
+		{
+			table:  "variant_group_items",
+			column: "is_default",
+			sql:    "ALTER TABLE variant_group_items ADD COLUMN is_default INTEGER NOT NULL DEFAULT 0",
+		},
 	}
 
 	for _, m := range migrations {

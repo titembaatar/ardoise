@@ -108,6 +108,25 @@ func SetVariantDefault(db *sql.DB, itemId, variantId int) error {
 		if err != nil {
 			return fmt.Errorf("failed to set default: %w", err)
 		}
+	} else {
+		var groupDefaultName string
+		tx.QueryRow(`
+			SELECT vgi.name
+			FROM variant_group_items vgi
+			JOIN item_variant_groups ivg ON ivg.group_id = vgi.group_id
+			WHERE ivg.item_id = ? AND vgi.is_default = 1
+			LIMIT 1`,
+			itemId,
+		).Scan(&groupDefaultName)
+
+		if groupDefaultName != "" {
+			tx.Exec(
+				`UPDATE item_variants
+				SET is_default = 1
+				WHERE item_id = ? AND name = ?`,
+				itemId, groupDefaultName,
+			)
+		}
 	}
 
 	return tx.Commit()
@@ -190,10 +209,10 @@ func DeleteVariantGroup(db *sql.DB, id int) error {
 
 func GetVariantGroupItems(db *sql.DB, groupId int) ([]models.VariantGroupItem, error) {
 	rows, err := db.Query(
-		`SELECT id, group_id, name, price, price_mod
+		`SELECT id, group_id, name, price, price_mod, is_default
 		FROM variant_group_items
 		WHERE group_id = ?
-		ORDER BY name ASC`,
+		ORDER BY is_default DESC, name ASC`,
 		groupId,
 	)
 	if err != nil {
@@ -206,7 +225,7 @@ func GetVariantGroupItems(db *sql.DB, groupId int) ([]models.VariantGroupItem, e
 		var item models.VariantGroupItem
 		var price sql.NullInt64
 		var priceMod sql.NullString
-		err := rows.Scan(&item.Id, &item.GroupId, &item.Name, &price, &priceMod)
+		err := rows.Scan(&item.Id, &item.GroupId, &item.Name, &price, &priceMod, &item.IsDefault)
 		if err != nil {
 			return nil, fmt.Errorf("failed to scan variant group item: %w", err)
 		}
@@ -255,6 +274,79 @@ func DeleteVariantGroupItem(db *sql.DB, id int) error {
 	}
 
 	return nil
+}
+
+func SetVariantGroupItemDefault(db *sql.DB, groupId, vgItemId int) error {
+	tx, err := db.Begin()
+	if err != nil {
+		return fmt.Errorf("failed to begin transaction: %w", err)
+	}
+	defer tx.Rollback()
+
+	if _, err = tx.Exec(
+		`UPDATE variant_group_items
+		SET is_default = 0
+		WHERE group_id = ?`,
+		groupId,
+	); err != nil {
+		return fmt.Errorf("failed to clear group defaults: %w", err)
+	}
+
+	var defaultName string
+	if vgItemId > 0 {
+		if _, err = tx.Exec(
+			`UPDATE variant_group_items
+			SET is_default = 1
+			WHERE id = ? AND group_id = ?`,
+			vgItemId, groupId,
+		); err != nil {
+			return fmt.Errorf("failed to set group default: %w", err)
+		}
+		tx.QueryRow(
+			`SELECT name FROM variant_group_items
+			WHERE id = ?`,
+			vgItemId,
+		).Scan(&defaultName)
+	}
+
+	if defaultName != "" {
+		rows, err := tx.Query(
+			`SELECT item_id FROM item_variant_groups
+			WHERE group_id = ?`,
+			groupId,
+		)
+		if err != nil {
+			return fmt.Errorf("failed to get linked items: %w", err)
+		}
+
+		var itemIds []int
+		for rows.Next() {
+			var id int
+			rows.Scan(&id)
+			itemIds = append(itemIds, id)
+		}
+		rows.Close()
+
+		for _, itemId := range itemIds {
+			var hasDefault int
+			tx.QueryRow(
+				`SELECT COUNT(*) FROM item_variants
+				WHERE item_id = ? AND is_default = 1`,
+				itemId,
+			).Scan(&hasDefault)
+			if hasDefault > 0 {
+				continue
+			}
+			tx.Exec(
+				`UPDATE item_variants
+				SET is_default = 1
+				WHERE item_id = ? AND name = ?`,
+				itemId, defaultName,
+			)
+		}
+	}
+
+	return tx.Commit()
 }
 
 func GetItemVariantGroups(db *sql.DB, itemId int) ([]models.VariantGroup, error) {
@@ -372,6 +464,29 @@ func LinkVariantGroup(db *sql.DB, itemId, groupId int) error {
 		}
 	}
 
+	var defaultName string
+	tx.QueryRow(
+		`SELECT name FROM variant_group_items
+		WHERE group_id = ? AND is_default = 1`,
+		groupId,
+	).Scan(&defaultName)
+	if defaultName != "" {
+		var hasDefault int
+		tx.QueryRow(
+			`SELECT COUNT(*) FROM item_variants
+			WHERE item_id = ? AND is_default = 1`,
+			itemId,
+		).Scan(&hasDefault)
+		if hasDefault == 0 {
+			tx.Exec(
+				`UPDATE item_variants
+				SET is_default = 1
+				WHERE item_id = ? AND name = ?`,
+				itemId, defaultName,
+			)
+		}
+	}
+
 	return tx.Commit()
 }
 
@@ -403,17 +518,17 @@ func UnlinkVariantGroup(db *sql.DB, itemId, groupId int) error {
 
 	for _, name := range names {
 		_, err = tx.Exec(
-			`UPDATE item_variants
-			SET is_default = 0
-			WHERE item_id = ? AND name = ? AND is_default = 1`,
+			`UPDATE round_items
+			SET variant_id = NULL
+			WHERE variant_id IN (
+				SELECT id FROM item_variants
+				WHERE item_id = ? AND name = ?
+			)`,
 			itemId, name,
 		)
 		if err != nil {
-			return fmt.Errorf("failed to clear default: %w", err)
+			return fmt.Errorf("failed to clear round_items variant ref: %w", err)
 		}
-	}
-
-	for _, name := range names {
 		_, err = tx.Exec(
 			`DELETE FROM item_variants
 			WHERE item_id = ? AND name = ?`,

@@ -89,6 +89,27 @@
                         {{if $item.Price}}<span class="text-mono text-sm">· {{formatPrice $item.Price}}</span>{{end}}
                         {{if $item.PriceMod}}<span class="text-mono text-sm">{{$item.PriceMod}}</span>{{end}}
                     </span>
+                    {{if $item.IsDefault}}
+                    <button class="btn btn--icon btn--sm btn--accent"
+                        hx-delete="/api/admin/variant-groups/{{$group.Id}}/items/default"
+                        hx-swap="none"
+                        hx-on::after-request="if(event.detail.successful){
+                        htmx.ajax('GET', '/fragments/admin/variant-groups?variant_group_id={{$group.Id}}', {target:'#admin-content', swap:'innerHTML'});
+                        }"
+                        title="Retirer le défaut">
+                        <i class="ph ph-star"></i>
+                    </button>
+                    {{else}}
+                    <button class="btn btn--icon btn--sm"
+                        hx-patch="/api/admin/variant-groups/{{$group.Id}}/items/{{$item.Id}}/default"
+                        hx-swap="none"
+                        hx-on::after-request="if(event.detail.successful){
+                        htmx.ajax('GET', '/fragments/admin/variant-groups?variant_group_id={{$group.Id}}', {target:'#admin-content', swap:'innerHTML'});
+                        }"
+                        title="Définir par défaut">
+                        <i class="ph ph-star"></i>
+                    </button>
+                    {{end}}
                     <button class="btn btn--icon btn--sm"
                         onclick="toggleHidden(document.getElementById('vgi-view-{{$item.Id}}'));
                         toggleHidden(document.getElementById('vgi-edit-{{$item.Id}}'))">
