@@ -1,0 +1,89 @@
+# Changelog
+
+## v1.5.0
+
+### Refactor
+- **web**: full CSS architecture overhaul; design tokens, BEM components, utility classes, no more inline styles
+- **web**: HTMX fragment architecture; partial page swaps replacing full reloads throughout
+- **web**: JS consolidated into focused files
+- **admin**: navigation redesigned as a grid of cards, each section on its own dedicated page
+- **admin**: all inline `<script>` blocks removed; logic moved to static JS files
+- **round**: tab creation deferred until round is confirmed
+
+### Features
+- **variant groups**: create reusable variant groups (e.g. "Size" with 25cl/50cl) and link them to multiple items at once
+- **variant groups**: changes to a group (add/rename/delete variant) propagate automatically to all linked items
+- **variant groups**: set a default variant on a group, applied automatically when linking to items with no existing default
+- **variant groups**: price modifier support (`+100`, `-50`, `*2`) in addition to fixed prices
+- **addon groups**: create reusable addon groups and link them to items or subcategories
+- **addon groups**: subcategory-level links apply to all items in that subcategory
+- **round page**: free add-ons per round item (Ice Cube, Glasses...); accessible via the note button
+- **round page**: rename an active tab directly from the tab page
+- **history**: cancel an individual round from the tab page (admin only)
+- **admin waiters**: toggle buttons (admin, sort) displayed as a labeled grid per waiter card
+- **admin categories**: collapsible subcategory sections with inline addon group linking
+- **admin items**: cat/subcat filter bar with inline variant and addon group management
+
+### Fixes
+- **variant**: price modifiers (`*2`, `+100`) now correctly computed in basket total and item picker display
+- **variant**: unlinking a variant group no longer fails when variants have been previously ordered
+- **variant**: clearing an item default variant now restores the variant group default if one exists
+- **round**: auto-focus on tab name input when opening the creation modal
+- **round**: addon tray no longer auto-opens when adding an item
+
+## v1.4.0
+
+### Features
+- **round**: item notes, which are free text per round item, shown on tab, history and receipt
+- **config**: paper width config via `ARDOISE_PRINTER_PAPER=58` or `80` (default)
+
+### Fixes
+- zero price items now allowed (free items, staff drinks)
+- smart quotes and apostrophes now print correctly on thermal printer
+- admin waiters bypass the password prompt automatically
+- price inputs reject negative values at the browser level
+
+## v1.3.0
+
+### Features
+- **history**: delete closed tabs (admin only)
+- **admin**: edit category names
+- **admin**: edit subcategory names
+- **admin**: edit waiter names
+
+## v1.2.1
+
+### Fixes
+- variants now sorted alphabetically, default variant stays first
+- fixed double subcat bar appearing when clicking `Tous` in admin items
+- fixed variant edit cancel button size inconsistent with confirm button
+
+## v1.2.0
+
+### Features
+- **items**: sort alphabetically per waiter preference
+
+## v1.1.0
+
+### Features
+- **variants**: items can have variants (sizes, flavours, formats) with optional default
+- **variants**: tap item name in picker to expand and select a non-default variant
+- **variants**: basket tracks item+variant pairs independently
+- **variants**: variant name printed on receipts
+- **admin**: inline variant management per item (add, edit, delete, set default)
+- **csv**: new columns `variant`, `variant_price`, `is_default`, export includes variants, import creates them; backwards compatible
+
+### Fixes
+- item delete shows a clear error if the item has been ordered
+
+## v1.0.0
+
+### Features
+- tab and round management for waiters
+- ESC/POS thermal printer support (print round, print tab)
+- admin panel; waiter, category, subcategory and item management
+- CSV import/export for items
+- order history
+- sales statistics with thermal print recap
+- database backup
+- PWA support
