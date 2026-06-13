@@ -63,6 +63,7 @@ func (h *Handler) registerTabRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PATCH /api/tabs/{id}/rounds/{round_id}/close", h.CloseRound)
 
 	mux.HandleFunc("POST /api/tabs/{id}/print", h.PrintTab)
+	mux.HandleFunc("POST /api/tabs/{id}/print/detail", h.PrintDetailTab)
 }
 
 func (h *Handler) registerWaiterRoutes(mux *http.ServeMux) {

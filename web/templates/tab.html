@@ -101,7 +101,7 @@
 {{if .HasPrinter}}
 <div class="flex gap-4 mb-4">
     <button class="btn btn--lg w-full"
-        hx-post="/api/tabs/{{.Tab.Id}}/print"
+        hx-post="/api/tabs/{{.Tab.Id}}/print/detail"
         hx-swap="none"
         hx-on::after-request="showToast('Impression envoyée')">
         <i class="ph ph-printer"></i> Détail
