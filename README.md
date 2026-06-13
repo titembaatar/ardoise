@@ -15,12 +15,12 @@ Built for simplicity, no cloud, no subscriptions.
 ## Features
 - Open and manage tabs per waiter
 - Add rounds of drinks with a category/subcategory item picker
-- Item variants
-- Optional default variant with +/- quick-add buttons
-- Free text notes per round item
+- Item variants with optional default and price modifiers (`+100`, `*2`)
+- Reusable variant groups and addon groups linkable to multiple items or subcategories
+- Free text notes and add-ons per round item
 - Automatic ESC/POS receipt printing on round submission (58mm and 80mm paper)
 - Pay individual rounds or settle the full tab
-- Admin panel to manage waiters, categories, subcategories, items and variants
+- Admin panel to manage waiters, categories, subcategories, items, variants and addon groups
 - Order history with per-day filtering
 - Sales reporting
 - Automatic database backup
@@ -52,7 +52,7 @@ All configuration is via environment variables. Set them in `docker-compose.yml`
 | `ARDOISE_LOG_FILE` | *(empty)* | Log file path. Logs to stderr only if not set |
 | `ARDOISE_BACKUP` | `true` | Enable database backup automation |
 | `ARDOISE_BACKUP_DIR` | `/data/backup` | Directory where to write backups |
-| `ARDOISE_BACKUP_INTERVAL` | `24h` | Interval between backups (time.Duration) |
+| `ARDOISE_BACKUP_INTERVAL` | `24h` | Interval between backups (Go duration string) |
 | `ARDOISE_BACKUP_KEEP` | `7` | Number of backups to keep |
 
 ## CSV format
@@ -88,7 +88,7 @@ curl http://localhost:5678/api/tabs/1
 Create a tab
 ```sh
 curl -X POST http://localhost:5678/api/tabs \
-  -d "name=Terrasse&waiter_id=1"
+  -d "name=Terrace&waiter_id=1"
 ```
 
 Close a tab
@@ -102,19 +102,34 @@ curl -X POST http://localhost:5678/api/tabs/1/print
 ```
 
 ### Rounds
-Create a round with optional variant and note (triggers printer if configured)
+Create a round with optional variant, add-ons and note (triggers printer if configured)
 ```sh
 curl -X POST http://localhost:5678/api/tabs/1/rounds \
   -H "Content-Type: application/json" \
   -d '{"waiter_id": 1, "items": [
     {"item_id": 1, "quantity": 2},
-    {"item_id": 2, "variant_id": 3, "quantity": 1, "note": "no ice"}
+    {"item_id": 2, "variant_id": 3, "quantity": 1, "note": "no ice",
+     "addons": [{"name": "Glass", "quantity": 1}]}
+  ]}'
+```
+
+Create a round and a new tab simultaneously
+```sh
+curl -X POST http://localhost:5678/api/rounds \
+  -H "Content-Type: application/json" \
+  -d '{"tab_name": "Terrace", "waiter_id": 1, "items": [
+    {"item_id": 1, "quantity": 2}
   ]}'
 ```
 
 Mark a round as paid
 ```sh
 curl -X PATCH http://localhost:5678/api/tabs/1/rounds/1/close
+```
+
+Cancel a round
+```sh
+curl -X DELETE http://localhost:5678/api/tabs/1/rounds/1
 ```
 
 ### Waiters
@@ -177,7 +192,7 @@ curl -X POST http://localhost:5678/api/admin/items/1/toggle
 Update item name and price
 ```sh
 curl -X PATCH http://localhost:5678/api/admin/items/1 \
-  -d "name=Pinte&price=600"
+  -d "name=Pint&price=600"
 ```
 
 Delete an item
@@ -209,7 +224,7 @@ curl -X DELETE http://localhost:5678/api/admin/waiters/1
 Update category name
 ```sh
 curl -X PATCH http://localhost:5678/api/admin/categories/1 \
-  -d "name=Alcool"
+  -d "name=Alcohol"
 ```
 
 Delete a category
@@ -234,10 +249,13 @@ curl -X DELETE http://localhost:5678/api/admin/tabs/1
 ```
 
 ### Variants
-Create a variant
+Create a variant (fixed price or modifier)
 ```sh
 curl -X POST http://localhost:5678/api/admin/items/1/variants \
   -d "name=25cl&price=350"
+
+curl -X POST http://localhost:5678/api/admin/items/1/variants \
+  -d "name=Double&price=*2"
 ```
 
 Update a variant
@@ -259,6 +277,57 @@ curl -X DELETE http://localhost:5678/api/admin/items/1/variants/default
 Delete a variant
 ```sh
 curl -X DELETE http://localhost:5678/api/admin/items/1/variants/1
+```
+
+### Variant groups
+Create a variant group
+```sh
+curl -X POST http://localhost:5678/api/admin/variant-groups \
+  -d "name=Size"
+```
+
+Add an item to a variant group
+```sh
+curl -X POST http://localhost:5678/api/admin/variant-groups/1/items \
+  -d "name=25cl&price=350"
+```
+
+Set default item in a variant group
+```sh
+curl -X PATCH http://localhost:5678/api/admin/variant-groups/1/items/1/default
+```
+
+Link a variant group to an item
+```sh
+curl -X POST http://localhost:5678/api/admin/items/1/variant-groups/1/link
+```
+
+Unlink a variant group from an item
+```sh
+curl -X DELETE http://localhost:5678/api/admin/items/1/variant-groups/1/link
+```
+
+### Addon groups
+Create an addon group
+```sh
+curl -X POST http://localhost:5678/api/admin/addon-groups \
+  -d "name=Extras"
+```
+
+Add an item to an addon group
+```sh
+curl -X POST http://localhost:5678/api/admin/addon-groups/1/items \
+  -d "name=Ice"
+```
+
+Link an addon group to an item
+```sh
+curl -X POST http://localhost:5678/api/admin/items/1/addon-groups/1/link
+```
+
+Link an addon group to a subcategory
+```sh
+curl -X POST http://localhost:5678/api/admin/subcategories/1/addon-groups/1/link
 ```
 
 ### CSV
