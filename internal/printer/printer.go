@@ -20,6 +20,9 @@ var (
 	cmdBoldOff     = []byte{0x1B, 0x45, 0x00}
 	cmdCut         = []byte{0x1D, 0x56, 0x42, 0x00}
 	cmdFeed        = []byte{0x0A}
+
+	cmdSizeNormal = []byte{0x1D, 0x21, 0x00}
+	cmdSizeDouble = []byte{0x1D, 0x21, 0x11}
 )
 
 type Printer struct {
@@ -67,10 +70,20 @@ func toCP850(s string) string {
 	return encoded
 }
 
-func (p *Printer) itemLine(label, price string) string {
+func itemLineN(label, price string, width int) string {
 	priceWidth := 8
-	nameWidth := p.width - priceWidth
+	nameWidth := width - priceWidth
 	return fmt.Sprintf("%-*s%*s", nameWidth, label, priceWidth, price)
+}
+
+func (p *Printer) itemLine(label, price string) string {
+	return itemLineN(label, price, p.width)
+}
+
+func (p *Printer) writeSized(b *printBuf, cmd []byte, multiplier int, fn func(width int)) {
+	b.write(cmd)
+	fn(p.width / multiplier)
+	b.write(cmdSizeNormal)
 }
 
 func New(ip, port, barName string, width int) *Printer {
@@ -86,13 +99,15 @@ func (p *Printer) printItem(b *printBuf, item models.RoundItem) {
 	if item.VariantName != "" {
 		name += " " + item.VariantName
 	}
-	label := fmt.Sprintf("%dx %s", item.Quantity, toCP850(name))
 	price := fmt.Sprintf("%d.%02d", item.LineTotal/100, item.LineTotal%100)
-	b.writeln(p.itemLine(label, price))
+
+	p.writeSized(b, cmdSizeDouble, 2, func(w int) {
+		label := fmt.Sprintf("%dx %s", item.Quantity, toCP850(name))
+		b.writeln(itemLineN(label, price, w))
+	})
 
 	for _, addon := range item.Addons {
-		line := fmt.Sprintf("   + %dx %s", addon.Quantity, toCP850(addon.AddonName))
-		b.writeln(line)
+		b.writeln(fmt.Sprintf("   + %dx %s", addon.Quantity, toCP850(addon.AddonName)))
 	}
 
 	if item.Note != "" {
@@ -112,32 +127,42 @@ func (p *Printer) PrintRound(round models.Round, tabName string, waiterName stri
 	// Init
 	b.write(cmdInit)
 	b.write(cmdCodePage)
+	b.write(cmdSizeNormal)
 
 	// Header
 	b.write(cmdAlignCenter)
 	b.write(cmdBoldOn)
-	b.writeln(toCP850(p.barName))
+	p.writeSized(b, cmdSizeDouble, 2, func(w int) {
+		b.writeln(toCP850(p.barName))
+		b.writeln(toCP850(tabName))
+	})
 	b.write(cmdBoldOff)
-	b.writeln(toCP850(tabName))
 
 	// Round info
 	b.write(cmdAlignLeft)
-	b.writeln(toCP850(fmt.Sprintf("Tournée #%d", round.RoundNum)))
-	b.writefln("Serveur: %s", toCP850(waiterName))
-	b.writefln("Heure:   %s", round.CreatedAt.Format("15:04"))
-	b.writeln(strings.Repeat("-", p.width))
+	p.writeSized(b, cmdSizeDouble, 2, func(w int) {
+		b.writeln(toCP850(fmt.Sprintf("Tournée #%d", round.RoundNum)))
+		b.writefln("Serveur: %s", toCP850(waiterName))
+		b.writefln("Heure:   %s", round.CreatedAt.Format("15:04"))
+		b.writeln(strings.Repeat("-", w))
+	})
 
 	// Items
 	for _, item := range round.Items {
 		p.printItem(b, item)
 	}
 
-	b.writeln(strings.Repeat("-", p.width))
+	// Separator
+	p.writeSized(b, cmdSizeDouble, 2, func(w int) {
+		b.writeln(strings.Repeat("-", w))
+	})
 
 	// Total
 	b.write(cmdBoldOn)
-	total := fmt.Sprintf("%d.%02d", round.SubTotal/100, round.SubTotal%100)
-	b.writeln(p.itemLine("TOTAL", total))
+	p.writeSized(b, cmdSizeDouble, 2, func(w int) {
+		total := fmt.Sprintf("%d.%02d", round.SubTotal/100, round.SubTotal%100)
+		b.writeln(itemLineN("TOTAL", total, w))
+	})
 	b.write(cmdBoldOff)
 
 	for range 4 {
