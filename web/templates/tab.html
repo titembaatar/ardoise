@@ -44,10 +44,10 @@
 {{range $round := .Tab.Rounds}}
 <div class="card flex flex-col overflow-hidden mb-4">
     <div class="flex items-center gap-4 text-mono text-dim text-sm uppercase">
-            <span>Tournée #{{.RoundNum}} / {{formatTime .CreatedAt}}</span>
-            {{if eq $round.Status "paid"}}
-            <span class="pill pill--success">Payé</span>
-            {{end}}
+        <span>Tournée #{{.RoundNum}} / {{formatTime .CreatedAt}}</span>
+        {{if eq $round.Status "paid"}}
+        <span class="pill pill--success">Payé</span>
+        {{end}}
         <div class="flex-1"></div>
         <button class="btn btn--icon"
             hx-delete="/api/tabs/{{$.Tab.Id}}/rounds/{{$round.Id}}"
@@ -72,12 +72,12 @@
         {{end}}
     </div>
     <div class="mb-4 bt-1">
-    <div class="flex items-end text-mono text-base text-accent slim">
-        <div class="flex-1"></div>
-        <span class="{{if eq $round.Status "paid"}}text-dim{{end}}">
-            {{formatPrice .SubTotal}}
-        </span>
-    </div>
+        <div class="flex items-end text-mono text-base text-accent slim">
+            <div class="flex-1"></div>
+            <span class="{{if eq $round.Status "paid"}}text-dim{{end}}">
+                {{formatPrice .SubTotal}}
+            </span>
+        </div>
     </div>
     {{if eq $round.Status "active"}}
     {{if eq $.Tab.Status "active"}}
