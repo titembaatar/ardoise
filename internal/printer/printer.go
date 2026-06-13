@@ -251,6 +251,11 @@ func (p *Printer) PrintStats(stats models.PeriodStats, periodLabel string) error
 	b.write(cmdInit)
 	b.write(cmdCodePage)
 
+	// Blank spaceer
+	for range 4 {
+		b.write(cmdFeed)
+	}
+
 	// Header
 	b.write(cmdAlignCenter)
 	b.write(cmdBoldOn)
