@@ -21,7 +21,7 @@ type Config struct {
 	BackupInterval    time.Duration
 	BackupKeep        int
 	PrinterChars      int
-	PrinterRoundSize  int
+	PrinterRoundScale int
 	PrinterBlankLines int
 }
 
@@ -59,9 +59,9 @@ func Load() (Config, error) {
 		printerChars = 48
 	}
 
-	printerRoundSize, err := strconv.Atoi(getEnv("ARDOISE_PRINT_ROUND_SIZE", "1"))
-	if err != nil || (printerRoundSize != 1 && printerRoundSize != 2) {
-		printerRoundSize = 1
+	printerRoundScale, err := strconv.Atoi(getEnv("ARDOISE_PRINTER_ROUND_SCALE", "1"))
+	if err != nil || (printerRoundScale != 1 && printerRoundScale != 2) {
+		printerRoundScale = 1
 	}
 
 	printerBlankLines, err := strconv.Atoi(getEnv("ARDOISE_PRINTER_BLANK_LINES", "0"))
@@ -86,7 +86,7 @@ func Load() (Config, error) {
 		BackupInterval:    backupInterval,
 		BackupKeep:        backupKeep,
 		PrinterChars:      printerChars,
-		PrinterRoundSize:  printerRoundSize,
+		PrinterRoundScale: printerRoundScale,
 		PrinterBlankLines: printerBlankLines,
 	}
 

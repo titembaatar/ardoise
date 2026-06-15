@@ -53,7 +53,7 @@ func main() {
 		cfg.PrinterPort,
 		cfg.BarName,
 		cfg.PrinterChars,
-		cfg.PrinterRoundSize,
+		cfg.PrinterRoundScale,
 		cfg.PrinterBlankLines,
 	)
 	if err := handlers.InitTemplates(); err != nil {

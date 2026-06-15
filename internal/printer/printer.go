@@ -30,7 +30,7 @@ type Printer struct {
 	address    string
 	barName    string
 	width      int
-	roundSize  int
+	roundScale int // 1 = normal, 2 = double
 	blankLines int
 }
 
@@ -143,12 +143,12 @@ func groupTabItems(tab models.Tab) []groupedItem {
 	return result
 }
 
-func New(ip, port, barName string, width, roundSize int, blankLines int) *Printer {
+func New(ip, port, barName string, width, roundScale, blankLines int) *Printer {
 	return &Printer{
 		address:    net.JoinHostPort(ip, port),
 		barName:    barName,
 		width:      width,
-		roundSize:  roundSize,
+		roundScale: roundScale,
 		blankLines: blankLines,
 	}
 }
@@ -209,10 +209,10 @@ func (p *Printer) PrintRound(round models.Round, tabName string, waiterName stri
 	p.initPrint(b)
 	p.printBlankSpacer(b)
 
-	if p.roundSize == 2 {
+	if p.roundScale == 2 {
 		b.write(cmdSizeDouble)
 	}
-	w := p.width / p.roundSize
+	w := p.width / p.roundScale
 
 	// Header
 	b.write(cmdAlignCenter)
