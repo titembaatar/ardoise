@@ -2,24 +2,50 @@
 
 {{define "content"}}
 <div class="flex gap-2 scroll-h mb-4">
-    <a class="btn {{if eq .ActivePeriod "day"}}btn--primary{{end}} flex-1" href="/stats?period=day">Journalier</a>
+    <a class="btn {{if eq .ActivePeriod "day"}}btn--primary{{end}} flex-1" href="/stats?period=day">Jour</a>
     <a class="btn {{if eq .ActivePeriod "week"}}btn--primary{{end}} flex-1" href="/stats?period=week">Hebdo</a>
     <a class="btn {{if eq .ActivePeriod "month"}}btn--primary{{end}} flex-1" href="/stats?period=month">Mensuel</a>
 </div>
 
 {{if .HasPrinter}}
-<button class="btn btn--lg w-full mb-4"
-    hx-post="/api/stats/print?period={{.ActivePeriod}}"
-    hx-swap="none"
-    hx-on::after-request="showToast('Impression envoyée')">
-    <i class="ph ph-printer"></i> Imprimer le récap
-</button>
+<div class="flex gap-2 mb-4">
+    <button class="btn btn--lg flex-1"
+        hx-post="/api/stats/print?period={{.ActivePeriod}}"
+        hx-swap="none"
+        hx-on::after-request="showToast('Impression envoyée')">
+        <i class="ph ph-printer"></i> Récap
+    </button>
+    <button class="btn btn--lg flex-1"
+        hx-post="/api/stats/print/detail?period={{.ActivePeriod}}"
+        hx-swap="none"
+        hx-on::after-request="showToast('Impression envoyée')">
+        <i class="ph ph-printer"></i> Détail
+    </button>
+</div>
 {{end}}
 
 {{if .Stats}}
-<div class="card flex justify-between items-center mb-4">
-    <span class="text-dim text-sm uppercase">Chiffre d'affaires</span>
-    <span class="card__total">{{formatPrice .Stats.TotalRevenue}}</span>
+<div class="card flex flex-col mb-4">
+    <div class="flex justify-between items-center">
+        <span class="text-dim text-sm uppercase">Chiffre d'affaires</span>
+        <span class="card__total">{{formatPrice .Stats.TotalRevenue}}</span>
+    </div>
+    {{if or .Stats.CashRevenue .Stats.CardRevenue}}
+    <div class="list list--slim mt-2">
+        {{if .Stats.CashRevenue}}
+        <div class="list__item">
+            <span class="list__name"><span class="pill pill--success">CASH</span></span>
+            <span class="list__total">{{formatPrice .Stats.CashRevenue}}</span>
+        </div>
+        {{end}}
+        {{if .Stats.CardRevenue}}
+        <div class="list__item">
+            <span class="list__name"><span class="pill pill--info">CB</span></span>
+            <span class="list__total">{{formatPrice .Stats.CardRevenue}}</span>
+        </div>
+        {{end}}
+    </div>
+    {{end}}
 </div>
 
 {{if .Stats.TopByQty}}
@@ -65,6 +91,23 @@
         {{range $i, $s := .Stats.ByCategory}}
         <div class="list__item">
             <span class="list__label">{{inc $i}}.</span>
+            <span class="list__name">{{$s.Name}}</span>
+            <span class="list__total">{{formatPrice $s.Revenue}}</span>
+        </div>
+        {{end}}
+    </div>
+</div>
+{{end}}
+
+{{if .Stats.AllItems}}
+<div class="card flex flex-col mb-4">
+    <div class="flex items-center">
+        <span class="text-mono text-sm text-dim uppercase">Tous les articles</span>
+    </div>
+    <div class="list list--slim">
+        {{range $s := .Stats.AllItems}}
+        <div class="list__item">
+            <span class="list__label text-dim">{{$s.Quantity}}x</span>
             <span class="list__name">{{$s.Name}}</span>
             <span class="list__total">{{formatPrice $s.Revenue}}</span>
         </div>
