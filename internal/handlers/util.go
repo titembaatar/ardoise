@@ -22,7 +22,8 @@ func (h *Handler) getSortAlpha(r *http.Request) bool {
 	return waiter.SortAlpha
 }
 
-func getPeriod(key string) statsPeriod {
+func getPeriod(r *http.Request) statsPeriod {
+	key := r.URL.Query().Get("period")
 	now := time.Now()
 	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
 
@@ -37,6 +38,14 @@ func getPeriod(key string) statsPeriod {
 	case "month":
 		from := time.Date(today.Year(), today.Month(), 1, 0, 0, 0, 0, today.Location())
 		return statsPeriod{"Ce mois", from, today}
+	case "custom":
+		from, err1 := time.Parse("2006-01-02", r.URL.Query().Get("from"))
+		to, err2 := time.Parse("2006-01-02", r.URL.Query().Get("to"))
+		if err1 != nil || err2 != nil || from.After(to) {
+			return statsPeriod{"Aujourd'hui", today, today}
+		}
+		label := from.Format("02/01") + " → " + to.Format("02/01")
+		return statsPeriod{label, from, to}
 	default:
 		return statsPeriod{"Aujourd'hui", today, today}
 	}

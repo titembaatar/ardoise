@@ -291,12 +291,19 @@ func (h *Handler) PageStats(w http.ResponseWriter, r *http.Request) {
 		periodKey = "day"
 	}
 
-	period := getPeriod(periodKey)
+	period := getPeriod(r)
 	stats, err := db.GetStats(h.db, period.from, period.to)
 	if err != nil {
 		slog.Error("failed to get stats", "error", err)
 		http.Error(w, "erreur serveur", http.StatusInternalServerError)
 		return
+	}
+
+	activeFrom := r.URL.Query().Get("from")
+	activeTo := r.URL.Query().Get("to")
+	statsQuery := "period=" + periodKey
+	if periodKey == "custom" && activeFrom != "" && activeTo != "" {
+		statsQuery += "&from=" + activeFrom + "&to=" + activeTo
 	}
 
 	h.render(w, "stats.html", templateData{
@@ -306,6 +313,9 @@ func (h *Handler) PageStats(w http.ResponseWriter, r *http.Request) {
 		IsAdmin:      true,
 		Stats:        &stats,
 		ActivePeriod: periodKey,
+		ActiveFrom:   activeFrom,
+		ActiveTo:     activeTo,
+		StatsQuery:   statsQuery,
 		HasPrinter:   h.printer != nil,
 	})
 }

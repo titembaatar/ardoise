@@ -1,22 +1,31 @@
 {{template "base.html" .}}
 
 {{define "content"}}
-<div class="flex gap-2 scroll-h mb-4">
+<div class="flex gap-2 scroll-h mb-2">
     <a class="btn {{if eq .ActivePeriod "day"}}btn--primary{{end}} flex-1" href="/stats?period=day">Jour</a>
     <a class="btn {{if eq .ActivePeriod "week"}}btn--primary{{end}} flex-1" href="/stats?period=week">Hebdo</a>
     <a class="btn {{if eq .ActivePeriod "month"}}btn--primary{{end}} flex-1" href="/stats?period=month">Mensuel</a>
 </div>
 
+<form class="flex gap-2 mb-4" action="/stats" method="get">
+    <input type="hidden" name="period" value="custom">
+    <input type="date" name="from" value="{{.ActiveFrom}}" class="input flex-1" required>
+    <input type="date" name="to" value="{{.ActiveTo}}" class="input flex-1" required>
+    <button type="submit" class="btn btn--square btn--stretch {{if eq .ActivePeriod "custom"}}btn--primary{{end}}">
+        <i class="ph ph-funnel-simple"></i>
+    </button>
+</form>
+
 {{if .HasPrinter}}
 <div class="flex gap-2 mb-4">
     <button class="btn btn--lg flex-1"
-        hx-post="/api/stats/print?period={{.ActivePeriod}}"
+        hx-post="/api/stats/print?{{.StatsQuery}}"
         hx-swap="none"
         hx-on::after-request="showToast('Impression envoyée')">
         <i class="ph ph-printer"></i> Récap
     </button>
     <button class="btn btn--lg flex-1"
-        hx-post="/api/stats/print/detail?period={{.ActivePeriod}}"
+        hx-post="/api/stats/print/detail?{{.StatsQuery}}"
         hx-swap="none"
         hx-on::after-request="showToast('Impression envoyée')">
         <i class="ph ph-printer"></i> Détail

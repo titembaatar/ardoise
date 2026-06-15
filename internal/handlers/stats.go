@@ -20,12 +20,7 @@ func (h *Handler) PrintStats(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	periodKey := r.URL.Query().Get("period")
-	if periodKey == "" {
-		periodKey = "day"
-	}
-
-	period := getPeriod(periodKey)
+	period := getPeriod(r)
 	stats, err := db.GetStats(h.db, period.from, period.to)
 	if err != nil {
 		slog.Error("failed to get stats for print", "error", err)
@@ -39,7 +34,7 @@ func (h *Handler) PrintStats(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	slog.Info("stats printed", "period", periodKey)
+	slog.Info("stats printed", "label", period.label)
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -49,12 +44,7 @@ func (h *Handler) PrintDetailStats(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	periodKey := r.URL.Query().Get("period")
-	if periodKey == "" {
-		periodKey = "day"
-	}
-
-	period := getPeriod(periodKey)
+	period := getPeriod(r)
 	stats, err := db.GetStats(h.db, period.from, period.to)
 	if err != nil {
 		slog.Error("failed to get stats for detail print", "error", err)
@@ -68,6 +58,6 @@ func (h *Handler) PrintDetailStats(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	slog.Info("detail stats printed", "period", periodKey)
+	slog.Info("detail stats printed", "label", period.label)
 	w.WriteHeader(http.StatusNoContent)
 }

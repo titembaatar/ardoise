@@ -36,6 +36,9 @@ type templateData struct {
 	Date                 time.Time
 	Stats                *models.PeriodStats
 	ActivePeriod         string
+	ActiveFrom           string
+	ActiveTo             string
+	StatsQuery           string
 	VariantGroups        any
 	AddonGroups          any
 	SubCatAddonGroups    map[int][]models.AddonGroup
