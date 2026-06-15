@@ -429,6 +429,9 @@ func (p *Printer) PrintStats(stats models.PeriodStats, periodLabel string) error
 	if stats.CardRevenue > 0 {
 		b.print(itemLine("  Carte", fmt.Sprintf("%d.%02d", stats.CardRevenue/100, stats.CardRevenue%100), p.width))
 	}
+	if stats.UnknownRevenue > 0 {
+		b.print(itemLine("  Non défini", fmt.Sprintf("%d.%02d", stats.UnknownRevenue/100, stats.UnknownRevenue%100), p.width))
+	}
 	p.printSeparator(b, p.width)
 
 	if len(stats.TopByQty) > 0 {
@@ -500,6 +503,9 @@ func (p *Printer) PrintDetailStats(stats models.PeriodStats, periodLabel string)
 	}
 	if stats.CardRevenue > 0 {
 		b.print(itemLine("  Carte", fmt.Sprintf("%d.%02d", stats.CardRevenue/100, stats.CardRevenue%100), p.width))
+	}
+	if stats.UnknownRevenue > 0 {
+		b.print(itemLine("  Non défini", fmt.Sprintf("%d.%02d", stats.UnknownRevenue/100, stats.UnknownRevenue%100), p.width))
 	}
 	b.print(itemLine("Ardoises", fmt.Sprintf("%d", stats.TabCount), p.width))
 	b.print(itemLine("Articles vendus", fmt.Sprintf("%d", stats.ItemsSold), p.width))

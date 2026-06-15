@@ -3,17 +3,18 @@ package models
 import "time"
 
 type PeriodStats struct {
-	From         time.Time
-	To           time.Time
-	TotalRevenue int
-	CashRevenue  int
-	CardRevenue  int
-	TabCount     int
-	ItemsSold    int
-	TopByQty     []ItemStat
-	TopByRevenue []ItemStat
-	ByCategory   []CategoryStat
-	AllItems     []ItemStat
+	From           time.Time
+	To             time.Time
+	TotalRevenue   int
+	CashRevenue    int
+	CardRevenue    int
+	UnknownRevenue int
+	TabCount       int
+	ItemsSold      int
+	TopByQty       []ItemStat
+	TopByRevenue   []ItemStat
+	ByCategory     []CategoryStat
+	AllItems       []ItemStat
 }
 
 type Waiter struct {

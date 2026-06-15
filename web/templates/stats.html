@@ -39,7 +39,7 @@
         <span class="text-dim text-sm uppercase">Chiffre d'affaires</span>
         <span class="card__total">{{formatPrice .Stats.TotalRevenue}}</span>
     </div>
-    {{if or .Stats.CashRevenue .Stats.CardRevenue}}
+    {{if or .Stats.CashRevenue .Stats.CardRevenue .Stats.UnknownRevenue}}
     <div class="list list--slim mt-2">
         {{if .Stats.CashRevenue}}
         <div class="list__item">
@@ -51,6 +51,12 @@
         <div class="list__item">
             <span class="list__name"><span class="pill pill--info">CB</span></span>
             <span class="list__total">{{formatPrice .Stats.CardRevenue}}</span>
+        </div>
+        {{end}}
+        {{if .Stats.UnknownRevenue}}
+        <div class="list__item">
+            <span class="list__name"><span class="pill">Non défini</span></span>
+            <span class="list__total">{{formatPrice .Stats.UnknownRevenue}}</span>
         </div>
         {{end}}
     </div>

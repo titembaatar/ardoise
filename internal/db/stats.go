@@ -21,7 +21,7 @@ func GetStats(db *sql.DB, from, to time.Time) (models.PeriodStats, error) {
 		return models.PeriodStats{}, err
 	}
 
-	stats.CashRevenue, stats.CardRevenue, err = getRevenueByPaymentMethod(db, fromStr, toStr)
+	stats.CashRevenue, stats.CardRevenue, stats.UnknownRevenue, err = getRevenueByPaymentMethod(db, fromStr, toStr)
 	if err != nil {
 		return models.PeriodStats{}, err
 	}
@@ -78,7 +78,7 @@ func getTotalRevenue(db *sql.DB, from, to string) (int, error) {
 	return total, nil
 }
 
-func getRevenueByPaymentMethod(db *sql.DB, from, to string) (int, int, error) {
+func getRevenueByPaymentMethod(db *sql.DB, from, to string) (int, int, int, error) {
 	rows, err := db.Query(
 		`SELECT COALESCE(r.payment_method, ''), COALESCE(SUM(r.sub_total), 0)
 		FROM rounds r
@@ -91,16 +91,16 @@ func getRevenueByPaymentMethod(db *sql.DB, from, to string) (int, int, error) {
 		from, to,
 	)
 	if err != nil {
-		return 0, 0, fmt.Errorf("failed to get revenue by payment method: %w", err)
+		return 0, 0, 0, fmt.Errorf("failed to get revenue by payment method: %w", err)
 	}
 	defer rows.Close()
 
-	var cashTotal, cardTotal int
+	var cashTotal, cardTotal, unknownTotal int
 	for rows.Next() {
 		var method string
 		var total int
 		if err := rows.Scan(&method, &total); err != nil {
-			return 0, 0, fmt.Errorf("failed to scan payment method stat: %w", err)
+			return 0, 0, 0, fmt.Errorf("failed to scan payment method stat: %w", err)
 		}
 
 		switch method {
@@ -108,10 +108,12 @@ func getRevenueByPaymentMethod(db *sql.DB, from, to string) (int, int, error) {
 			cashTotal = total
 		case "card":
 			cardTotal = total
+		default:
+			unknownTotal = total
 		}
 	}
 
-	return cashTotal, cardTotal, rows.Err()
+	return cashTotal, cardTotal, unknownTotal, rows.Err()
 }
 
 func getTabCount(db *sql.DB, from, to string) (int, error) {
