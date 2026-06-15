@@ -133,6 +133,7 @@ func (h *Handler) registerAddonRoutes(mux *http.ServeMux) {
 func (h *Handler) registerStatsRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /stats", h.basicAuth(h.PageStats))
 	mux.HandleFunc("POST /api/stats/print", h.basicAuth(h.PrintStats))
+	mux.HandleFunc("POST /api/stats/print/detail", h.basicAuth(h.PrintDetailStats))
 }
 
 func (h *Handler) registerAdminRoutes(mux *http.ServeMux) {

@@ -11,7 +11,6 @@ import (
 )
 
 func (h *Handler) ListTabs(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
 	tabs, err := db.GetActiveTabs(h.db)
 	if err != nil {
 		slog.Error("failed to fetch tabs", "error", err)
@@ -19,6 +18,7 @@ func (h *Handler) ListTabs(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(tabs)
 }
 
@@ -102,7 +102,7 @@ func (h *Handler) CloseTab(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) DeleteTab(w http.ResponseWriter, r *http.Request) {
 	tabId, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
-		http.Error(w, "identifiant invalide", http.StatusBadRequest)
+		http.Error(w, "invalid tab id", http.StatusBadRequest)
 		return
 	}
 
