@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS tabs (
 	opened_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 	closed_at DATETIME NULL DEFAULT NULL,
 	total INTEGER NOT NULL DEFAULT 0,
+	payment_method TEXT NULL,
 	FOREIGN KEY (waiter_id) REFERENCES waiters(id)
 );
 
@@ -26,6 +27,7 @@ CREATE TABLE IF NOT EXISTS rounds (
 	closed_at DATETIME NULL DEFAULT NULL,
 	status TEXT NOT NULL DEFAULT 'active',
 	sub_total INTEGER NOT NULL DEFAULT 0,
+	payment_method TEXT NULL,
 	FOREIGN KEY (tab_id) REFERENCES tabs(id),
 	FOREIGN KEY (waiter_id) REFERENCES waiters(id)
 );

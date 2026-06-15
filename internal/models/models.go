@@ -19,27 +19,29 @@ type Waiter struct {
 }
 
 type Tab struct {
-	Id        int    // internal autoincrement
-	DisplayId string // e.g. "251028-003", generated on creation
-	Name      string // set by waiter, default to DisplayId
-	WaiterId  int
-	Status    string    // "active" | "paid"
-	OpenedAt  time.Time // use for sorting
-	ClosedAt  *time.Time
-	Rounds    []Round
-	Total     int // cents, sum of Round.SubTotal
+	Id            int    // internal autoincrement
+	DisplayId     string // e.g. "251028-003", generated on creation
+	Name          string // set by waiter, default to DisplayId
+	WaiterId      int
+	Status        string    // "active" | "paid"
+	OpenedAt      time.Time // use for sorting
+	ClosedAt      *time.Time
+	Rounds        []Round
+	Total         int    // cents, sum of Round.SubTotal
+	PaymentMethod string // "cash" | "card" | ""
 }
 
 type Round struct {
-	Id        int
-	TabId     int
-	RoundNum  int // 1-based, incremental per tab
-	WaiterId  int
-	Status    string // "active" | "paid"
-	CreatedAt time.Time
-	ClosedAt  *time.Time
-	Items     []RoundItem
-	SubTotal  int // cents
+	Id            int
+	TabId         int
+	RoundNum      int // 1-based, incremental per tab
+	WaiterId      int
+	Status        string // "active" | "paid"
+	CreatedAt     time.Time
+	ClosedAt      *time.Time
+	Items         []RoundItem
+	SubTotal      int    // cents
+	PaymentMethod string // "cash" | "card" | ""
 }
 
 type Category struct {

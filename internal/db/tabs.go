@@ -10,12 +10,19 @@ import (
 
 func GetTab(db *sql.DB, tabId int) (models.Tab, error) {
 	var t models.Tab
+	var tabPaymentMethod sql.NullString
 	err := db.QueryRow(
-		`SELECT id, display_id, name, waiter_id, status, opened_at, closed_at, total
+		`SELECT id, display_id, name, waiter_id, status, opened_at, closed_at, total, payment_method
 		FROM tabs
 		WHERE id = ?`,
 		tabId,
-	).Scan(&t.Id, &t.DisplayId, &t.Name, &t.WaiterId, &t.Status, &t.OpenedAt, &t.ClosedAt, &t.Total)
+	).Scan(
+		&t.Id, &t.DisplayId, &t.Name, &t.WaiterId, &t.Status, &t.OpenedAt,
+		&t.ClosedAt, &t.Total, &tabPaymentMethod,
+	)
+	if tabPaymentMethod.Valid {
+		t.PaymentMethod = tabPaymentMethod.String
+	}
 	if err == sql.ErrNoRows {
 		return models.Tab{}, fmt.Errorf("tab %d not found", tabId)
 	}
@@ -25,7 +32,7 @@ func GetTab(db *sql.DB, tabId int) (models.Tab, error) {
 	}
 
 	rows, err := db.Query(
-		`SELECT id, round_num, waiter_id, status, created_at, sub_total
+		`SELECT id, round_num, waiter_id, status, created_at, sub_total, payment_method
 		FROM rounds
 		WHERE tab_id = ?
 		ORDER BY round_num`,
@@ -39,9 +46,16 @@ func GetTab(db *sql.DB, tabId int) (models.Tab, error) {
 	t.Rounds = []models.Round{}
 	for rows.Next() {
 		var r models.Round
+		var roundPaymentMethod sql.NullString
 		r.TabId = tabId
-		if err := rows.Scan(&r.Id, &r.RoundNum, &r.WaiterId, &r.Status, &r.CreatedAt, &r.SubTotal); err != nil {
+		if err := rows.Scan(
+			&r.Id, &r.RoundNum, &r.WaiterId, &r.Status, &r.CreatedAt,
+			&r.SubTotal, &roundPaymentMethod,
+		); err != nil {
 			return models.Tab{}, fmt.Errorf("failed to scan round: %w", err)
+		}
+		if roundPaymentMethod.Valid {
+			r.PaymentMethod = roundPaymentMethod.String
 		}
 
 		itemRows, err := db.Query(
@@ -168,12 +182,12 @@ func UpdateTab(db *sql.DB, tabId int, name string) error {
 	return checkRowsAffected(result, "tab", tabId)
 }
 
-func CloseTab(db *sql.DB, tabId int) error {
+func CloseTab(db *sql.DB, tabId int, paymentMethod string) error {
 	now := time.Now()
 	_, err := db.Exec(
-		`UPDATE rounds SET status = 'paid', closed_at = ?
+		`UPDATE rounds SET status = 'paid', closed_at = ?, payment_method = ?
 		WHERE tab_id = ? AND status = 'active'`,
-		now,
+		now, paymentMethod,
 		tabId,
 	)
 	if err != nil {
@@ -181,9 +195,9 @@ func CloseTab(db *sql.DB, tabId int) error {
 	}
 
 	result, err := db.Exec(
-		`UPDATE tabs SET status = 'paid', closed_at = ?
+		`UPDATE tabs SET status = 'paid', closed_at = ?, payment_method = ?
 		WHERE id = ? AND status = 'active'`,
-		now,
+		now, paymentMethod,
 		tabId,
 	)
 	if err != nil {

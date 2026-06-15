@@ -175,23 +175,19 @@ func (p *Printer) printRoundInfo(b *printBuf, round models.Round, waiterName str
 	b.printf("Heure:   %s", round.CreatedAt.Format("15:04"))
 }
 
-func (p *Printer) printRoundItem(b *printBuf, item models.RoundItem, width int) {
-	name := item.ItemName
-	if item.VariantName != "" {
-		name += " " + item.VariantName
+func (p *Printer) printPaymentMethod(b *printBuf, method string) {
+	b.write(cmdAlignCenter)
+	b.write(cmdBoldOn)
+	switch method {
+	case "card":
+		b.print(toCP850("PAYÉ PAR CB"))
+	case "cash":
+		b.print(toCP850("PAYÉ EN ESPÈCES"))
 	}
+	b.write(cmdBoldOff)
+	b.write(cmdAlignLeft)
+}
 
-	label := fmt.Sprintf("%dx %s", item.Quantity, toCP850(name))
-	price := fmt.Sprintf("%d.%02d", item.LineTotal/100, item.LineTotal%100)
-	b.writeln(itemLineN(label, price, width))
-
-	for _, addon := range item.Addons {
-		b.writeln(fmt.Sprintf("  + %dx %s", addon.Quantity, toCP850(addon.AddonName)))
-	}
-
-	if item.Note != "" {
-		b.writeln(toCP850(fmt.Sprintf("  * %s", item.Note)))
-	}
 func (p *Printer) cutPrint(b *printBuf) {
 	b.write(cmdFeed)
 	b.write(cmdCut)
@@ -254,7 +250,53 @@ func (p *Printer) PrintRound(round models.Round, tabName string, waiterName stri
 	return err
 }
 
-func (p *Printer) PrintTab(tab models.Tab, waiterName string) error {
+func (p *Printer) PrintRoundPaid(round models.Round, tabDisplayId string, waiterName string, paymentMethod string) error {
+	conn, err := net.DialTimeout("tcp", p.address, 5*time.Second)
+	if err != nil {
+		return fmt.Errorf("failed to connect to printer: %w", err)
+	}
+	defer conn.Close()
+
+	b := &printBuf{}
+	p.initPrint(b)
+	b.write(cmdFeed)
+
+	b.write(cmdAlignCenter)
+	b.write(cmdBoldOn)
+	p.printHeader(b)
+	b.print(toCP850(tabDisplayId))
+	b.write(cmdBoldOff)
+	b.write(cmdAlignLeft)
+	b.write(cmdFeed)
+
+	p.printRoundInfo(b, round, waiterName)
+	p.printSeparator(b, p.width)
+
+	for _, item := range round.Items {
+		name := item.ItemName
+		if item.VariantName != "" {
+			name += " " + item.VariantName
+		}
+		label := fmt.Sprintf("%dx %s", item.Quantity, toCP850(name))
+		price := fmt.Sprintf("%d.%02d", item.LineTotal/100, item.LineTotal%100)
+		b.print(itemLine(label, price, p.width))
+	}
+
+	p.printSeparator(b, p.width)
+	b.write(cmdBoldOn)
+	total := fmt.Sprintf("%d.%02d", round.SubTotal/100, round.SubTotal%100)
+	b.print(itemLine("TOTAL", total, p.width))
+	b.write(cmdBoldOff)
+	p.printSeparator(b, p.width)
+
+	p.printPaymentMethod(b, paymentMethod)
+
+	p.cutPrint(b)
+
+	_, err = conn.Write(b.buf)
+	return err
+}
+
 func (p *Printer) PrintTab(tab models.Tab, waiterName string, paymentMethod string) error {
 	conn, err := net.DialTimeout("tcp", p.address, 5*time.Second)
 	if err != nil {

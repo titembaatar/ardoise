@@ -14,14 +14,18 @@
   --clr-bg-raised:   #2e2a24;
   --clr-border:      #3d3830;
   --clr-text:        #e8e0d0;
-  --clr-text-dim:    #8a8070;
+  --clr-text-dim:    color-mix(in srgb, var(--clr-text), #000 20%);
   --clr-accent:      #c8943a;
-  --clr-accent-dim:  #7a5a22;
+  --clr-accent-dim:  color-mix(in srgb, var(--clr-accent), #000 20%);
   --clr-danger:      #c84a3a;
+  --clr-danger-dim:  color-mix(in srgb, var(--clr-danger), #000 20%);
   --clr-success:     #4a8a5a;
+  --clr-success-dim: color-mix(in srgb, var(--clr-success), #000 20%);
+  --clr-info:        #3b82f6;
+  --clr-info-dim:    color-mix(in srgb, var(--clr-info), #000 20%);
 
-  --shadow-accent: rgba(200, 148, 58, 0.35);
-  --shadow-accent-sm: rgba(200, 148, 58, 0.2);
+  --shadow-accentm:   color-mix(in srgb, var(--clr-accent), transparent 35%);
+  --shadow-accent-sm: color-mix(in srgb, var(--clr-accent), transparent 20%);
 
   --font-ui:   'DM Sans', sans-serif;
   --font-mono: 'DM Mono', monospace;

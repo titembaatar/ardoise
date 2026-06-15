@@ -403,7 +403,7 @@ func CancelRound(db *sql.DB, roundId int) error {
 	return tx.Commit()
 }
 
-func CloseRound(db *sql.DB, roundId int) error {
+func CloseRound(db *sql.DB, roundId int, paymentMethod string) error {
 	now := time.Now()
 
 	tx, err := db.Begin()
@@ -413,8 +413,10 @@ func CloseRound(db *sql.DB, roundId int) error {
 	defer tx.Rollback()
 
 	result, err := tx.Exec(
-		"UPDATE rounds SET status = 'paid', closed_at = ? WHERE id = ? AND status = 'active'",
-		now, roundId,
+		`UPDATE rounds SET status = 'paid', closed_at = ?, payment_method = ?
+		WHERE id = ? AND status = 'active'`,
+		now, paymentMethod,
+		roundId,
 	)
 	if err != nil {
 		return fmt.Errorf("failed to close round %d: %w", roundId, err)
@@ -443,4 +445,57 @@ func CloseRound(db *sql.DB, roundId int) error {
 	}
 
 	return tx.Commit()
+}
+
+// Used to capture round state before closing for receipt printing.
+func GetRoundForPrint(db *sql.DB, roundId int) (models.Round, string, error) {
+	var r models.Round
+	var tabDisplayId string
+
+	err := db.QueryRow(
+		`SELECT r.id, r.tab_id, r.round_num, r.waiter_id, r.status, r.created_at, r.sub_total,
+		        t.display_id
+		FROM rounds r
+		JOIN tabs t ON t.id = r.tab_id
+		WHERE r.id = ?`,
+		roundId,
+	).Scan(
+		&r.Id, &r.TabId, &r.RoundNum, &r.WaiterId, &r.Status, &r.CreatedAt,
+		&r.SubTotal, &tabDisplayId,
+	)
+	if err == sql.ErrNoRows {
+		return models.Round{}, "", fmt.Errorf("round %d not found", roundId)
+	}
+	if err != nil {
+		return models.Round{}, "", fmt.Errorf("failed to fetch round: %w", err)
+	}
+
+	rows, err := db.Query(
+		`SELECT id, item_id, item_name, variant_id, variant_name, price, quantity, line_total
+		FROM round_items WHERE round_id = ?`,
+		roundId,
+	)
+	if err != nil {
+		return models.Round{}, "", fmt.Errorf("failed to fetch round items: %w", err)
+	}
+	defer rows.Close()
+
+	r.Items = []models.RoundItem{}
+	for rows.Next() {
+		var item models.RoundItem
+		var variantId sql.NullInt64
+		item.RoundId = r.Id
+		if err := rows.Scan(
+			&item.Id, &item.ItemId, &item.ItemName,
+			&variantId, &item.VariantName,
+			&item.Price, &item.Quantity, &item.LineTotal,
+		); err != nil {
+			return models.Round{}, "", fmt.Errorf("failed to scan round item: %w", err)
+		}
+
+		item.VariantId = scanNullInt(variantId)
+		r.Items = append(r.Items, item)
+	}
+
+	return r, tabDisplayId, rows.Err()
 }

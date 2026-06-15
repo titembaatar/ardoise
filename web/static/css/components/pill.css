@@ -28,10 +28,20 @@
 .pill--success {
   --tag-bg:     var(--clr-success);
   --tag-border: var(--clr-success);
-  --tag-clr:  var(--clr-text);
+  --tag-clr:    var(--clr-text);
 
   button {
     --pill-btn-clr: var(--clr-text);
+  }
+}
+
+.pill--info {
+  --tag-bg:     var(--clr-info);
+  --tag-border: var(--clr-info);
+  --tag-clr:    var(--clr-bg);
+
+  button {
+    --pill-btn-clr: var(--clr-bg);
   }
 }
 

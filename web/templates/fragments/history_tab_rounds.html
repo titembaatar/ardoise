@@ -10,7 +10,15 @@
         <span class="text-mono text-sm text-dim uppercase flex-1">
             #{{.RoundNum}} · {{formatTime .CreatedAt}}
         </span>
-        {{if eq .Status "paid"}}<span class="pill pill--success">Payé</span>{{end}}
+        {{if eq .Status "paid"}}
+        {{if eq .PaymentMethod "card"}}
+        <span class="pill pill--info">CB</span>
+        {{else if eq .PaymentMethod "cash"}}
+        <span class="pill pill--success">CASH</span>
+        {{else}}
+        <span class="pill pill--success">Payé</span>
+        {{end}}
+        {{end}}
         <span class="text-mono text-sm {{if eq .Status "paid"}}text-dim{{else}}text-accent{{end}}">
             {{formatPrice .SubTotal}}
         </span>

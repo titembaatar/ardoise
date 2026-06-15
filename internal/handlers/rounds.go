@@ -7,6 +7,7 @@ import (
 	"strconv"
 
 	"ardoise/internal/db"
+	"ardoise/internal/models"
 )
 
 func (h *Handler) CreateRound(w http.ResponseWriter, r *http.Request) {
@@ -132,12 +133,34 @@ func (h *Handler) CloseRound(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := db.CloseRound(h.db, roundId); err != nil {
+	paymentMethod := r.FormValue("payment_method")
+
+	var roundSnapshot models.Round
+	var tabDisplayId string
+	var waiterName string
+	shouldPrint := false
+	if h.printer != nil {
+		if round, displayId, err := db.GetRoundForPrint(h.db, roundId); err == nil {
+			if waiter, err := db.GetWaiter(h.db, round.WaiterId); err == nil {
+				roundSnapshot = round
+				tabDisplayId = displayId
+				waiterName = waiter.Name
+				shouldPrint = true
+			}
+		}
+	}
+
+	if err := db.CloseRound(h.db, roundId, paymentMethod); err != nil {
 		slog.Error("failed to close round", "round_id", roundId, "error", err)
 		http.Error(w, "failed to close round", http.StatusInternalServerError)
 		return
 	}
 
-	slog.Info("round closed", "round_id", roundId)
+	slog.Info("round closed", "round_id", roundId, "payment_method", paymentMethod)
+
+	if shouldPrint {
+		go h.printer.PrintRoundPaid(roundSnapshot, tabDisplayId, waiterName, paymentMethod)
+	}
+
 	w.WriteHeader(http.StatusNoContent)
 }

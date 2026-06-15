@@ -41,6 +41,21 @@
   --btn-icon-size: var(--text-md);
 }
 
+.btn--accent {
+  --btn-color:    var(--clr-accent);
+  --btn-icon-clr: var(--clr-accent);
+}
+
+.btn--info {
+  --btn-color:    var(--clr-info);
+  --btn-icon-clr: var(--clr-info);
+}
+
+.btn--danger {
+  --btn-color:    var(--clr-danger);
+  --btn-icon-clr: var(--clr-danger);
+}
+
 .btn--primary,
 .btn.active {
   --btn-bg:       var(--clr-accent);
@@ -49,17 +64,13 @@
   --btn-icon-clr: var(--clr-bg);
 }
 
-.btn--accent {
-  --btn-color:    var(--clr-accent);
-  --btn-icon-clr: var(--clr-accent);
+.btn--blue {
+  --btn-bg:       var(--clr-info);
+  --btn-border:   var(--clr-info-dim);
+  --btn-color:    var(--clr-bg);
+  --btn-icon-clr: var(--clr-bg);
 }
 
-.btn--danger {
-  --btn-bg:       rgba(200, 74, 58, 0.2);
-  --btn-border:   var(--clr-danger);
-  --btn-color:    var(--clr-danger);
-  --btn-icon-clr: var(--clr-danger);
-}
 
 .btn--sm {
   --btn-size: var(--size-sm);

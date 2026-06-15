@@ -46,7 +46,13 @@
     <div class="flex items-center gap-4 text-mono text-dim text-sm uppercase">
         <span>Tournée #{{.RoundNum}} / {{formatTime .CreatedAt}}</span>
         {{if eq $round.Status "paid"}}
+        {{if eq $round.PaymentMethod "card"}}
+        <span class="pill pill--info">CB</span>
+        {{else if eq $round.PaymentMethod "cash"}}
+        <span class="pill pill--success">CASH</span>
+        {{else}}
         <span class="pill pill--success">Payé</span>
+        {{end}}
         {{end}}
         <div class="flex-1"></div>
         <button class="btn btn--icon"
@@ -81,11 +87,20 @@
     </div>
     {{if eq $round.Status "active"}}
     {{if eq $.Tab.Status "active"}}
-    <button class="btn w-full"
-        hx-patch="/api/tabs/{{$.Tab.Id}}/rounds/{{$round.Id}}/close"
-        hx-on::after-request="window.location.reload()">
-        <i class="ph ph-coins"></i> Régler la tournée
-    </button>
+    <div class="flex gap-2">
+        <button class="btn flex-1 btn--accent"
+            hx-patch="/api/tabs/{{$.Tab.Id}}/rounds/{{$round.Id}}/close"
+            hx-vals='{"payment_method": "cash"}'
+            hx-on::after-request="window.location.reload()">
+            <i class="ph ph-coins"></i> Espèces
+        </button>
+        <button class="btn flex-1 btn--info"
+            hx-patch="/api/tabs/{{$.Tab.Id}}/rounds/{{$round.Id}}/close"
+            hx-vals='{"payment_method": "card"}'
+            hx-on::after-request="window.location.reload()">
+            <i class="ph ph-credit-card"></i> CB
+        </button>
+    </div>
     {{end}}
     {{end}}
 </div>
@@ -99,18 +114,12 @@
 
 {{if eq .Tab.Status "active"}}
 {{if .HasPrinter}}
-<div class="flex gap-4 mb-4">
+<div class="mb-4">
     <button class="btn btn--lg w-full"
         hx-post="/api/tabs/{{.Tab.Id}}/print/detail"
         hx-swap="none"
         hx-on::after-request="showToast('Impression envoyée')">
         <i class="ph ph-printer"></i> Détail
-    </button>
-    <button class="btn btn--lg w-full"
-        hx-post="/api/tabs/{{.Tab.Id}}/print"
-        hx-swap="none"
-        hx-on::after-request="showToast('Impression envoyée')">
-        <i class="ph ph-printer"></i> Addition
     </button>
 </div>
 {{end}}
@@ -123,13 +132,22 @@
     <div class="dialog__title">Régler l'ardoise</div>
     <p class="text-base mb-4">
     Total : <span class="text-accent text-mono">{{formatPrice .Tab.Total}}</span><br>
-    Confirmer le règlement de <strong>{{.Tab.Name}}</strong> ?
+    Confirmer le règlement de <strong>{{.Tab.DisplayId}}</strong> ?
     </p>
-    <button class="btn btn--primary btn--lg w-full mb-2"
-        hx-patch="/api/tabs/{{.Tab.Id}}/close"
-        hx-on::after-request="window.location.href='/'">
-        Confirmer le règlement
-    </button>
+    <div class="flex gap-2 mb-2">
+        <button class="btn flex-1 btn--lg btn--primary"
+            hx-patch="/api/tabs/{{.Tab.Id}}/close"
+            hx-vals='{"payment_method": "cash"}'
+            hx-on::after-request="window.location.href='/'">
+            <i class="ph ph-coins"></i> Espèces
+        </button>
+        <button class="btn flex-1 btn--lg btn--blue"
+            hx-patch="/api/tabs/{{.Tab.Id}}/close"
+            hx-vals='{"payment_method": "card"}'
+            hx-on::after-request="window.location.href='/'">
+            <i class="ph ph-credit-card"></i> Carte
+        </button>
+    </div>
     <button type="button" class="btn w-full" commandfor="modal-close-tab" command="close">
         Annuler
     </button>

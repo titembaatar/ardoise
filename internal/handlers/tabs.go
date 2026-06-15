@@ -8,6 +8,7 @@ import (
 	"strconv"
 
 	"ardoise/internal/db"
+	"ardoise/internal/models"
 )
 
 func (h *Handler) ListTabs(w http.ResponseWriter, r *http.Request) {
@@ -89,13 +90,33 @@ func (h *Handler) CloseTab(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := db.CloseTab(h.db, tabId); err != nil {
+	paymentMethod := r.FormValue("payment_method")
+
+	var tabSnapshot models.Tab
+	var waiterName string
+	shouldPrint := false
+	if h.printer != nil {
+		if tab, err := db.GetTab(h.db, tabId); err == nil {
+			if waiter, err := db.GetWaiter(h.db, tab.WaiterId); err == nil {
+				tabSnapshot = tab
+				waiterName = waiter.Name
+				shouldPrint = true
+			}
+		}
+	}
+
+	if err := db.CloseTab(h.db, tabId, paymentMethod); err != nil {
 		slog.Error("failed to close tab", "tab_id", tabId, "error", err)
 		http.Error(w, "failed to close tab", http.StatusInternalServerError)
 		return
 	}
 
-	slog.Info("tab closed", "tab_id", tabId)
+	slog.Info("tab closed", "tab_id", tabId, "payment_method", paymentMethod)
+
+	if shouldPrint {
+		go h.printer.PrintTab(tabSnapshot, waiterName, paymentMethod)
+	}
+
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -128,6 +149,8 @@ func (h *Handler) PrintTab(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	paymentMethod := r.FormValue("payment_method") // optional for API
+
 	tab, err := db.GetTab(h.db, tabId)
 	if err != nil {
 		slog.Error("failed to fetch tab for printing", "tab_id", tabId, "error", err)
@@ -142,7 +165,7 @@ func (h *Handler) PrintTab(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.printer.PrintTab(tab, waiter.Name); err != nil {
+	if err := h.printer.PrintTab(tab, waiter.Name, paymentMethod); err != nil {
 		slog.Error("failed to print tab", "tab_id", tabId, "error", err)
 		http.Error(w, "failed to print tab", http.StatusInternalServerError)
 		return
