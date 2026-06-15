@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"slices"
 	"strconv"
 	"strings"
-	"slices"
 )
 
 func ExportItems(db *sql.DB, w io.Writer) error {
@@ -235,7 +235,7 @@ func ImportItems(db *sql.DB, r io.Reader) (imported, skipped, warned int, err er
 		imported++
 
 		type groupVariantSet struct {
-			variants          []variantRow
+			variants           []variantRow
 			defaultGroupItemId int
 		}
 
