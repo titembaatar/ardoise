@@ -1,157 +1,227 @@
 const basket = new Map();
 const notes  = new Map();
 
-function basketKey(itemId, variantId) {
-  return `${itemId}:${variantId ?? 0}`;
+function basketKey(itemId, variantId) { return `${itemId}:${variantId ?? 0}`; }
+function fmt(cents) { return (cents / 100).toFixed(2) + ' €'; }
+
+function setQtyClass(el, qty) {
+  el.classList.toggle('text-accent', qty > 0);
+  el.classList.toggle('text-dim',    qty === 0);
+}
+
+function getAvailableAddons(itemId, variantId) {
+  const vid    = variantId ?? 0;
+  const tray   = document.getElementById(`note-${itemId}-${vid}`);
+  if (!tray) return [];
+  const prefix = `addon-qty-${itemId}-${vid}-`;
+  return [...tray.querySelectorAll(`[id^="${prefix}"]`)]
+    .map(el => el.id.slice(prefix.length)).filter(Boolean);
 }
 
 function setQty(itemId, variantId, name, price, delta) {
-  const key = basketKey(itemId, variantId);
-  const existing = basket.get(key);
-  const currentQty = existing?.qty ?? 0;
-  const newQty = Math.max(0, currentQty + delta);
-  if (newQty === 0) {
+  const key  = basketKey(itemId, variantId);
+  const prev = basket.get(key);
+  const qty  = Math.max(0, (prev?.qty ?? 0) + delta);
+
+  if (qty === 0) {
     basket.delete(key);
   } else {
     basket.set(key, {
-      itemId, variantId, name, price,
-      qty:    newQty,
-      note:   existing?.note ?? (notes.get(key) ?? ''),
-      addons: existing?.addons ?? new Map(),
+      itemId, variantId, name, price, qty,
+      note:            prev?.note ?? notes.get(key) ?? '',
+      addons:          prev?.addons ?? new Map(),
+      availableAddons: prev?.availableAddons ?? getAvailableAddons(itemId, variantId),
     });
   }
 
-  const qtyEl = document.getElementById(`qty-${itemId}-${variantId ?? 0}`);
-  if (qtyEl) {
-    qtyEl.textContent = newQty;
-    qtyEl.className = 'text-mono text-center text-lg ' + (newQty === 0 ? 'text-dim' : 'text-accent');
-  }
+  const pickerQty = document.getElementById(`qty-${itemId}-${variantId ?? 0}`);
+  if (pickerQty) { pickerQty.textContent = qty; setQtyClass(pickerQty, qty); }
 
-  syncBasketBar();
-}
+  syncSheet();
 
-function setAddonQty(itemId, variantId, addonName, delta) {
-  const key = basketKey(itemId, variantId);
-  const entry = basket.get(key);
-  if (!entry) return;
-  if (!entry.addons) entry.addons = new Map();
-  const newQty = Math.max(0, (entry.addons.get(addonName) ?? 0) + delta);
-  if (newQty === 0) entry.addons.delete(addonName);
-  else entry.addons.set(addonName, newQty);
-  basket.set(key, entry);
-
-  const qtyEl = document.getElementById(`addon-qty-${itemId}-${variantId ?? 0}-${addonName}`);
-  if (qtyEl) {
-    qtyEl.textContent = newQty;
-    qtyEl.className = 'text-mono text-center text-lg ' + (newQty === 0 ? 'text-dim' : 'text-accent');
+  const container = document.getElementById('basket-items');
+  const itemEl    = container.querySelector(`[data-key="${key}"]`);
+  if (qty === 0) {
+    itemEl?.remove();
+  } else if (!prev) {
+    container.appendChild(createBasketItem(key, basket.get(key)));
+  } else if (itemEl) {
+    itemEl.querySelector('.bsk-qty').textContent = qty;
   }
 }
 
 function setNote(itemId, variantId, value) {
   const key = basketKey(itemId, variantId);
+  const e   = basket.get(key);
+  if (e) e.note = value.trim(); else notes.set(key, value.trim());
+}
+
+function setAddonQty(itemId, variantId, addonName, delta) {
+  const key = basketKey(itemId, variantId);
+  const e   = basket.get(key);
+  if (!e) return;
+  const qty = Math.max(0, (e.addons.get(addonName) ?? 0) + delta);
+  qty ? e.addons.set(addonName, qty) : e.addons.delete(addonName);
+  const el = document.getElementById(`addon-qty-${itemId}-${variantId ?? 0}-${addonName}`);
+  if (el) { el.textContent = qty; setQtyClass(el, qty); }
+}
+
+function syncSheet() {
+  const vals  = [...basket.values()];
+  const qty   = vals.reduce((s, i) => s + i.qty, 0);
+  const total = vals.reduce((s, i) => s + i.price * i.qty, 0);
+
+  document.getElementById('basket-count').textContent = qty + (qty !== 1 ? ' articles' : ' article');
+  document.getElementById('basket-total').textContent = fmt(total);
+  document.getElementById('btn-send').disabled = !qty;
+
+  const sheet = document.getElementById('basket-sheet');
+  if (!qty) {
+    sheet.classList.remove('has-items', 'open');
+  } else if (!sheet.classList.contains('has-items')) {
+    requestAnimationFrame(() => {
+      sheet.style.setProperty('--peek-h', document.getElementById('basket-bar').offsetHeight + 'px');
+      sheet.classList.add('has-items');
+    });
+  }
+}
+
+function createBasketItem(key, entry) {
+  const el = document.getElementById('tpl-basket-item').content.cloneNode(true).firstElementChild;
+  el.dataset.key = key;
+  el.querySelector('.bsk-name').textContent  = entry.name;
+  el.querySelector('.bsk-price').textContent = fmt(entry.price);
+  el.querySelector('.bsk-qty').textContent   = entry.qty;
+  el.querySelector('[data-action="note"]').value = entry.note || '';
+
+  const addonList = el.querySelector('.bsk-addons');
+  (entry.availableAddons || []).forEach(name => {
+    const ae = document.getElementById('tpl-basket-addon').content.cloneNode(true).firstElementChild;
+    ae.dataset.addon = name;
+    ae.querySelector('.bsk-addon-name').textContent = name;
+    const qty   = entry.addons.get(name) ?? 0;
+    const qtyEl = ae.querySelector('[data-role="qty"]');
+    qtyEl.textContent = qty;
+    setQtyClass(qtyEl, qty);
+    addonList.appendChild(ae);
+  });
+
+  if (!addonList.children.length) addonList.remove();
+  if (entry.note || entry.addons.size > 0) el.querySelector('.bsk-tray').classList.remove('hidden');
+
+  return el;
+}
+
+document.getElementById('basket-items').addEventListener('click', e => {
+  const btn   = e.target.closest('[data-action]');
+  if (!btn) return;
+  const item  = btn.closest('[data-key]');
+  if (!item) return;
+  const key   = item.dataset.key;
   const entry = basket.get(key);
-  if (entry) {
-    entry.note = value.trim();
-    basket.set(key, entry);
-  } else {
-    notes.set(key, value.trim());
+  if (!entry) return;
+
+  switch (btn.dataset.action) {
+    case 'tray':
+      item.querySelector('.bsk-tray').classList.toggle('hidden');
+      break;
+
+    case 'inc':
+    case 'dec':
+      setQty(entry.itemId, entry.variantId, entry.name, entry.price,
+             btn.dataset.action === 'inc' ? 1 : -1);
+      break;
+
+    case 'addon-inc':
+    case 'addon-dec': {
+      const addonEl   = btn.closest('[data-addon]');
+      const addonName = addonEl.dataset.addon;
+      const delta     = btn.dataset.action === 'addon-inc' ? 1 : -1;
+      setAddonQty(entry.itemId, entry.variantId, addonName, delta);
+      const qtyEl = addonEl.querySelector('[data-role="qty"]');
+      const qty   = entry.addons.get(addonName) ?? 0;
+      qtyEl.textContent = qty;
+      setQtyClass(qtyEl, qty);
+      if (qty > 0) item.querySelector('.bsk-tray').classList.remove('hidden');
+      break;
+    }
   }
+});
+
+document.getElementById('basket-items').addEventListener('input', e => {
+  const input = e.target.closest('[data-action="note"]');
+  if (!input) return;
+  const key   = input.closest('[data-key]').dataset.key;
+  const entry = basket.get(key);
+  if (!entry) return;
+  entry.note = input.value;
+  const [id, vid] = key.split(':');
+  const pickerNote = document.querySelector(`#note-${id}-${vid} input[type=text]`);
+  if (pickerNote) pickerNote.value = input.value;
+});
+
+function toggleBasketSheet() {
+  if (!basket.size) return;
+  document.getElementById('basket-sheet').classList.toggle('open');
 }
 
-function syncBasketBar() {
-  const items = Array.from(basket.values());
-  const totalQty = items.reduce((s, i) => s + i.qty, 0);
-  const totalCents = items.reduce((s, i) => s + i.price * i.qty, 0);
-
-  const bar = document.getElementById('basket-bar');
-  const sendBtn = document.getElementById('btn-send');
-  if (!bar) return;
-
-  if (totalQty === 0) {
-    bar.classList.add('hidden');
-    sendBtn.disabled = true;
-  } else {
-    bar.classList.remove('hidden');
-    sendBtn.disabled = false;
-    document.getElementById('basket-count').textContent = totalQty + (totalQty > 1 ? ' articles' : ' article');
-    document.getElementById('basket-total').textContent = formatCents(totalCents);
-  }
-}
-
-function formatCents(cents) {
-  return (cents / 100).toFixed(2) + ' €';
+let touchY = 0;
+function sheetTouchStart(e) { touchY = e.touches[0].clientY; }
+function sheetTouchEnd(e) {
+  const dy    = e.changedTouches[0].clientY - touchY;
+  const sheet = document.getElementById('basket-sheet');
+  if      (dy < -40) { sheet.classList.add('open');    e.preventDefault(); } // swipe up
+  else if (dy >  40) { sheet.classList.remove('open'); e.preventDefault(); } // swipe down
 }
 
 async function submitRound() {
-  const roundData = document.getElementById('round-data');
-  const tabId = parseInt(roundData.dataset.tabId);
-  const tabName = roundData.dataset.tabName;
-  const waiterId = parseInt(roundData.dataset.waiterId);
+  const data     = document.getElementById('round-data');
+  const tabId    = parseInt(data.dataset.tabId);
+  const tabName  = data.dataset.tabName;
+  const waiterId = parseInt(data.dataset.waiterId);
 
-  const items = Array.from(basket.values()).map(v => ({
+  const items = [...basket.values()].map(v => ({
     item_id:    v.itemId,
     variant_id: v.variantId,
     quantity:   v.qty,
-    note:       v.note || null,
-    addons:     v.addons
-    ? Array.from(v.addons.entries()).map(([name, qty]) => ({ name, quantity: qty }))
-    : [],
+    note:       (v.note || '').trim() || null,
+    addons:     [...(v.addons || new Map()).entries()].map(([name, qty]) => ({ name, quantity: qty })),
   }));
 
   const btn = document.getElementById('btn-send');
-  btn.disabled = true;
-  btn.textContent = '…';
+  btn.disabled = true; btn.textContent = '…';
 
-  const isNewTab = tabId === 0;
-  const url = isNewTab ? '/api/rounds' : `/api/tabs/${tabId}/rounds`;
-  const body = isNewTab
-    ? JSON.stringify({ tab_name: tabName, waiter_id: waiterId, items })
-    : JSON.stringify({ waiter_id: waiterId, items });
+  const isNew = tabId === 0;
+  const url   = isNew ? '/api/rounds' : `/api/tabs/${tabId}/rounds`;
+  const body  = JSON.stringify(isNew
+    ? { tab_name: tabName, waiter_id: waiterId, items }
+    : { waiter_id: waiterId, items });
 
   try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body,
-    });
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
     if (res.ok) {
       sessionStorage.setItem('toast', 'Tournée envoyée');
       window.location.href = '/';
     } else {
-      alert('Erreur lors de l\'envoi. Réessayez.');
-      btn.disabled = false;
-      btn.textContent = 'Envoyer';
+      alert("Erreur lors de l'envoi. Réessayez.");
+      btn.disabled = false; btn.textContent = 'Envoyer';
     }
   } catch {
     alert('Erreur réseau.');
-    btn.disabled = false;
-    btn.textContent = 'Envoyer';
+    btn.disabled = false; btn.textContent = 'Envoyer';
   }
 }
 
 document.addEventListener('htmx:afterSwap', () => {
-  basket.forEach((v, key) => {
-    const qtyEl = document.getElementById(`qty-${v.itemId}-${v.variantId ?? 0}`);
-    if (qtyEl) {
-      qtyEl.textContent = v.qty;
-      qtyEl.className = 'text-mono text-center ' + (v.qty === 0 ? 'text-dim' : 'text-accent');
-    }
-
-    const [itemId, variantId] = key.split(':');
-
-    const noteInput = document.querySelector(`#note-${itemId}-${variantId} input`);
-    if (noteInput && v.note) noteInput.value = v.note;
-
-    const tray = document.getElementById(`note-${itemId}-${variantId}`);
-    if (tray && v.addons?.size > 0) {
-      tray.classList.remove('hidden');
-      v.addons.forEach((qty, addonName) => {
-        const el = document.getElementById(`addon-qty-${itemId}-${variantId}-${addonName}`);
-        if (el) {
-          el.textContent = qty;
-          el.className = 'qty-display' + (qty === 0 ? ' zero' : '');
-        }
-      });
-    }
+  basket.forEach((v, _) => {
+    const vid = v.variantId ?? 0;
+    const qty = document.getElementById(`qty-${v.itemId}-${vid}`);
+    if (qty) { qty.textContent = v.qty; setQtyClass(qty, v.qty); }
+    const note = document.querySelector(`#note-${v.itemId}-${vid} input[type=text]`);
+    if (note && v.note) note.value = v.note;
+    v.addons?.forEach((q, name) => {
+      const el = document.getElementById(`addon-qty-${v.itemId}-${vid}-${name}`);
+      if (el) { el.textContent = q; setQtyClass(el, q); }
+    });
   });
 });

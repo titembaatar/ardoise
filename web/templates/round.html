@@ -11,13 +11,55 @@
     data-waiter-id="{{.ActiveWaiterId}}">
 </div>
 
-<div class="basket-bar flex items-center justify-between hidden" id="basket-bar">
-    <div class="flex flex-col">
-        <span id="basket-count" class="text-sm text-dim">0 article</span>
-        <span id="basket-total" class="text-lg text-accent text-mono">0.00 €</span>
+<div class="basket-sheet" id="basket-sheet">
+    <div class="basket-sheet__bar" id="basket-bar"
+        onclick="toggleBasketSheet()"
+        ontouchstart="sheetTouchStart(event)"
+        ontouchend="sheetTouchEnd(event)">
+        <div class="basket-sheet__handle"></div>
+        <div class="basket-sheet__bar-inner">
+            <div class="flex flex-col">
+                <span id="basket-count" class="text-sm text-dim">0 article</span>
+                <span id="basket-total" class="text-lg text-accent text-mono">0.00 €</span>
+            </div>
+            <button class="btn btn--primary btn--lg" id="btn-send"
+                onclick="event.stopPropagation(); submitRound();" disabled>
+                Envoyer
+            </button>
+        </div>
     </div>
-    <button class="btn btn--primary btn--lg" id="btn-send" onclick="submitRound()" disabled>
-        Envoyer
-    </button>
+    <div class="basket-sheet__body">
+        <div class="basket-sheet__items" id="basket-items"></div>
+    </div>
 </div>
+
+<template id="tpl-basket-item">
+    <div class="card flex-col" data-key="">
+        <div class="flex items-center gap-2 min-h-base">
+            <button class="btn btn--square" data-action="tray">
+                <i class="ph ph-note-pencil"></i>
+            </button>
+            <span class="flex-1 bsk-name"></span>
+            <span class="text-mono text-sm text-dim bsk-price"></span>
+            <button class="btn btn--square" data-action="dec">-</button>
+            <span class="text-mono text-accent text-center text-lg bsk-qty" style="min-width:1.5rem"></span>
+            <button class="btn btn--square" data-action="inc">+</button>
+        </div>
+        <div class="card__body hidden bsk-tray">
+            <input type="text" placeholder="Note..." class="input input--block" data-action="note">
+            <div class="list list--no-border bsk-addons"></div>
+        </div>
+    </div>
+</template>
+
+<template id="tpl-basket-addon">
+    <div class="list__item" data-addon="">
+        <span class="list__name bsk-addon-name"></span>
+        <div class="flex items-center gap-2">
+            <button class="btn btn--square" data-action="addon-dec">-</button>
+            <span class="text-mono text-dim text-center text-lg" data-role="qty" style="min-width:1.5rem">0</span>
+            <button class="btn btn--square" data-action="addon-inc">+</button>
+        </div>
+    </div>
+</template>
 {{end}}

@@ -7,6 +7,7 @@
 @import './components/modal.css';
 @import './components/pill.css';
 @import './components/toast.css';
+@import './components/basket.css';
 
 :root {
   --clr-bg:          #1a1814;
@@ -57,10 +58,15 @@
   --round-full:   999px;
   --round-circle: 50%;
 
-  --size-sm:   28px;
-  --size-base: 36px;
-  --size-md:   44px;
-  --size-lg:   52px;
+  --size-2xs:   8px;
+  --size-xs:   16px;
+  --size-sm:   24px;
+  --size-base: 32px;
+  --size-md:   40px;
+  --size-lg:   48px;
+  --size-xl:   56px;
+  --size-2xl:  64px;
+  --size-3xl:  72px;
 
   --nav-h:  60px;
 }
