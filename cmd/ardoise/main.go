@@ -29,10 +29,6 @@ func main() {
 		slog.Warn("admin password not set. Admin is unprotected")
 	}
 
-	if cfg.PrinterIP == "" {
-		slog.Warn("printer IP not set")
-	}
-
 	database, err := db.Open(cfg.DBPath)
 	if err != nil {
 		slog.Error("failed to open database", "error", err)
@@ -47,21 +43,34 @@ func main() {
 		slog.Info("backup disabled")
 	}
 
+	printerDefaults := db.PrinterSettings{
+		IP:         cfg.PrinterIP,
+		Port:       cfg.PrinterPort,
+		Chars:      cfg.PrinterChars,
+		RoundScale: cfg.PrinterRoundScale,
+		BlankLines: cfg.PrinterBlankLines,
+	}
+	printerSettings := db.GetPrinterSettings(database, printerDefaults)
+
+	if printerSettings.IP == "" {
+		slog.Warn("printer IP not set")
+	}
+
 	mux := http.NewServeMux()
 	p := printer.New(
-		cfg.PrinterIP,
-		cfg.PrinterPort,
+		printerSettings.IP,
+		printerSettings.Port,
 		cfg.BarName,
-		cfg.PrinterChars,
-		cfg.PrinterRoundScale,
-		cfg.PrinterBlankLines,
+		printerSettings.Chars,
+		printerSettings.RoundScale,
+		printerSettings.BlankLines,
 	)
 	if err := handlers.InitTemplates(); err != nil {
 		slog.Error("failed to init templates", "error", err)
 		os.Exit(1)
 	}
 
-	h := handlers.New(database, p, cfg.BarName, cfg.AdminPassword)
+	h := handlers.New(database, p, cfg.BarName, cfg.AdminPassword, printerDefaults)
 	h.RegisterRoutes(mux)
 
 	mux.Handle(

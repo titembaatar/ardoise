@@ -351,6 +351,23 @@ func (h *Handler) FragmentAdminCSV(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func (h *Handler) FragmentAdminPrinter(w http.ResponseWriter, r *http.Request) {
+	settings := db.GetPrinterSettings(h.db, h.printerDefaults)
+
+	t, err := baseTmpl.Clone()
+	if err != nil {
+		http.Error(w, "template error", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	if err := t.ExecuteTemplate(w, "admin-printer", templateData{
+		PrinterSettings: &settings,
+	}); err != nil {
+		slog.Error("template error", "template", "admin-printer", "error", err)
+	}
+}
+
 func (h *Handler) FragmentHistoryTabRounds(w http.ResponseWriter, r *http.Request) {
 	tabId, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {

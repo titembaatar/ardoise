@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"time"
 
+	"ardoise/internal/db"
 	"ardoise/internal/models"
 )
 
@@ -43,6 +44,7 @@ type templateData struct {
 	AddonGroups          any
 	SubCatAddonGroups    map[int][]models.AddonGroup
 	FragmentURL          string
+	PrinterSettings      *db.PrinterSettings
 }
 
 var baseTmpl *template.Template
@@ -66,6 +68,20 @@ func InitTemplates() error {
 		},
 		"dec": func(i int) int {
 			return i - 1
+		},
+		"dict": func(pairs ...any) (map[string]any, error) {
+			if len(pairs)%2 != 0 {
+				return nil, fmt.Errorf("dict: requires pairs of key/value")
+			}
+			d := make(map[string]any, len(pairs)/2)
+			for i := 0; i < len(pairs); i += 2 {
+				k, ok := pairs[i].(string)
+				if !ok {
+					return nil, fmt.Errorf("dict: keys must be strings")
+				}
+				d[k] = pairs[i+1]
+			}
+			return d, nil
 		},
 		"defaultVariant": func(variants []models.ItemVariant) *models.ItemVariant {
 			for i := range variants {

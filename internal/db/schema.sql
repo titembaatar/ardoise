@@ -147,4 +147,9 @@ CREATE TABLE IF NOT EXISTS subcat_addon_groups (
 	FOREIGN KEY (group_id) REFERENCES addon_groups(id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS settings (
+	key TEXT PRIMARY KEY,
+	value TEXT NOT NULL
+);
+
 INSERT OR IGNORE INTO waiters (name, is_admin) VALUES ('Admin', 1);

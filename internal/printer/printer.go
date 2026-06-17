@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"ardoise/internal/models"
@@ -26,12 +27,16 @@ var (
 	cmdSizeDouble = []byte{0x1D, 0x21, 0x11}
 )
 
-type Printer struct {
+type printerConfig struct {
 	address    string
-	barName    string
 	width      int
 	roundScale int // 1 = normal, 2 = double
 	blankLines int
+}
+
+type Printer struct {
+	barName string
+	cfg     atomic.Pointer[printerConfig]
 }
 
 type printBuf struct {
@@ -140,13 +145,18 @@ func concatenateTabItems(tab models.Tab) []groupedItem {
 }
 
 func New(ip, port, barName string, width, roundScale, blankLines int) *Printer {
-	return &Printer{
+	p := &Printer{barName: barName}
+	p.UpdateConfig(ip, port, width, roundScale, blankLines)
+	return p
+}
+
+func (p *Printer) UpdateConfig(ip, port string, width, roundScale, blankLines int) {
+	p.cfg.Store(&printerConfig{
 		address:    net.JoinHostPort(ip, port),
-		barName:    barName,
 		width:      width,
 		roundScale: roundScale,
 		blankLines: blankLines,
-	}
+	})
 }
 
 func (p *Printer) initPrint(b *printBuf) {
@@ -156,7 +166,8 @@ func (p *Printer) initPrint(b *printBuf) {
 }
 
 func (p *Printer) printBlankSpacer(b *printBuf) {
-	for range p.blankLines {
+	cfg := p.cfg.Load()
+	for range cfg.blankLines {
 		b.write(cmdFeed)
 	}
 }
@@ -194,7 +205,8 @@ func (p *Printer) cutPrint(b *printBuf) {
 }
 
 func (p *Printer) PrintRound(round models.Round, tabName string, waiterName string) error {
-	conn, err := net.DialTimeout("tcp", p.address, 5*time.Second)
+	cfg := p.cfg.Load()
+	conn, err := net.DialTimeout("tcp", cfg.address, 5*time.Second)
 	if err != nil {
 		return fmt.Errorf("failed to connect to printer: %w", err)
 	}
@@ -204,10 +216,10 @@ func (p *Printer) PrintRound(round models.Round, tabName string, waiterName stri
 	p.initPrint(b)
 	p.printBlankSpacer(b)
 
-	if p.roundScale == 2 {
+	if cfg.roundScale == 2 {
 		b.write(cmdSizeDouble)
 	}
-	w := p.width / p.roundScale
+	w := cfg.width / cfg.roundScale
 
 	b.write(cmdAlignCenter)
 	b.write(cmdBoldOn)
@@ -251,7 +263,8 @@ func (p *Printer) PrintRound(round models.Round, tabName string, waiterName stri
 }
 
 func (p *Printer) PrintRoundPaid(round models.Round, tabDisplayId string, waiterName string, paymentMethod string) error {
-	conn, err := net.DialTimeout("tcp", p.address, 5*time.Second)
+	cfg := p.cfg.Load()
+	conn, err := net.DialTimeout("tcp", cfg.address, 5*time.Second)
 	if err != nil {
 		return fmt.Errorf("failed to connect to printer: %w", err)
 	}
@@ -270,7 +283,7 @@ func (p *Printer) PrintRoundPaid(round models.Round, tabDisplayId string, waiter
 	b.write(cmdFeed)
 
 	p.printRoundInfo(b, round, waiterName)
-	p.printSeparator(b, p.width)
+	p.printSeparator(b, cfg.width)
 
 	for _, item := range round.Items {
 		name := item.ItemName
@@ -279,15 +292,15 @@ func (p *Printer) PrintRoundPaid(round models.Round, tabDisplayId string, waiter
 		}
 		label := fmt.Sprintf("%dx %s", item.Quantity, toCP850(name))
 		price := fmt.Sprintf("%d.%02d", item.LineTotal/100, item.LineTotal%100)
-		b.print(itemLine(label, price, p.width))
+		b.print(itemLine(label, price, cfg.width))
 	}
 
-	p.printSeparator(b, p.width)
+	p.printSeparator(b, cfg.width)
 	b.write(cmdBoldOn)
 	total := fmt.Sprintf("%d.%02d", round.SubTotal/100, round.SubTotal%100)
-	b.print(itemLine("TOTAL", total, p.width))
+	b.print(itemLine("TOTAL", total, cfg.width))
 	b.write(cmdBoldOff)
-	p.printSeparator(b, p.width)
+	p.printSeparator(b, cfg.width)
 
 	p.printPaymentMethod(b, paymentMethod)
 
@@ -298,7 +311,8 @@ func (p *Printer) PrintRoundPaid(round models.Round, tabDisplayId string, waiter
 }
 
 func (p *Printer) PrintTab(tab models.Tab, waiterName string, paymentMethod string) error {
-	conn, err := net.DialTimeout("tcp", p.address, 5*time.Second)
+	cfg := p.cfg.Load()
+	conn, err := net.DialTimeout("tcp", cfg.address, 5*time.Second)
 	if err != nil {
 		return fmt.Errorf("failed to connect to printer: %w", err)
 	}
@@ -316,7 +330,7 @@ func (p *Printer) PrintTab(tab models.Tab, waiterName string, paymentMethod stri
 	b.write(cmdAlignLeft)
 	b.write(cmdFeed)
 	b.printf("Serveur : %s", toCP850(waiterName))
-	p.printSeparator(b, p.width)
+	p.printSeparator(b, cfg.width)
 
 	items := concatenateTabItems(tab)
 	var grandTotal int
@@ -325,15 +339,15 @@ func (p *Printer) PrintTab(tab models.Tab, waiterName string, paymentMethod stri
 		grandTotal += lineTotal
 		label := fmt.Sprintf("%dx %s", item.quantity, toCP850(item.label))
 		price := fmt.Sprintf("%d.%02d", lineTotal/100, lineTotal%100)
-		b.print(itemLine(label, price, p.width))
+		b.print(itemLine(label, price, cfg.width))
 	}
 
-	p.printSeparator(b, p.width)
+	p.printSeparator(b, cfg.width)
 	b.write(cmdBoldOn)
 	total := fmt.Sprintf("%d.%02d", grandTotal/100, grandTotal%100)
-	b.print(itemLine("TOTAL", total, p.width))
+	b.print(itemLine("TOTAL", total, cfg.width))
 	b.write(cmdBoldOff)
-	p.printSeparator(b, p.width)
+	p.printSeparator(b, cfg.width)
 
 	p.printPaymentMethod(b, paymentMethod)
 
@@ -344,7 +358,8 @@ func (p *Printer) PrintTab(tab models.Tab, waiterName string, paymentMethod stri
 }
 
 func (p *Printer) PrintDetailTab(tab models.Tab, waiterName string) error {
-	conn, err := net.DialTimeout("tcp", p.address, 5*time.Second)
+	cfg := p.cfg.Load()
+	conn, err := net.DialTimeout("tcp", cfg.address, 5*time.Second)
 	if err != nil {
 		return fmt.Errorf("failed to connect to printer: %w", err)
 	}
@@ -362,7 +377,7 @@ func (p *Printer) PrintDetailTab(tab models.Tab, waiterName string) error {
 	b.write(cmdAlignLeft)
 	b.write(cmdFeed)
 	b.printf("Serveur : %s", toCP850(waiterName))
-	p.printSeparator(b, p.width)
+	p.printSeparator(b, cfg.width)
 
 	var grandTotal int
 	for _, round := range tab.Rounds {
@@ -379,19 +394,19 @@ func (p *Printer) PrintDetailTab(tab models.Tab, waiterName string) error {
 
 			label := fmt.Sprintf("  %dx %s", item.Quantity, toCP850(name))
 			price := fmt.Sprintf("%d.%02d", item.LineTotal/100, item.LineTotal%100)
-			b.print(itemLine(label, price, p.width))
+			b.print(itemLine(label, price, cfg.width))
 		}
 
 		b.write(cmdFeed)
 		subtotal := fmt.Sprintf("%d.%02d", round.SubTotal/100, round.SubTotal%100)
-		b.print(itemLine("  Sous-total", subtotal, p.width))
-		p.printSeparator(b, p.width)
+		b.print(itemLine("  Sous-total", subtotal, cfg.width))
+		p.printSeparator(b, cfg.width)
 		grandTotal += round.SubTotal
 	}
 
 	b.write(cmdBoldOn)
 	total := fmt.Sprintf("%d.%02d", grandTotal/100, grandTotal%100)
-	b.print(itemLine("TOTAL", total, p.width))
+	b.print(itemLine("TOTAL", total, cfg.width))
 	b.write(cmdBoldOff)
 
 	p.cutPrint(b)
@@ -401,7 +416,8 @@ func (p *Printer) PrintDetailTab(tab models.Tab, waiterName string) error {
 }
 
 func (p *Printer) PrintStats(stats models.PeriodStats, periodLabel string) error {
-	conn, err := net.DialTimeout("tcp", p.address, 5*time.Second)
+	cfg := p.cfg.Load()
+	conn, err := net.DialTimeout("tcp", cfg.address, 5*time.Second)
 	if err != nil {
 		return fmt.Errorf("failed to connect to printer: %w", err)
 	}
@@ -417,53 +433,53 @@ func (p *Printer) PrintStats(stats models.PeriodStats, periodLabel string) error
 	b.write(cmdBoldOff)
 	b.print(toCP850(periodLabel))
 	b.write(cmdAlignLeft)
-	p.printSeparator(b, p.width)
+	p.printSeparator(b, cfg.width)
 
 	b.write(cmdBoldOn)
 	total := fmt.Sprintf("%d.%02d", stats.TotalRevenue/100, stats.TotalRevenue%100)
-	b.print(itemLine("CA", total, p.width))
+	b.print(itemLine("CA", total, cfg.width))
 	b.write(cmdBoldOff)
 	if stats.CashRevenue > 0 {
-		b.print(itemLine(toCP850("  Espèces"), fmt.Sprintf("%d.%02d", stats.CashRevenue/100, stats.CashRevenue%100), p.width))
+		b.print(itemLine(toCP850("  Espèces"), fmt.Sprintf("%d.%02d", stats.CashRevenue/100, stats.CashRevenue%100), cfg.width))
 	}
 	if stats.CardRevenue > 0 {
-		b.print(itemLine("  Carte", fmt.Sprintf("%d.%02d", stats.CardRevenue/100, stats.CardRevenue%100), p.width))
+		b.print(itemLine("  Carte", fmt.Sprintf("%d.%02d", stats.CardRevenue/100, stats.CardRevenue%100), cfg.width))
 	}
 	if stats.UnknownRevenue > 0 {
-		b.print(itemLine("  Non défini", fmt.Sprintf("%d.%02d", stats.UnknownRevenue/100, stats.UnknownRevenue%100), p.width))
+		b.print(itemLine("  Non défini", fmt.Sprintf("%d.%02d", stats.UnknownRevenue/100, stats.UnknownRevenue%100), cfg.width))
 	}
-	p.printSeparator(b, p.width)
+	p.printSeparator(b, cfg.width)
 
 	if len(stats.TopByQty) > 0 {
 		b.print("TOP 3 QUANTITÉ")
 		for i, s := range stats.TopByQty {
-			label := fmt.Sprintf("%d. %s", i+1, truncate(s.Name, p.width-12))
-			b.print(itemLine(label, fmt.Sprintf("%dx", s.Quantity), p.width))
+			label := fmt.Sprintf("%d. %s", i+1, truncate(s.Name, cfg.width-12))
+			b.print(itemLine(label, fmt.Sprintf("%dx", s.Quantity), cfg.width))
 		}
 
-		p.printSeparator(b, p.width)
+		p.printSeparator(b, cfg.width)
 	}
 
 	if len(stats.TopByRevenue) > 0 {
 		b.print("TOP 3 CA")
 		for i, s := range stats.TopByRevenue {
-			label := fmt.Sprintf("%d. %s", i+1, truncate(s.Name, p.width-12))
+			label := fmt.Sprintf("%d. %s", i+1, truncate(s.Name, cfg.width-12))
 			price := fmt.Sprintf("%d.%02d", s.Revenue/100, s.Revenue%100)
-			b.print(itemLine(label, price, p.width))
+			b.print(itemLine(label, price, cfg.width))
 		}
 
-		p.printSeparator(b, p.width)
+		p.printSeparator(b, cfg.width)
 	}
 
 	if len(stats.ByCategory) > 0 {
 		b.print("PAR CATEGORIÉ")
 		for _, s := range stats.ByCategory {
-			label := truncate(s.Name, p.width-10)
+			label := truncate(s.Name, cfg.width-10)
 			price := fmt.Sprintf("%d.%02d", s.Revenue/100, s.Revenue%100)
-			b.print(itemLine(label, price, p.width))
+			b.print(itemLine(label, price, cfg.width))
 		}
 
-		p.printSeparator(b, p.width)
+		p.printSeparator(b, cfg.width)
 	}
 
 	p.cutPrint(b)
@@ -473,7 +489,8 @@ func (p *Printer) PrintStats(stats models.PeriodStats, periodLabel string) error
 }
 
 func (p *Printer) PrintDetailStats(stats models.PeriodStats, periodLabel string) error {
-	conn, err := net.DialTimeout("tcp", p.address, 5*time.Second)
+	cfg := p.cfg.Load()
+	conn, err := net.DialTimeout("tcp", cfg.address, 5*time.Second)
 	if err != nil {
 		return fmt.Errorf("failed to connect to printer: %w", err)
 	}
@@ -490,27 +507,27 @@ func (p *Printer) PrintDetailStats(stats models.PeriodStats, periodLabel string)
 	b.print(toCP850(periodLabel))
 	b.printf("%s -> %s", stats.From.Format("02/01"), stats.To.Format("02/01"))
 	b.write(cmdAlignLeft)
-	p.printSeparator(b, p.width)
+	p.printSeparator(b, cfg.width)
 
 	b.print("RESUMÉ")
 	var avgPerTab int
 	if stats.TabCount > 0 {
 		avgPerTab = stats.TotalRevenue / stats.TabCount
 	}
-	b.print(itemLine("CA total", fmt.Sprintf("%d.%02d", stats.TotalRevenue/100, stats.TotalRevenue%100), p.width))
+	b.print(itemLine("CA total", fmt.Sprintf("%d.%02d", stats.TotalRevenue/100, stats.TotalRevenue%100), cfg.width))
 	if stats.CashRevenue > 0 {
-		b.print(itemLine(toCP850("  Espèces"), fmt.Sprintf("%d.%02d", stats.CashRevenue/100, stats.CashRevenue%100), p.width))
+		b.print(itemLine(toCP850("  Espèces"), fmt.Sprintf("%d.%02d", stats.CashRevenue/100, stats.CashRevenue%100), cfg.width))
 	}
 	if stats.CardRevenue > 0 {
-		b.print(itemLine("  Carte", fmt.Sprintf("%d.%02d", stats.CardRevenue/100, stats.CardRevenue%100), p.width))
+		b.print(itemLine("  Carte", fmt.Sprintf("%d.%02d", stats.CardRevenue/100, stats.CardRevenue%100), cfg.width))
 	}
 	if stats.UnknownRevenue > 0 {
-		b.print(itemLine("  Non défini", fmt.Sprintf("%d.%02d", stats.UnknownRevenue/100, stats.UnknownRevenue%100), p.width))
+		b.print(itemLine("  Non défini", fmt.Sprintf("%d.%02d", stats.UnknownRevenue/100, stats.UnknownRevenue%100), cfg.width))
 	}
-	b.print(itemLine("Ardoises", fmt.Sprintf("%d", stats.TabCount), p.width))
-	b.print(itemLine("Articles vendus", fmt.Sprintf("%d", stats.ItemsSold), p.width))
-	b.print(itemLine("Moy/Ardoise", fmt.Sprintf("%d.%02d", avgPerTab/100, avgPerTab%100), p.width))
-	p.printSeparator(b, p.width)
+	b.print(itemLine("Ardoises", fmt.Sprintf("%d", stats.TabCount), cfg.width))
+	b.print(itemLine("Articles vendus", fmt.Sprintf("%d", stats.ItemsSold), cfg.width))
+	b.print(itemLine("Moy/Ardoise", fmt.Sprintf("%d.%02d", avgPerTab/100, avgPerTab%100), cfg.width))
+	p.printSeparator(b, cfg.width)
 
 	if len(stats.ByCategory) > 0 {
 		b.print("PAR CATEGORIÉ")
@@ -520,12 +537,12 @@ func (p *Printer) PrintDetailStats(stats models.PeriodStats, periodLabel string)
 				pct = s.Revenue * 100 / stats.TotalRevenue
 			}
 
-			label := fmt.Sprintf("%s (%d%%)", truncate(s.Name, p.width-18), pct)
+			label := fmt.Sprintf("%s (%d%%)", truncate(s.Name, cfg.width-18), pct)
 			price := fmt.Sprintf("%d.%02d", s.Revenue/100, s.Revenue%100)
-			b.print(itemLine(label, price, p.width))
+			b.print(itemLine(label, price, cfg.width))
 		}
 
-		p.printSeparator(b, p.width)
+		p.printSeparator(b, cfg.width)
 	}
 
 	p.cutPrint(b)

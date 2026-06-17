@@ -124,6 +124,17 @@ func (h *Handler) PageAdminCSV(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func (h *Handler) PageAdminPrinter(w http.ResponseWriter, r *http.Request) {
+	h.render(w, "admin_section.html", templateData{
+		Title:       "Imprimantes",
+		BackURL:     "/admin",
+		IsAdmin:     true,
+		FragmentURL: "/fragments/admin/printer",
+		ShowNav:     true,
+		ActiveNav:   "admin",
+	})
+}
+
 func (h *Handler) PageTabs(w http.ResponseWriter, r *http.Request) {
 	if _, ok := getWaiterIdFromCookie(r); !ok {
 		http.Redirect(w, r, "/setup", http.StatusSeeOther)

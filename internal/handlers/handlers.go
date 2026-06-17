@@ -4,22 +4,25 @@ import (
 	"database/sql"
 	"net/http"
 
+	"ardoise/internal/db"
 	"ardoise/internal/printer"
 )
 
 type Handler struct {
-	db            *sql.DB
-	printer       *printer.Printer
-	barName       string
-	adminPassword string
+	db              *sql.DB
+	printer         *printer.Printer
+	barName         string
+	adminPassword   string
+	printerDefaults db.PrinterSettings
 }
 
-func New(db *sql.DB, p *printer.Printer, barName string, adminPassword string) *Handler {
+func New(database *sql.DB, p *printer.Printer, barName string, adminPassword string, printerDefaults db.PrinterSettings) *Handler {
 	return &Handler{
-		db:            db,
-		printer:       p,
-		barName:       barName,
-		adminPassword: adminPassword,
+		db:              database,
+		printer:         p,
+		barName:         barName,
+		adminPassword:   adminPassword,
+		printerDefaults: printerDefaults,
 	}
 }
 
@@ -147,6 +150,7 @@ func (h *Handler) registerAdminRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /admin/variants", h.basicAuth(h.PageAdminVariants))
 	mux.HandleFunc("GET /admin/addons", h.basicAuth(h.PageAdminAddons))
 	mux.HandleFunc("GET /admin/csv", h.basicAuth(h.PageAdminCSV))
+	mux.HandleFunc("GET /admin/printer", h.basicAuth(h.PageAdminPrinter))
 
 	// fragments
 	mux.HandleFunc("GET /fragments/admin/waiters", h.basicAuth(h.FragmentAdminWaiters))
@@ -156,6 +160,7 @@ func (h *Handler) registerAdminRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /fragments/admin/variant-groups", h.basicAuth(h.FragmentAdminVariantGroups))
 	mux.HandleFunc("GET /fragments/admin/addon-groups", h.basicAuth(h.FragmentAdminAddonGroups))
 	mux.HandleFunc("GET /fragments/admin/csv", h.basicAuth(h.FragmentAdminCSV))
+	mux.HandleFunc("GET /fragments/admin/printer", h.basicAuth(h.FragmentAdminPrinter))
 
 	// waiters
 	mux.HandleFunc("POST /api/admin/waiters/{id}/toggle", h.basicAuth(h.ToggleWaiterAdmin))
@@ -180,4 +185,7 @@ func (h *Handler) registerAdminRoutes(mux *http.ServeMux) {
 	// csv
 	mux.HandleFunc("GET /api/admin/csv/export", h.basicAuth(h.ExportCSV))
 	mux.HandleFunc("POST /api/admin/csv/import", h.basicAuth(h.ImportCSV))
+
+	// settings
+	mux.HandleFunc("PATCH /api/admin/settings/printer", h.basicAuth(h.UpdatePrinterSettings))
 }
