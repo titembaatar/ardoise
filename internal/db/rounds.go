@@ -447,6 +447,106 @@ func CloseRound(db *sql.DB, roundId int, paymentMethod string) error {
 	return tx.Commit()
 }
 
+func UpdateRoundItem(db *sql.DB, roundId, itemId, newQty int) error {
+	if newQty <= 0 {
+		return DeleteRoundItem(db, roundId, itemId)
+	}
+
+	tx, err := db.Begin()
+	if err != nil {
+		return fmt.Errorf("failed to begin transaction: %w", err)
+	}
+	defer tx.Rollback()
+
+	var oldLineTotal, price int
+	err = tx.QueryRow(
+		`SELECT line_total, price FROM round_items WHERE id = ? AND round_id = ?`,
+		itemId, roundId,
+	).Scan(&oldLineTotal, &price)
+	if err == sql.ErrNoRows {
+		return fmt.Errorf("item %d not found in round %d", itemId, roundId)
+	}
+	if err != nil {
+		return fmt.Errorf("failed to fetch round item: %w", err)
+	}
+
+	newLineTotal := price * newQty
+	delta := newLineTotal - oldLineTotal
+
+	if _, err = tx.Exec(
+		`UPDATE round_items
+		SET quantity = ?, line_total = ?
+		WHERE id = ?`,
+		newQty, newLineTotal,
+		itemId,
+	); err != nil {
+		return fmt.Errorf("failed to update round item: %w", err)
+	}
+
+	var tabId int
+	if err = tx.QueryRow(`SELECT tab_id FROM rounds WHERE id = ?`, roundId).Scan(&tabId); err != nil {
+		return fmt.Errorf("failed to fetch tab id: %w", err)
+	}
+
+	if _, err = tx.Exec(`UPDATE rounds SET sub_total = sub_total + ? WHERE id = ?`, delta, roundId); err != nil {
+		return fmt.Errorf("failed to update round sub_total: %w", err)
+	}
+	if _, err = tx.Exec(`UPDATE tabs SET total = total + ? WHERE id = ?`, delta, tabId); err != nil {
+		return fmt.Errorf("failed to update tab total: %w", err)
+	}
+
+	return tx.Commit()
+}
+
+func DeleteRoundItem(db *sql.DB, roundId, itemId int) error {
+	tx, err := db.Begin()
+	if err != nil {
+		return fmt.Errorf("failed to begin transaction: %w", err)
+	}
+	defer tx.Rollback()
+
+	var lineTotal, tabId int
+	err = tx.QueryRow(
+		`SELECT ri.line_total, r.tab_id
+		FROM round_items ri
+		JOIN rounds r ON r.id = ri.round_id
+		WHERE ri.id = ? AND ri.round_id = ?`,
+		itemId, roundId,
+	).Scan(&lineTotal, &tabId)
+	if err == sql.ErrNoRows {
+		return fmt.Errorf("item %d not found in round %d", itemId, roundId)
+	}
+	if err != nil {
+		return fmt.Errorf("failed to fetch round item: %w", err)
+	}
+
+	if _, err = tx.Exec(`DELETE FROM round_item_addons WHERE round_item_id = ?`, itemId); err != nil {
+		return fmt.Errorf("failed to delete round item addons: %w", err)
+	}
+	if _, err = tx.Exec(`DELETE FROM round_items WHERE id = ? AND round_id = ?`, itemId, roundId); err != nil {
+		return fmt.Errorf("failed to delete round item: %w", err)
+	}
+
+	if _, err = tx.Exec(`UPDATE rounds SET sub_total = sub_total - ? WHERE id = ?`, lineTotal, roundId); err != nil {
+		return fmt.Errorf("failed to update round sub_total: %w", err)
+	}
+	if _, err = tx.Exec(`UPDATE tabs SET total = total - ? WHERE id = ?`, lineTotal, tabId); err != nil {
+		return fmt.Errorf("failed to update tab total: %w", err)
+	}
+
+	var remaining int
+	if err = tx.QueryRow(`SELECT COUNT(*) FROM round_items WHERE round_id = ?`, roundId).Scan(&remaining); err != nil {
+		return fmt.Errorf("failed to count remaining items: %w", err)
+	}
+	if remaining == 0 {
+		if _, err = tx.Exec(`DELETE FROM rounds WHERE id = ?`, roundId); err != nil {
+			return fmt.Errorf("failed to remove empty round: %w", err)
+		}
+	}
+
+	return tx.Commit()
+}
+
 // Used to capture round state before closing for receipt printing.
 func GetRoundForPrint(db *sql.DB, roundId int) (models.Round, string, error) {
 	var r models.Round

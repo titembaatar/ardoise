@@ -64,6 +64,9 @@ func InitTemplates() error {
 		"inc": func(i int) int {
 			return i + 1
 		},
+		"dec": func(i int) int {
+			return i - 1
+		},
 		"defaultVariant": func(variants []models.ItemVariant) *models.ItemVariant {
 			for i := range variants {
 				if variants[i].IsDefault {

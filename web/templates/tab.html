@@ -42,7 +42,7 @@
 
 {{if .Tab.Rounds}}
 {{range $round := .Tab.Rounds}}
-<div class="card flex flex-col overflow-hidden mb-4">
+<div class="card round-card flex flex-col overflow-hidden mb-4" id="round-{{$round.Id}}">
     <div class="flex items-center gap-4 text-mono text-dim text-sm uppercase">
         <span>Tournée #{{.RoundNum}} / {{formatTime .CreatedAt}}</span>
         {{if eq $round.Status "paid"}}
@@ -55,18 +55,29 @@
         {{end}}
         {{end}}
         <div class="flex-1"></div>
+        {{if and (eq $round.Status "active") (eq $.Tab.Status "active")}}
+        <button class="btn btn--icon" onclick="toggleRoundEdit({{$round.Id}})" title="Modifier">
+            <i class="ph ph-pencil-line"></i>
+        </button>
         <button class="btn btn--icon"
             hx-delete="/api/tabs/{{$.Tab.Id}}/rounds/{{$round.Id}}"
             hx-confirm="Annuler la tournée #{{$round.RoundNum}} ?"
             hx-on::after-request="window.location.reload()">
             <i class="ph ph-x"></i>
         </button>
+        {{end}}
     </div>
     <div class="list list--slim">
         {{range .Items}}
-        <div class="list__item {{if eq $round.Status "paid"}}text-dim strikethrough{{end}}">
-            <span class="list__label">{{.Quantity}}x</span>
-            <span class="list__name">
+        <div class="list__item {{if eq $round.Status "paid"}}text-dim strikethrough{{end}}"
+            id="item-{{.Id}}" data-qty="{{.Quantity}}" data-original-qty="{{.Quantity}}">
+            <span class="list__label item-static">{{.Quantity}}x</span>
+            <div class="item-stepper flex items-center">
+                <button class="btn btn--icon btn--sm" style="padding-left:0;" onclick="stepItem({{.Id}}, -1)">-</button>
+                <span class="text-mono text-center item-stepper-qty">{{.Quantity}}</span>
+                <button class="btn btn--icon btn--sm" style="padding-right:0;"onclick="stepItem({{.Id}}, 1)">+</button>
+            </div>
+            <span class="list__name truncate">
                 {{.ItemName}}{{if .VariantName}} <span class="text-dim">{{.VariantName}}</span>{{end}}
                 {{range .Addons}}
                 <br><span class="text-dim text-xs">+ {{.Quantity}}x {{.AddonName}}</span>
@@ -87,7 +98,7 @@
     </div>
     {{if eq $round.Status "active"}}
     {{if eq $.Tab.Status "active"}}
-    <div class="flex gap-2">
+    <div class="flex gap-2 round-actions">
         <button class="btn flex-1 btn--accent"
             hx-patch="/api/tabs/{{$.Tab.Id}}/rounds/{{$round.Id}}/close"
             hx-vals='{"payment_method": "cash"}'
@@ -99,6 +110,15 @@
             hx-vals='{"payment_method": "card"}'
             hx-on::after-request="window.location.reload()">
             <i class="ph ph-credit-card"></i> CB
+        </button>
+    </div>
+    <div class="flex gap-2 round-editbar">
+        <button class="btn flex-1" onclick="cancelRoundEdit({{$round.Id}})">
+            Annuler
+        </button>
+        <button class="btn flex-1 btn--primary" data-role="confirm"
+            onclick="confirmRoundEdit({{$round.Id}}, {{$.Tab.Id}})">
+            Confirmer
         </button>
     </div>
     {{end}}

@@ -164,3 +164,55 @@ func (h *Handler) CloseRound(w http.ResponseWriter, r *http.Request) {
 
 	w.WriteHeader(http.StatusNoContent)
 }
+
+func (h *Handler) UpdateRoundItem(w http.ResponseWriter, r *http.Request) {
+	roundId, err := strconv.Atoi(r.PathValue("round_id"))
+	if err != nil {
+		http.Error(w, "invalid round id", http.StatusBadRequest)
+		return
+	}
+
+	itemId, err := strconv.Atoi(r.PathValue("item_id"))
+	if err != nil {
+		http.Error(w, "invalid item id", http.StatusBadRequest)
+		return
+	}
+
+	qty, err := strconv.Atoi(r.FormValue("quantity"))
+	if err != nil {
+		http.Error(w, "invalid quantity", http.StatusBadRequest)
+		return
+	}
+
+	if err := db.UpdateRoundItem(h.db, roundId, itemId, qty); err != nil {
+		slog.Error("failed to update round item", "round_id", roundId, "item_id", itemId, "error", err)
+		http.Error(w, "failed to update round item", http.StatusInternalServerError)
+		return
+	}
+
+	slog.Info("round item updated", "round_id", roundId, "item_id", itemId, "quantity", qty)
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *Handler) DeleteRoundItem(w http.ResponseWriter, r *http.Request) {
+	roundId, err := strconv.Atoi(r.PathValue("round_id"))
+	if err != nil {
+		http.Error(w, "invalid round id", http.StatusBadRequest)
+		return
+	}
+
+	itemId, err := strconv.Atoi(r.PathValue("item_id"))
+	if err != nil {
+		http.Error(w, "invalid item id", http.StatusBadRequest)
+		return
+	}
+
+	if err := db.DeleteRoundItem(h.db, roundId, itemId); err != nil {
+		slog.Error("failed to delete round item", "round_id", roundId, "item_id", itemId, "error", err)
+		http.Error(w, "failed to delete round item", http.StatusInternalServerError)
+		return
+	}
+
+	slog.Info("round item deleted", "round_id", roundId, "item_id", itemId)
+	w.WriteHeader(http.StatusNoContent)
+}

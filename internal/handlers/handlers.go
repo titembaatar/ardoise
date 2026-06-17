@@ -61,6 +61,8 @@ func (h *Handler) registerTabRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/rounds", h.CreateRoundWithTab)
 	mux.HandleFunc("DELETE /api/tabs/{id}/rounds/{round_id}", h.CancelRound)
 	mux.HandleFunc("PATCH /api/tabs/{id}/rounds/{round_id}/close", h.CloseRound)
+	mux.HandleFunc("PATCH /api/tabs/{id}/rounds/{round_id}/items/{item_id}", h.basicAuth(h.UpdateRoundItem))
+	mux.HandleFunc("DELETE /api/tabs/{id}/rounds/{round_id}/items/{item_id}", h.basicAuth(h.DeleteRoundItem))
 
 	mux.HandleFunc("POST /api/tabs/{id}/print", h.PrintTab)
 	mux.HandleFunc("POST /api/tabs/{id}/print/detail", h.PrintDetailTab)

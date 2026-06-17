@@ -8,6 +8,7 @@
 @import './components/pill.css';
 @import './components/toast.css';
 @import './components/basket.css';
+@import './components/round.css';
 
 :root {
   --clr-bg:          #1a1814;

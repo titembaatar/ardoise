@@ -1,0 +1,13 @@
+.round-card .item-stepper { display: none; }
+.round-card .item-static  { display: inline; }
+
+.round-card.is-editing .item-stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.round-card.is-editing .item-static { display: none; }
+
+.round-card .round-editbar    { display: none; }
+.round-card.is-editing .round-editbar  { display: flex; }
+.round-card.is-editing .round-actions  { display: none; }
