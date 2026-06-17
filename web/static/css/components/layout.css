@@ -26,9 +26,13 @@
 }
 
 .main {
-  padding: var(--space-4) var(--space-3) calc(var(--nav-h) + var(--space-5));
+  padding: var(--space-4) var(--space-3) calc(var(--size-2xl) + var(--space-4));
   max-width: 600px;
   margin: 0 auto;
+}
+
+body.has-navbar .main {
+  padding-bottom: calc(var(--nav-h) + var(--space-5));
 }
 
 .navbar {

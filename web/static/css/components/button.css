@@ -106,7 +106,7 @@
   --btn-icon-size: var(--text-lg);
 
   position: fixed;
-  bottom: calc(var(--nav-h) + var(--space-5));
+  bottom: var(--space-5);
   right: var(--space-5);
   z-index: 200;
   display: flex;
@@ -119,10 +119,14 @@
   font-weight: var(--weight-bold);
   font-size: var(--text-base);
   box-shadow: 0 var(--space-1) var(--space-5) var(--shadow-accent);
-  transition: transform 0.15s, box-shadow 0.15s;
+  transition: transform 0.15s, box-shadow 0.15s, bottom 0.15s;
 
   &:active {
     transform: scale(0.96);
     box-shadow: 0 var(--space-1) var(--space-3) var(--shadow-accent-sm);
   }
+}
+
+body.has-navbar .fab {
+  bottom: calc(var(--nav-h) + var(--space-5));
 }
