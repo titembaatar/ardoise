@@ -301,6 +301,13 @@ func (h *Handler) PageStats(w http.ResponseWriter, r *http.Request) {
 
 	activeFrom := r.URL.Query().Get("from")
 	activeTo := r.URL.Query().Get("to")
+	if activeFrom == "" {
+		activeFrom = period.from.Format("2006-01-02")
+	}
+	if activeTo == "" {
+		activeTo = period.to.Format("2006-01-02")
+	}
+
 	statsQuery := "period=" + periodKey
 	if periodKey == "custom" && activeFrom != "" && activeTo != "" {
 		statsQuery += "&from=" + activeFrom + "&to=" + activeTo
