@@ -102,12 +102,14 @@
         <button class="btn flex-1 btn--accent"
             hx-patch="/api/tabs/{{$.Tab.Id}}/rounds/{{$round.Id}}/close"
             hx-vals='{"payment_method": "cash"}'
+            hx-confirm="Régler la tournée #{{$round.RoundNum}} en espèces ?"
             hx-on::after-request="window.location.reload()">
             <i class="ph ph-coins"></i> Espèces
         </button>
         <button class="btn flex-1 btn--info"
             hx-patch="/api/tabs/{{$.Tab.Id}}/rounds/{{$round.Id}}/close"
             hx-vals='{"payment_method": "card"}'
+            hx-confirm="Régler la tournée #{{$round.RoundNum}} par carte ?"
             hx-on::after-request="window.location.reload()">
             <i class="ph ph-credit-card"></i> CB
         </button>
