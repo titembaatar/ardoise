@@ -110,6 +110,26 @@ func runMigrations(db *sql.DB) error {
 			column: "payment_method",
 			sql:    "ALTER TABLE rounds ADD COLUMN payment_method TEXT NULL",
 		},
+		{
+			table:  "waiters",
+			column: "pin_hash",
+			sql:    "ALTER TABLE waiters ADD COLUMN pin_hash TEXT",
+		},
+		{
+			table:  "waiters",
+			column: "must_change_pin",
+			sql:    "ALTER TABLE waiters ADD COLUMN must_change_pin INTEGER NOT NULL DEFAULT 1",
+		},
+		{
+			table:  "waiters",
+			column: "failed_attempts",
+			sql:    "ALTER TABLE waiters ADD COLUMN failed_attempts INTEGER NOT NULL DEFAULT 0",
+		},
+		{
+			table:  "waiters",
+			column: "locked_until",
+			sql:    "ALTER TABLE waiters ADD COLUMN locked_until DATETIME NULL",
+		},
 	}
 
 	for _, m := range migrations {
