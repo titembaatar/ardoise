@@ -29,7 +29,7 @@ func (h *Handler) CreateWaiter(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	waiter, err := db.CreateWaiter(h.db, name, false)
+	waiter, pin, err := db.CreateWaiter(h.db, name, false)
 	if err != nil {
 		if strings.Contains(err.Error(), "UNIQUE constraint") {
 			http.Error(w, "a waiter with that name already exists", http.StatusConflict)
@@ -44,7 +44,11 @@ func (h *Handler) CreateWaiter(w http.ResponseWriter, r *http.Request) {
 	slog.Info("waiter created", "id", waiter.Id, "name", waiter.Name)
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
-	json.NewEncoder(w).Encode(waiter)
+	json.NewEncoder(w).Encode(map[string]any{
+		"id":   waiter.Id,
+		"name": waiter.Name,
+		"pin":  pin,
+	})
 }
 
 func (h *Handler) UpdateWaiter(w http.ResponseWriter, r *http.Request) {
@@ -116,4 +120,32 @@ func (h *Handler) ToggleWaiterSortAlpha(w http.ResponseWriter, r *http.Request) 
 	}
 
 	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *Handler) ResetWaiterPin(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "invalid id", http.StatusBadRequest)
+		return
+	}
+
+	waiter, err := db.GetWaiter(h.db, id)
+	if err != nil {
+		http.Error(w, "waiter not found", http.StatusNotFound)
+		return
+	}
+
+	pin, err := db.ResetWaiterPin(h.db, id)
+	if err != nil {
+		slog.Error("failed to reset pin", "id", id, "error", err)
+		http.Error(w, "failed to reset pin", http.StatusInternalServerError)
+		return
+	}
+
+	slog.Info("pin reset", "id", id, "name", waiter.Name)
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]any{
+		"name": waiter.Name,
+		"pin":  pin,
+	})
 }

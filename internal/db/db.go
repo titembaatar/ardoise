@@ -39,6 +39,11 @@ func Open(filepath string) (*sql.DB, error) {
 		return nil, fmt.Errorf("failed to run migrations: %w", err)
 	}
 
+	if err := backfillWaiterPins(db); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("failed to backfill waiter pins: %w", err)
+	}
+
 	return db, nil
 }
 
@@ -146,5 +151,44 @@ func runMigrations(db *sql.DB) error {
 			slog.Info("migration applied", "table", m.table, "column", m.column)
 		}
 	}
+	return nil
+}
+
+func backfillWaiterPins(db *sql.DB) error {
+	rows, err := db.Query(`SELECT id, name FROM waiters WHERE pin_hash IS NULL OR pin_hash = ''`)
+	if err != nil {
+		return fmt.Errorf("failed to find waiters without a pin: %w", err)
+	}
+
+	type pendingWaiter struct {
+		id   int
+		name string
+	}
+	var pending []pendingWaiter
+	for rows.Next() {
+		var p pendingWaiter
+		if err := rows.Scan(&p.id, &p.name); err != nil {
+			rows.Close()
+			return fmt.Errorf("failed to scan waiter: %w", err)
+		}
+
+		pending = append(pending, p)
+	}
+
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return err
+	}
+
+	for _, p := range pending {
+		pin, err := ResetWaiterPin(db, p.id)
+		if err != nil {
+			return fmt.Errorf("failed to generate pin for waiter %d: %w", p.id, err)
+		}
+
+		slog.Warn("Generated PIN for waiter. Note this down, it will not be shown again",
+			"waiter", p.name, "pin", pin)
+	}
+
 	return nil
 }

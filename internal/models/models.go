@@ -18,10 +18,11 @@ type PeriodStats struct {
 }
 
 type Waiter struct {
-	Id        int
-	Name      string
-	IsAdmin   bool
-	SortAlpha bool
+	Id            int
+	Name          string
+	IsAdmin       bool
+	SortAlpha     bool
+	MustChangePin bool
 }
 
 type Tab struct {
