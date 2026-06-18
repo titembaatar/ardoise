@@ -1,0 +1,42 @@
+.switch {
+  position: relative;
+  display: inline-block;
+  width: var(--size-lg);
+  height: var(--size-sm);
+  flex-shrink: 0;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.switch__track {
+  position: absolute;
+  inset: 0;
+  background: var(--clr-border);
+  border-radius: var(--round-full);
+  transition: background 0.2s;
+  cursor: pointer;
+}
+
+.switch__track::before {
+  content: "";
+  position: absolute;
+  width: calc(var(--size-sm) - var(--space-1));
+  height: calc(var(--size-sm) - var(--space-1));
+  left: calc(var(--space-1) / 2);
+  bottom: calc(var(--space-1) / 2);
+  background: var(--clr-bg-card);
+  border-radius: var(--round-circle);
+  transition: transform 0.2s;
+}
+
+.switch input:checked + .switch__track {
+  background: var(--clr-accent);
+}
+
+.switch input:checked + .switch__track::before {
+  transform: translateX(var(--size-sm));
+}

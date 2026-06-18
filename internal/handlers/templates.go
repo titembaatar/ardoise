@@ -48,6 +48,8 @@ type templateData struct {
 	LoginWaiterId        int
 	LoginWaiterName      string
 	LoginError           string
+	CurrentWaiter        *models.Waiter
+	FirstPin             bool
 }
 
 var baseTmpl *template.Template

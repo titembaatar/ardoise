@@ -51,6 +51,10 @@ func (h *Handler) registerPageRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /login", h.PageLogin)
 	mux.HandleFunc("POST /login", h.PostLogin)
 	mux.HandleFunc("POST /logout", h.PostLogout)
+
+	mux.HandleFunc("GET /account", h.requireLogin(h.PageAccount))
+	mux.HandleFunc("POST /account/pin", h.requireLogin(h.PostAccountPin))
+	mux.HandleFunc("POST /account/sort-alpha", h.requireLogin(h.PostAccountSortAlpha))
 }
 
 func (h *Handler) registerTabRoutes(mux *http.ServeMux) {
