@@ -13,18 +13,13 @@ rounds of drinks, and orders print automatically to a thermal printer.
 Built for simplicity, no cloud, no subscriptions.
 
 ## Features
-- Open and manage tabs per waiter
-- Add rounds of drinks with a category/subcategory item picker
-- Item variants with optional default and price modifiers (`+100`, `*2`)
-- Reusable variant groups and addon groups linkable to multiple items or subcategories
-- Free text notes and add-ons per round item
-- Automatic ESC/POS receipt printing on round submission (58mm and 80mm paper)
-- Pay individual rounds or settle the full tab
-- Admin panel to manage waiters, categories, subcategories, items, variants and addon groups
-- Order history with per-day filtering
-- Sales reporting
-- Automatic database backup
-- CSV import/export
+- Open and manage tabs per waiter, pay by round or full tab (cash/card)
+- Round picker with categories, item variants, add-ons and free text notes
+- Automatic ESC/POS receipt printing on round or tab payment (58mm and 80mm)
+- Sales reporting with payment breakdown and date range picker
+- PIN-based waiter authentication with session management
+- Admin panel: items, categories, variants, addon groups, waiters, printer config
+- Order history, CSV import/export, automatic database backup
 - PWA support
 
 ## Quick start
@@ -47,6 +42,8 @@ All configuration is via environment variables. Set them in `docker-compose.yml`
 | `ARDOISE_PRINTER_IP` | *(empty)* | Thermal printer IP, printing disabled if not set |
 | `ARDOISE_PRINTER_PORT` | `9100` | Thermal printer TCP port |
 | `ARDOISE_PRINTER_PAPER` | `80` | Thermal paper width in mm. Supported: `58`, `80` |
+| `ARDOISE_PRINTER_ROUND_SCALE` | `1` | Receipt font scale for round receipts: `1` = normal, `2` = large |
+| `ARDOISE_PRINTER_BLANK_LINES` | `0` | Blank lines printed after each receipt (0–10) |
 | `ARDOISE_LOG_LEVEL` | `info` | Log level: `debug`, `info`, `warn`, `error` |
 | `ARDOISE_LOG_FILE` | *(empty)* | Log file path. Logs to stderr only if not set |
 | `ARDOISE_BACKUP` | `true` | Enable database backup automation |
@@ -385,6 +382,14 @@ Import items from CSV
 curl -H "Authorization: Bearer $TOKEN" \
 	-X POST http://localhost:5678/api/admin/csv/import \
   -F "file=@items.csv"
+```
+
+### Printer settings
+Update printer settings live (takes effect immediately, persists across restarts)
+```sh
+curl -H "Authorization: Bearer $TOKEN" \
+  -X PATCH http://localhost:5678/api/admin/settings/printer \
+  -d "ip=192.168.1.100&port=9100&paper_width=80&round_scale=1&blank_lines=2"
 ```
 
 ### Stats
