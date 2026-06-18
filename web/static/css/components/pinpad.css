@@ -1,0 +1,31 @@
+.pin-dots {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+
+.pin-dot {
+  width: var(--space-4);
+  height: var(--space-4);
+  border-radius: var(--round-circle);
+  border: 1px solid var(--clr-border);
+  background: var(--clr-bg-card);
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.pin-dot.filled {
+  background: var(--clr-accent);
+  border-color: var(--clr-accent);
+}
+
+.pin-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+}
+
+.pin-keypad button {
+  height: var(--size-2xl);
+  font-size: var(--text-lg);
+}

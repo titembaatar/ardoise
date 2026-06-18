@@ -48,6 +48,8 @@ func (h *Handler) registerPageRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /fragments/picker", h.FragmentPicker)
 
 	mux.HandleFunc("POST /setup", h.PostSetup)
+	mux.HandleFunc("GET /login", h.PageLogin)
+	mux.HandleFunc("POST /login", h.PostLogin)
 	mux.HandleFunc("POST /logout", h.PostLogout)
 }
 

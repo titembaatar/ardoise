@@ -45,6 +45,9 @@ type templateData struct {
 	SubCatAddonGroups    map[int][]models.AddonGroup
 	FragmentURL          string
 	PrinterSettings      *db.PrinterSettings
+	LoginWaiterId        int
+	LoginWaiterName      string
+	LoginError           string
 }
 
 var baseTmpl *template.Template
