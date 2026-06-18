@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"net/http"
+	"strings"
 	"time"
 
 	"ardoise/internal/db"
@@ -19,13 +20,23 @@ func (h *Handler) getIsAdmin(r *http.Request) bool {
 	return err == nil && waiter.IsAdmin
 }
 
+func (h *Handler) getSessionToken(r *http.Request) string {
+	if auth := r.Header.Get("Authorization"); strings.HasPrefix(auth, "Bearer ") {
+		return strings.TrimPrefix(auth, "Bearer ")
+	}
+	if c, err := r.Cookie(sessionCookie); err == nil {
+		return c.Value
+	}
+	return ""
+}
+
 func (h *Handler) getWaiterIdFromCookie(r *http.Request) (int, bool) {
-	c, err := r.Cookie(sessionCookie)
-	if err != nil {
+	token := h.getSessionToken(r)
+	if token == "" {
 		return 0, false
 	}
 
-	waiterId, ok, err := db.GetSessionWaiterId(h.db, c.Value)
+	waiterId, ok, err := db.GetSessionWaiterId(h.db, token)
 	if err != nil || !ok {
 		return 0, false
 	}
