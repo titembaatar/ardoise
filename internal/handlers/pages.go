@@ -38,15 +38,7 @@ func (h *Handler) PostSetup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	http.SetCookie(w, &http.Cookie{
-		Name:     waiterCookie,
-		Value:    waiterIdStr,
-		Path:     "/",
-		MaxAge:   86400 * 7,
-		HttpOnly: true,
-		SameSite: http.SameSiteLaxMode,
-	})
-	http.Redirect(w, r, "/", http.StatusSeeOther)
+	http.Redirect(w, r, "/login?waiter_id="+waiterIdStr, http.StatusSeeOther)
 }
 
 func (h *Handler) PageAdmin(w http.ResponseWriter, r *http.Request) {
@@ -136,7 +128,7 @@ func (h *Handler) PageAdminPrinter(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) PageTabs(w http.ResponseWriter, r *http.Request) {
-	if _, ok := getWaiterIdFromCookie(r); !ok {
+	if _, ok := h.getWaiterIdFromCookie(r); !ok {
 		http.Redirect(w, r, "/setup", http.StatusSeeOther)
 		return
 	}
@@ -153,7 +145,7 @@ func (h *Handler) PageTabs(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	activeWaiterId, _ := getWaiterIdFromCookie(r)
+	activeWaiterId, _ := h.getWaiterIdFromCookie(r)
 	h.render(w, "tabs.html", templateData{
 		Title:          "Ardoises",
 		Tabs:           tabs,
@@ -242,7 +234,7 @@ func (h *Handler) PageNewRound(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	activeWaiterId, _ := getWaiterIdFromCookie(r)
+	activeWaiterId, _ := h.getWaiterIdFromCookie(r)
 	if activeWaiterId == 0 {
 		activeWaiterId, _ = strconv.Atoi(r.URL.Query().Get("waiter_id"))
 	}
@@ -264,7 +256,7 @@ func (h *Handler) PageNewRound(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) PageHistory(w http.ResponseWriter, r *http.Request) {
-	if _, ok := getWaiterIdFromCookie(r); !ok {
+	if _, ok := h.getWaiterIdFromCookie(r); !ok {
 		http.Redirect(w, r, "/setup", http.StatusSeeOther)
 		return
 	}

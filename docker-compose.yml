@@ -10,7 +10,6 @@ services:
       ARDOISE_DB_PATH: "/data/ardoise.db"
       ARDOISE_PRINTER_IP: ""
       ARDOISE_PRINTER_PORT: "9100"
-      ARDOISE_ADMIN_PASSWORD: ""
       ARDOISE_LOG_LEVEL: "info"
       ARDOISE_LOG_FILE: ""
       ARDOISE_BACKUP: "true"

@@ -2,15 +2,16 @@ package handlers
 
 import (
 	"net/http"
-	"strconv"
+	"time"
 
 	"ardoise/internal/db"
 )
 
-const waiterCookie = "waiter_id"
+const sessionCookie = "session_token"
+const sessionMaxAge = 30 * 24 * time.Hour
 
 func (h *Handler) getIsAdmin(r *http.Request) bool {
-	id, ok := getWaiterIdFromCookie(r)
+	id, ok := h.getWaiterIdFromCookie(r)
 	if !ok {
 		return false
 	}
@@ -18,21 +19,38 @@ func (h *Handler) getIsAdmin(r *http.Request) bool {
 	return err == nil && waiter.IsAdmin
 }
 
-func getWaiterIdFromCookie(r *http.Request) (int, bool) {
-	c, err := r.Cookie(waiterCookie)
+func (h *Handler) getWaiterIdFromCookie(r *http.Request) (int, bool) {
+	c, err := r.Cookie(sessionCookie)
 	if err != nil {
 		return 0, false
 	}
-	id, err := strconv.Atoi(c.Value)
-	if err != nil {
+
+	waiterId, ok, err := db.GetSessionWaiterId(h.db, c.Value)
+	if err != nil || !ok {
 		return 0, false
 	}
-	return id, true
+
+	return waiterId, true
+}
+
+func (h *Handler) setSessionCookie(w http.ResponseWriter, token string) {
+	http.SetCookie(w, &http.Cookie{
+		Name:     sessionCookie,
+		Value:    token,
+		Path:     "/",
+		MaxAge:   int(sessionMaxAge.Seconds()),
+		HttpOnly: true,
+		SameSite: http.SameSiteLaxMode,
+	})
 }
 
 func (h *Handler) PostLogout(w http.ResponseWriter, r *http.Request) {
+	if c, err := r.Cookie(sessionCookie); err == nil {
+		_ = db.DeleteSession(h.db, c.Value)
+	}
+
 	http.SetCookie(w, &http.Cookie{
-		Name:     waiterCookie,
+		Name:     sessionCookie,
 		Value:    "",
 		Path:     "/",
 		MaxAge:   -1,

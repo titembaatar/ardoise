@@ -13,7 +13,6 @@ type Config struct {
 	Port              string
 	PrinterIP         string
 	PrinterPort       string
-	AdminPassword     string
 	LogLevel          string
 	LogFile           string
 	Backup            bool
@@ -78,7 +77,6 @@ func Load() (Config, error) {
 		Port:              getEnv("ARDOISE_PORT", "5678"),
 		PrinterIP:         getEnv("ARDOISE_PRINTER_IP", ""),
 		PrinterPort:       getEnv("ARDOISE_PRINTER_PORT", "9100"),
-		AdminPassword:     getEnv("ARDOISE_ADMIN_PASSWORD", ""),
 		LogLevel:          getEnv("ARDOISE_LOG_LEVEL", "info"),
 		LogFile:           getEnv("ARDOISE_LOG_FILE", ""),
 		Backup:            getEnv("ARDOISE_BACKUP", "true") != "false",

@@ -25,10 +25,6 @@ func main() {
 	}
 	defer cleanup()
 
-	if cfg.AdminPassword == "" {
-		slog.Warn("admin password not set. Admin is unprotected")
-	}
-
 	database, err := db.Open(cfg.DBPath)
 	if err != nil {
 		slog.Error("failed to open database", "error", err)
@@ -70,7 +66,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	h := handlers.New(database, p, cfg.BarName, cfg.AdminPassword, printerDefaults)
+	h := handlers.New(database, p, cfg.BarName, printerDefaults)
 	h.RegisterRoutes(mux)
 
 	mux.Handle(

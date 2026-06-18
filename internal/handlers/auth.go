@@ -4,22 +4,21 @@ import (
 	"net/http"
 )
 
-func (h *Handler) basicAuth(next http.HandlerFunc) http.HandlerFunc {
+func (h *Handler) requireAdmin(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if h.getIsAdmin(r) {
-			next(w, r)
+		if !h.getIsAdmin(r) {
+			http.Redirect(w, r, "/setup", http.StatusSeeOther)
 			return
 		}
 
-		if h.adminPassword == "" {
-			next(w, r)
-			return
-		}
+		next(w, r)
+	}
+}
 
-		_, pass, ok := r.BasicAuth()
-		if !ok || pass != h.adminPassword {
-			w.Header().Set("WWW-Authenticate", `Basic realm="Ardoise Admin"`)
-			http.Error(w, "unauthorized", http.StatusUnauthorized)
+func (h *Handler) requireLogin(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if _, ok := h.getWaiterIdFromCookie(r); !ok {
+			http.Redirect(w, r, "/setup", http.StatusSeeOther)
 			return
 		}
 

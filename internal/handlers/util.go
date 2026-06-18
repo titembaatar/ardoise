@@ -9,7 +9,7 @@ import (
 )
 
 func (h *Handler) getSortAlpha(r *http.Request) bool {
-	id, ok := getWaiterIdFromCookie(r)
+	id, ok := h.getWaiterIdFromCookie(r)
 	if !ok {
 		return true
 	}

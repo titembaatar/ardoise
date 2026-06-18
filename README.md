@@ -47,7 +47,6 @@ All configuration is via environment variables. Set them in `docker-compose.yml`
 | `ARDOISE_PRINTER_IP` | *(empty)* | Thermal printer IP, printing disabled if not set |
 | `ARDOISE_PRINTER_PORT` | `9100` | Thermal printer TCP port |
 | `ARDOISE_PRINTER_PAPER` | `80` | Thermal paper width in mm. Supported: `58`, `80` |
-| `ARDOISE_ADMIN_PASSWORD` | *(empty)* | Admin panel password, unprotected if not set |
 | `ARDOISE_LOG_LEVEL` | `info` | Log level: `debug`, `info`, `warn`, `error` |
 | `ARDOISE_LOG_FILE` | *(empty)* | Log file path. Logs to stderr only if not set |
 | `ARDOISE_BACKUP` | `true` | Enable database backup automation |
