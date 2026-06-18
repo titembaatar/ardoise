@@ -18,11 +18,8 @@
   text-align: center;
 }
 
-.topbar__barname {
-  font-size: var(--text-xs);
-  color: var(--clr-text-dim);
-  text-align: right;
-  text-transform: uppercase;
+.topbar__end {
+  justify-self: end;
 }
 
 .main {
