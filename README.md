@@ -56,7 +56,6 @@ All configuration is via environment variables. Set them in `docker-compose.yml`
 
 ## CSV format
 Items can be imported and exported via CSV. The format supports variants:
-
 ```csv
 name,category,subcategory,price,variant,variant_price,is_default
 Goudale,Beer,Bottle,350,25cl,350,1
@@ -73,6 +72,19 @@ Orangina,Soft,Fresh,360,,,
 - Rows without a variant column are imported as simple items (backwards compatible)
 
 ## API
+Routes under `/api/admin/` require an admin session. Log in once to get a token:
+```sh
+TOKEN=$(curl -s -X POST http://localhost:5678/login \
+  -d "waiter_id=1&pin=1234" \
+  -D - | grep -i set-cookie | grep -o 'session_token=[^;]*' | cut -d= -f2)
+```
+
+Then pass it as a Bearer token on every admin request:
+```sh
+curl -H "Authorization: Bearer $TOKEN" \
+	-X POST http://localhost:5678/api/admin/items/1/toggle
+```
+
 ### Tabs
 List active tabs
 ```sh
@@ -137,10 +149,18 @@ List waiters
 curl http://localhost:5678/api/waiters
 ```
 
-Create a waiter
+Create a waiter (returns the generated PIN once)
 ```sh
 curl -X POST http://localhost:5678/api/waiters \
   -d "name=Patrick"
+# {"id":2,"name":"Patrick","pin":"4821"}
+```
+
+Reset a waiter's PIN (admin)
+```sh
+curl -H "Authorization: Bearer $TOKEN" \
+	-X POST http://localhost:5678/api/admin/waiters/1/reset-pin
+# {"name":"Patrick","pin":"7043"}
 ```
 
 ### Categories & Items
@@ -180,164 +200,190 @@ curl -X POST http://localhost:5678/api/items \
 ```
 
 ### Admin
-Admin routes require HTTP Basic Auth if `ARDOISE_ADMIN_PASSWORD` is set.
-Waiters with admin status bypass the password prompt automatically.
-
 Toggle item availability
 ```sh
-curl -X POST http://localhost:5678/api/admin/items/1/toggle
+curl -H "Authorization: Bearer $TOKEN" \
+  -X POST http://localhost:5678/api/admin/items/1/toggle
 ```
 
 Update item name and price
 ```sh
-curl -X PATCH http://localhost:5678/api/admin/items/1 \
+curl -H "Authorization: Bearer $TOKEN" \
+  -X PATCH http://localhost:5678/api/admin/items/1 \
   -d "name=Pint&price=600"
 ```
 
 Delete an item
 ```sh
-curl -X DELETE http://localhost:5678/api/admin/items/1
+curl -H "Authorization: Bearer $TOKEN" \
+  -X DELETE http://localhost:5678/api/admin/items/1
 ```
 
 Toggle waiter admin status
 ```sh
-curl -X POST http://localhost:5678/api/admin/waiters/1/toggle
+curl -H "Authorization: Bearer $TOKEN" \
+  -X POST http://localhost:5678/api/admin/waiters/1/toggle
 ```
 
 Toggle waiter alphabetical sort preference
 ```sh
-curl -X POST http://localhost:5678/api/admin/waiters/1/toggle-sort
+curl -H "Authorization: Bearer $TOKEN" \
+  -X POST http://localhost:5678/api/admin/waiters/1/toggle-sort
 ```
 
 Update waiter name
 ```sh
-curl -X PATCH http://localhost:5678/api/admin/waiters/1 \
+curl -H "Authorization: Bearer $TOKEN" \
+  -X PATCH http://localhost:5678/api/admin/waiters/1 \
   -d "name=Patrik"
 ```
 
 Delete a waiter
 ```sh
-curl -X DELETE http://localhost:5678/api/admin/waiters/1
+curl -H "Authorization: Bearer $TOKEN" \
+  -X DELETE http://localhost:5678/api/admin/waiters/1
 ```
 
 Update category name
 ```sh
-curl -X PATCH http://localhost:5678/api/admin/categories/1 \
+curl -H "Authorization: Bearer $TOKEN" \
+  -X PATCH http://localhost:5678/api/admin/categories/1 \
   -d "name=Alcohol"
 ```
 
 Delete a category
 ```sh
-curl -X DELETE http://localhost:5678/api/admin/categories/1
+curl -H "Authorization: Bearer $TOKEN" \
+  -X DELETE http://localhost:5678/api/admin/categories/1
 ```
 
 Update subcategory name
 ```sh
-curl -X PATCH http://localhost:5678/api/admin/subcategories/1 \
+curl -H "Authorization: Bearer $TOKEN" \
+  -X PATCH http://localhost:5678/api/admin/subcategories/1 \
   -d "name=Liquor"
 ```
 
 Delete a subcategory
 ```sh
-curl -X DELETE http://localhost:5678/api/admin/subcategories/1
+curl -H "Authorization: Bearer $TOKEN" \
+  -X DELETE http://localhost:5678/api/admin/subcategories/1
 ```
 
 Delete a closed tab
 ```sh
-curl -X DELETE http://localhost:5678/api/admin/tabs/1
+curl -H "Authorization: Bearer $TOKEN" \
+  -X DELETE http://localhost:5678/api/admin/tabs/1
 ```
 
 ### Variants
 Create a variant (fixed price or modifier)
 ```sh
-curl -X POST http://localhost:5678/api/admin/items/1/variants \
+curl -H "Authorization: Bearer $TOKEN" \
+  -X POST http://localhost:5678/api/admin/items/1/variants \
   -d "name=25cl&price=350"
 
-curl -X POST http://localhost:5678/api/admin/items/1/variants \
+curl -H "Authorization: Bearer $TOKEN" \
+  -X POST http://localhost:5678/api/admin/items/1/variants \
   -d "name=Double&price=*2"
 ```
 
 Update a variant
 ```sh
-curl -X PATCH http://localhost:5678/api/admin/items/1/variants/1 \
+curl -H "Authorization: Bearer $TOKEN" \
+  -X PATCH http://localhost:5678/api/admin/items/1/variants/1 \
   -d "name=25cl&price=400"
 ```
 
 Set default variant
 ```sh
-curl -X PATCH http://localhost:5678/api/admin/items/1/variants/1/default
+curl -H "Authorization: Bearer $TOKEN" \
+	-X PATCH http://localhost:5678/api/admin/items/1/variants/1/default
 ```
 
 Clear default variant
 ```sh
-curl -X DELETE http://localhost:5678/api/admin/items/1/variants/default
+curl -H "Authorization: Bearer $TOKEN" \
+	-X DELETE http://localhost:5678/api/admin/items/1/variants/default
 ```
 
 Delete a variant
 ```sh
-curl -X DELETE http://localhost:5678/api/admin/items/1/variants/1
+curl -H "Authorization: Bearer $TOKEN" \
+	-X DELETE http://localhost:5678/api/admin/items/1/variants/1
 ```
 
 ### Variant groups
 Create a variant group
 ```sh
-curl -X POST http://localhost:5678/api/admin/variant-groups \
+curl -H "Authorization: Bearer $TOKEN" \
+	-X POST http://localhost:5678/api/admin/variant-groups \
   -d "name=Size"
 ```
 
 Add an item to a variant group
 ```sh
-curl -X POST http://localhost:5678/api/admin/variant-groups/1/items \
+curl -H "Authorization: Bearer $TOKEN" \
+	-X POST http://localhost:5678/api/admin/variant-groups/1/items \
   -d "name=25cl&price=350"
 ```
 
 Set default item in a variant group
 ```sh
-curl -X PATCH http://localhost:5678/api/admin/variant-groups/1/items/1/default
+curl -H "Authorization: Bearer $TOKEN" \
+	-X PATCH http://localhost:5678/api/admin/variant-groups/1/items/1/default
 ```
 
 Link a variant group to an item
 ```sh
-curl -X POST http://localhost:5678/api/admin/items/1/variant-groups/1/link
+curl -H "Authorization: Bearer $TOKEN" \
+	-X POST http://localhost:5678/api/admin/items/1/variant-groups/1/link
 ```
 
 Unlink a variant group from an item
 ```sh
-curl -X DELETE http://localhost:5678/api/admin/items/1/variant-groups/1/link
+curl -H "Authorization: Bearer $TOKEN" \
+	-X DELETE http://localhost:5678/api/admin/items/1/variant-groups/1/link
 ```
 
 ### Addon groups
 Create an addon group
 ```sh
-curl -X POST http://localhost:5678/api/admin/addon-groups \
+curl -H "Authorization: Bearer $TOKEN" \
+	-X POST http://localhost:5678/api/admin/addon-groups \
   -d "name=Extras"
 ```
 
 Add an item to an addon group
 ```sh
-curl -X POST http://localhost:5678/api/admin/addon-groups/1/items \
+curl -H "Authorization: Bearer $TOKEN" \
+	-X POST http://localhost:5678/api/admin/addon-groups/1/items \
   -d "name=Ice"
 ```
 
 Link an addon group to an item
 ```sh
-curl -X POST http://localhost:5678/api/admin/items/1/addon-groups/1/link
+curl -H "Authorization: Bearer $TOKEN" \
+	-X POST http://localhost:5678/api/admin/items/1/addon-groups/1/link
 ```
 
 Link an addon group to a subcategory
 ```sh
-curl -X POST http://localhost:5678/api/admin/subcategories/1/addon-groups/1/link
+curl -H "Authorization: Bearer $TOKEN" \
+	-X POST http://localhost:5678/api/admin/subcategories/1/addon-groups/1/link
 ```
 
 ### CSV
 Export items as CSV
 ```sh
-curl http://localhost:5678/api/admin/csv/export -o items.csv
+curl -H "Authorization: Bearer $TOKEN" \
+  http://localhost:5678/api/admin/csv/export -o items.csv
 ```
 
 Import items from CSV
 ```sh
-curl -X POST http://localhost:5678/api/admin/csv/import \
+curl -H "Authorization: Bearer $TOKEN" \
+	-X POST http://localhost:5678/api/admin/csv/import \
   -F "file=@items.csv"
 ```
 
@@ -347,6 +393,19 @@ Print stats recap (today / week / month)
 curl -X POST "http://localhost:5678/api/stats/print?period=day"
 curl -X POST "http://localhost:5678/api/stats/print?period=week"
 curl -X POST "http://localhost:5678/api/stats/print?period=month"
+```
+
+## PIN recovery
+If a waiter forgets their PIN, an admin can reset it from the waiter management
+page. The new PIN is shown once.
+If **all admin accounts are locked out**, recovery requires direct database access:
+```sh
+sqlite3 /path/to/ardoise.db "UPDATE waiters SET pin_hash = NULL WHERE name = 'Admin';"
+```
+
+Restart the app. It detects the missing hash, generates a new PIN, and logs it:
+```
+WARN generated PIN for waiter — note this down, it will not be shown again  waiter=Admin pin=XXXX
 ```
 
 ## License
