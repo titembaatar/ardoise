@@ -1,5 +1,26 @@
 # Changelog
 
+## v1.6.0
+
+### Features
+- **auth**: PIN-based waiter login replacing the cookie and HTTP Basic Auth; server-side sessions, lockout after repeated failed attempts, self-service account page (change PIN, sort preference), admin PIN reset, Bearer token support for scripting
+- **payments**: cash/card payment method tracked on tabs and rounds, with automatic receipt printing on payment
+- **printer**: `PrintTab` grouped customer receipt and `PrintDetailTab` round-by-round detail receipt
+- **printer**: auto-print receipt on round payment (`PrintRoundPaid`)
+- **printer**: font size config per round receipt (`ARDOISE_PRINTER_ROUND_SCALE`)
+- **admin**: printer settings (IP, port, paper width, round scale) stored in DB, editable from the UI without restart
+- **stats**: payment method breakdown, full items list, detailed print recap (`PrintDetailStats`), custom date range picker
+- **round**: basket expansion and per-round item editing (quantity, notes, add-ons)
+
+### Fixes
+- **stats**: total revenue now computed from rounds, not stale `tabs.total`
+- **stats**: top items now group variants under their parent item
+- **stats**: custom period date inputs no longer blank outside the "custom" tab
+- **round**: confirmation prompt before settling a round's payment
+- **layout**: FAB position now accounts for pages without a bottom nav bar
+- **payments**: undefined payment method handled for backward compatibility
+- **csv**: variant groups and addon groups now correctly exported and imported
+
 ## v1.5.0
 
 ### Refactor
