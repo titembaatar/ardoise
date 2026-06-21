@@ -131,9 +131,15 @@ func (h *Handler) CreateSubCategory(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) UpdateSubCategory(w http.ResponseWriter, r *http.Request) {
-	id, err := strconv.Atoi(r.PathValue("id"))
+	catId, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
-		http.Error(w, "invalid id", http.StatusBadRequest)
+		http.Error(w, "invalid category id", http.StatusBadRequest)
+		return
+	}
+
+	subCatId, err := strconv.Atoi(r.PathValue("sub_cat_id"))
+	if err != nil {
+		http.Error(w, "invalid subcategory id", http.StatusBadRequest)
 		return
 	}
 
@@ -143,25 +149,31 @@ func (h *Handler) UpdateSubCategory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := db.UpdateSubCategory(h.db, id, name); err != nil {
-		slog.Error("failed to update subcategory", "id", id, "error", err)
+	if err := db.UpdateSubCategory(h.db, catId, subCatId, name); err != nil {
+		slog.Error("failed to update subcategory", "category_id", catId, "id", subCatId, "error", err)
 		http.Error(w, "failed to update subcategory", http.StatusInternalServerError)
 		return
 	}
 
-	slog.Info("subcategory updated", "id", id, "name", name)
+	slog.Info("subcategory updated", "category_id", catId, "id", subCatId, "name", name)
 	w.WriteHeader(http.StatusNoContent)
 }
 
 func (h *Handler) DeleteSubCategory(w http.ResponseWriter, r *http.Request) {
-	id, err := strconv.Atoi(r.PathValue("id"))
+	catId, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
-		http.Error(w, "invalid id", http.StatusBadRequest)
+		http.Error(w, "invalid category id", http.StatusBadRequest)
 		return
 	}
 
-	if err := db.DeleteSubCategory(h.db, id); err != nil {
-		slog.Error("failed to delete subcategory", "id", id, "error", err)
+	subCatId, err := strconv.Atoi(r.PathValue("sub_cat_id"))
+	if err != nil {
+		http.Error(w, "invalid subcategory id", http.StatusBadRequest)
+		return
+	}
+
+	if err := db.DeleteSubCategory(h.db, catId, subCatId); err != nil {
+		slog.Error("failed to delete subcategory", "category_id", catId, "id", subCatId, "error", err)
 		http.Error(w, "failed to delete subcategory", http.StatusInternalServerError)
 		return
 	}

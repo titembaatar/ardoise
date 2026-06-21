@@ -136,20 +136,27 @@ func CreateSubCategory(db *sql.DB, categoryId int, name string) (models.SubCateg
 	}, nil
 }
 
-func UpdateSubCategory(db *sql.DB, id int, name string) error {
-	_, err := db.Exec("UPDATE sub_categories SET name = ? WHERE id = ?", name, id)
+func UpdateSubCategory(db *sql.DB, catId int, subCatId int, name string) error {
+	result, err := db.Exec(`UPDATE sub_categories
+		SET name = ?
+		WHERE category_id = ? AND id = ?`,
+		name, catId, subCatId,
+	)
 	if err != nil {
-		return fmt.Errorf("failed to update subcategory %d: %w", id, err)
+		return fmt.Errorf("failed to update subcategory %d: %w", subCatId, err)
 	}
 
-	return nil
+	return checkRowsAffected(result, "subcategory", subCatId)
 }
 
-func DeleteSubCategory(db *sql.DB, id int) error {
-	result, err := db.Exec("DELETE FROM sub_categories WHERE id = ?", id)
+func DeleteSubCategory(db *sql.DB, catId int, subCatId int) error {
+	result, err := db.Exec(`DELETE FROM sub_categories
+		WHERE category_id = ? AND id = ?`,
+		catId, subCatId,
+	)
 	if err != nil {
-		return fmt.Errorf("failed to delete subcategory %d: %w", id, err)
+		return fmt.Errorf("failed to delete subcategory %d: %w", subCatId, err)
 	}
 
-	return checkRowsAffected(result, "subcategory", id)
+	return checkRowsAffected(result, "subcategory", subCatId)
 }
