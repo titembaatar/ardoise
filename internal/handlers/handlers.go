@@ -93,28 +93,29 @@ func (h *Handler) registerItemRoutes(mux *http.ServeMux) {
 }
 
 func (h *Handler) registerVariantRoutes(mux *http.ServeMux) {
-	mux.HandleFunc("POST /api/admin/items/{id}/variants", h.requireAdmin(h.CreateVariant))
-	mux.HandleFunc("PATCH /api/admin/items/{id}/variants/{vid}", h.requireAdmin(h.UpdateVariant))
-	mux.HandleFunc("DELETE /api/admin/items/{id}/variants/{vid}", h.requireAdmin(h.DeleteVariant))
+	mux.HandleFunc("POST /api/items/{id}/variants", h.requireAdmin(h.CreateVariant))
+	mux.HandleFunc("PATCH /api/items/{id}/variants/{variant_id}", h.requireAdmin(h.UpdateVariant))
+	mux.HandleFunc("DELETE /api/items/{id}/variants/{variant_id}", h.requireAdmin(h.DeleteVariant))
 
-	mux.HandleFunc("PATCH /api/admin/items/{id}/variants/{vid}/default", h.requireAdmin(h.SetVariantDefault))
-	mux.HandleFunc("DELETE /api/admin/items/{id}/variants/default", h.requireAdmin(h.ClearVariantDefault))
-	mux.HandleFunc("POST /api/admin/items/{id}/variant-groups/{gid}/link", h.requireAdmin(h.LinkVariantGroup))
-	mux.HandleFunc("DELETE /api/admin/items/{id}/variant-groups/{gid}/link", h.requireAdmin(h.UnlinkVariantGroup))
+	mux.HandleFunc("PATCH /api/items/{id}/variants/{variant_id}/default", h.requireAdmin(h.SetVariantDefault))
+	mux.HandleFunc("DELETE /api/items/{id}/variants/default", h.requireAdmin(h.ClearVariantDefault))
 
-	mux.HandleFunc("GET /api/admin/variant-groups", h.ListVariantGroups)
-	mux.HandleFunc("POST /api/admin/variant-groups", h.CreateVariantGroup)
-	mux.HandleFunc("PATCH /api/admin/variant-groups/{id}", h.UpdateVariantGroup)
-	mux.HandleFunc("DELETE /api/admin/variant-groups/{id}", h.DeleteVariantGroup)
+	mux.HandleFunc("GET /api/variant-groups", h.requireAdmin(h.ListVariantGroups))
+	mux.HandleFunc("POST /api/variant-groups", h.requireAdmin(h.CreateVariantGroup))
+	mux.HandleFunc("PATCH /api/variant-groups/{id}", h.requireAdmin(h.UpdateVariantGroup))
+	mux.HandleFunc("DELETE /api/variant-groups/{id}", h.requireAdmin(h.DeleteVariantGroup))
 
-	mux.HandleFunc("POST /api/admin/variant-groups/{id}/items", h.CreateVariantGroupItem)
-	mux.HandleFunc("PATCH /api/admin/variant-groups/{id}/items/{vid}", h.UpdateVariantGroupItem)
-	mux.HandleFunc("DELETE /api/admin/variant-groups/{id}/items/{vid}", h.DeleteVariantGroupItem)
-	mux.HandleFunc("PATCH /api/admin/variant-groups/{id}/items/{vid}/default", h.requireAdmin(h.SetVariantGroupItemDefault))
-	mux.HandleFunc("DELETE /api/admin/variant-groups/{id}/items/default", h.requireAdmin(h.ClearVariantGroupItemDefault))
+	mux.HandleFunc("POST /api/items/{id}/variant-groups/{group_id}/link", h.requireAdmin(h.LinkVariantGroup))
+	mux.HandleFunc("DELETE /api/items/{id}/variant-groups/{group_id}/link", h.requireAdmin(h.UnlinkVariantGroup))
+	mux.HandleFunc("POST /api/subcategories/{id}/variant-groups/{group_id}/link", h.requireAdmin(h.LinkVariantGroup))
+	mux.HandleFunc("DELETE /api/subcategories/{id}/variant-groups/{group_id}/link", h.requireAdmin(h.UnlinkVariantGroup))
 
-	mux.HandleFunc("POST /api/admin/subcategories/{id}/variant-groups/{gid}/link", h.requireAdmin(h.LinkVariantGroup))
-	mux.HandleFunc("DELETE /api/admin/subcategories/{id}/variant-groups/{gid}/link", h.requireAdmin(h.UnlinkVariantGroup))
+	mux.HandleFunc("POST /api/variant-groups/{id}/items", h.requireAdmin(h.CreateVariantGroupItem))
+	mux.HandleFunc("PATCH /api/variant-groups/{id}/items/{variant_id}", h.requireAdmin(h.UpdateVariantGroupItem))
+	mux.HandleFunc("DELETE /api/variant-groups/{id}/items/{variant_id}", h.requireAdmin(h.DeleteVariantGroupItem))
+
+	mux.HandleFunc("PATCH /api/variant-groups/{id}/items/{variant_id}/default", h.requireAdmin(h.SetVariantGroupItemDefault))
+	mux.HandleFunc("DELETE /api/variant-groups/{id}/items/default", h.requireAdmin(h.ClearVariantGroupItemDefault))
 }
 
 func (h *Handler) registerAddonRoutes(mux *http.ServeMux) {

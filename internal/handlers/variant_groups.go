@@ -117,7 +117,7 @@ func (h *Handler) UpdateVariantGroupItem(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	vid, err := strconv.Atoi(r.PathValue("vid"))
+	variantId, err := strconv.Atoi(r.PathValue("variant_id"))
 	if err != nil {
 		http.Error(w, "invalid item id", http.StatusBadRequest)
 		return
@@ -137,15 +137,15 @@ func (h *Handler) UpdateVariantGroupItem(w http.ResponseWriter, r *http.Request)
 
 	var oldName string
 	for _, item := range items {
-		if item.Id == vid {
+		if item.Id == variantId {
 			oldName = item.Name
 			break
 		}
 	}
 
 	price, priceMod := parsePriceFields(r)
-	if err := db.UpdateVariantGroupItem(h.db, vid, name, price, priceMod); err != nil {
-		slog.Error("failed to update variant group item", "id", vid, "error", err)
+	if err := db.UpdateVariantGroupItem(h.db, variantId, name, price, priceMod); err != nil {
+		slog.Error("failed to update variant group item", "id", variantId, "error", err)
 		http.Error(w, "failed to update variant group item", http.StatusInternalServerError)
 		return
 	}
@@ -156,7 +156,7 @@ func (h *Handler) UpdateVariantGroupItem(w http.ResponseWriter, r *http.Request)
 		}
 	}
 
-	slog.Info("variant group item updated", "id", vid, "name", name)
+	slog.Info("variant group item updated", "id", variantId, "name", name)
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -167,7 +167,7 @@ func (h *Handler) DeleteVariantGroupItem(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	vid, err := strconv.Atoi(r.PathValue("vid"))
+	variantId, err := strconv.Atoi(r.PathValue("variant_id"))
 	if err != nil {
 		http.Error(w, "invalid item id", http.StatusBadRequest)
 		return
@@ -181,14 +181,14 @@ func (h *Handler) DeleteVariantGroupItem(w http.ResponseWriter, r *http.Request)
 
 	var name string
 	for _, item := range items {
-		if item.Id == vid {
+		if item.Id == variantId {
 			name = item.Name
 			break
 		}
 	}
 
-	if err := db.DeleteVariantGroupItem(h.db, vid); err != nil {
-		slog.Error("failed to delete variant group item", "id", vid, "error", err)
+	if err := db.DeleteVariantGroupItem(h.db, variantId); err != nil {
+		slog.Error("failed to delete variant group item", "id", variantId, "error", err)
 		http.Error(w, "failed to delete variant group item", http.StatusInternalServerError)
 		return
 	}
@@ -199,7 +199,7 @@ func (h *Handler) DeleteVariantGroupItem(w http.ResponseWriter, r *http.Request)
 		}
 	}
 
-	slog.Info("variant group item deleted", "id", vid)
+	slog.Info("variant group item deleted", "id", variantId)
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -210,7 +210,7 @@ func (h *Handler) LinkVariantGroup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	groupId, err := strconv.Atoi(r.PathValue("gid"))
+	groupId, err := strconv.Atoi(r.PathValue("group_id"))
 	if err != nil {
 		http.Error(w, "invalid group id", http.StatusBadRequest)
 		return
@@ -233,7 +233,7 @@ func (h *Handler) UnlinkVariantGroup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	groupId, err := strconv.Atoi(r.PathValue("gid"))
+	groupId, err := strconv.Atoi(r.PathValue("group_id"))
 	if err != nil {
 		http.Error(w, "invalid group id", http.StatusBadRequest)
 		return
@@ -256,19 +256,19 @@ func (h *Handler) SetVariantGroupItemDefault(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	vid, err := strconv.Atoi(r.PathValue("vid"))
+	variantId, err := strconv.Atoi(r.PathValue("variant_id"))
 	if err != nil {
 		http.Error(w, "invalid item id", http.StatusBadRequest)
 		return
 	}
 
-	if err := db.SetVariantGroupItemDefault(h.db, groupId, vid); err != nil {
-		slog.Error("failed to set variant group item default", "group_id", groupId, "vid", vid, "error", err)
+	if err := db.SetVariantGroupItemDefault(h.db, groupId, variantId); err != nil {
+		slog.Error("failed to set variant group item default", "group_id", groupId, "variant_id", variantId, "error", err)
 		http.Error(w, "failed to set variant group item default", http.StatusInternalServerError)
 		return
 	}
 
-	slog.Info("variant group item default set", "group_id", groupId, "vid", vid)
+	slog.Info("variant group item default set", "group_id", groupId, "variant_id", variantId)
 	w.WriteHeader(http.StatusNoContent)
 }
 
