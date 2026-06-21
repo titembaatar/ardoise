@@ -33,7 +33,7 @@ func (h *Handler) CreateAddon(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) UpdateAddon(w http.ResponseWriter, r *http.Request) {
-	addonId, err := strconv.Atoi(r.PathValue("aid"))
+	addonId, err := strconv.Atoi(r.PathValue("addon_id"))
 	if err != nil {
 		http.Error(w, "invalid addon id", http.StatusBadRequest)
 		return
@@ -56,7 +56,7 @@ func (h *Handler) UpdateAddon(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) DeleteAddon(w http.ResponseWriter, r *http.Request) {
-	addonId, err := strconv.Atoi(r.PathValue("aid"))
+	addonId, err := strconv.Atoi(r.PathValue("addon_id"))
 	if err != nil {
 		http.Error(w, "invalid addon id", http.StatusBadRequest)
 		return

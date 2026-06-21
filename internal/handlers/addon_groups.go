@@ -106,7 +106,7 @@ func (h *Handler) CreateAddonGroupItem(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) UpdateAddonGroupItem(w http.ResponseWriter, r *http.Request) {
-	aid, err := strconv.Atoi(r.PathValue("aid"))
+	addonId, err := strconv.Atoi(r.PathValue("addon_id"))
 	if err != nil {
 		http.Error(w, "invalid item id", http.StatusBadRequest)
 		return
@@ -118,30 +118,30 @@ func (h *Handler) UpdateAddonGroupItem(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := db.UpdateAddonGroupItem(h.db, aid, name); err != nil {
-		slog.Error("failed to update addon group item", "id", aid, "error", err)
+	if err := db.UpdateAddonGroupItem(h.db, addonId, name); err != nil {
+		slog.Error("failed to update addon group item", "id", addonId, "error", err)
 		http.Error(w, "failed to update addon group item", http.StatusInternalServerError)
 		return
 	}
 
-	slog.Info("addon group item updated", "id", aid, "name", name)
+	slog.Info("addon group item updated", "id", addonId, "name", name)
 	w.WriteHeader(http.StatusNoContent)
 }
 
 func (h *Handler) DeleteAddonGroupItem(w http.ResponseWriter, r *http.Request) {
-	aid, err := strconv.Atoi(r.PathValue("aid"))
+	addonId, err := strconv.Atoi(r.PathValue("addon_id"))
 	if err != nil {
 		http.Error(w, "invalid item id", http.StatusBadRequest)
 		return
 	}
 
-	if err := db.DeleteAddonGroupItem(h.db, aid); err != nil {
-		slog.Error("failed to delete addon group item", "id", aid, "error", err)
+	if err := db.DeleteAddonGroupItem(h.db, addonId); err != nil {
+		slog.Error("failed to delete addon group item", "id", addonId, "error", err)
 		http.Error(w, "failed to delete addon group item", http.StatusInternalServerError)
 		return
 	}
 
-	slog.Info("addon group item deleted", "id", aid)
+	slog.Info("addon group item deleted", "id", addonId)
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -152,7 +152,7 @@ func (h *Handler) LinkAddonGroup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	groupId, err := strconv.Atoi(r.PathValue("gid"))
+	groupId, err := strconv.Atoi(r.PathValue("group_id"))
 	if err != nil {
 		http.Error(w, "invalid group id", http.StatusBadRequest)
 		return
@@ -175,7 +175,7 @@ func (h *Handler) UnlinkAddonGroup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	groupId, err := strconv.Atoi(r.PathValue("gid"))
+	groupId, err := strconv.Atoi(r.PathValue("group_id"))
 	if err != nil {
 		http.Error(w, "invalid group id", http.StatusBadRequest)
 		return
@@ -198,7 +198,7 @@ func (h *Handler) LinkSubCatAddonGroup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	groupId, err := strconv.Atoi(r.PathValue("gid"))
+	groupId, err := strconv.Atoi(r.PathValue("group_id"))
 	if err != nil {
 		http.Error(w, "invalid group id", http.StatusBadRequest)
 		return
@@ -221,7 +221,7 @@ func (h *Handler) UnlinkSubCatAddonGroup(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	groupId, err := strconv.Atoi(r.PathValue("gid"))
+	groupId, err := strconv.Atoi(r.PathValue("group_id"))
 	if err != nil {
 		http.Error(w, "invalid group id", http.StatusBadRequest)
 		return

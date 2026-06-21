@@ -119,25 +119,23 @@ func (h *Handler) registerVariantRoutes(mux *http.ServeMux) {
 }
 
 func (h *Handler) registerAddonRoutes(mux *http.ServeMux) {
-	mux.HandleFunc("POST /api/admin/items/{id}/addons", h.requireAdmin(h.CreateAddon))
-	mux.HandleFunc("PATCH /api/admin/items/{id}/addons/{aid}", h.requireAdmin(h.UpdateAddon))
-	mux.HandleFunc("DELETE /api/admin/items/{id}/addons/{aid}", h.requireAdmin(h.DeleteAddon))
+	mux.HandleFunc("POST /api/items/{id}/addons", h.requireAdmin(h.CreateAddon))
+	mux.HandleFunc("PATCH /api/items/{id}/addons/{addon_id}", h.requireAdmin(h.UpdateAddon))
+	mux.HandleFunc("DELETE /api/items/{id}/addons/{addon_id}", h.requireAdmin(h.DeleteAddon))
 
-	mux.HandleFunc("GET /api/admin/addon-groups", h.ListAddonGroups)
-	mux.HandleFunc("POST /api/admin/addon-groups", h.CreateAddonGroup)
-	mux.HandleFunc("PATCH /api/admin/addon-groups/{id}", h.UpdateAddonGroup)
-	mux.HandleFunc("DELETE /api/admin/addon-groups/{id}", h.DeleteAddonGroup)
+	mux.HandleFunc("GET /api/addon-groups", h.requireAdmin(h.ListAddonGroups))
+	mux.HandleFunc("POST /api/addon-groups", h.requireAdmin(h.CreateAddonGroup))
+	mux.HandleFunc("PATCH /api/addon-groups/{id}", h.requireAdmin(h.UpdateAddonGroup))
+	mux.HandleFunc("DELETE /api/addon-groups/{id}", h.requireAdmin(h.DeleteAddonGroup))
 
-	mux.HandleFunc("POST /api/admin/addon-groups/{id}/items", h.CreateAddonGroupItem)
-	mux.HandleFunc("PATCH /api/admin/addon-groups/{id}/items/{aid}", h.UpdateAddonGroupItem)
-	mux.HandleFunc("DELETE /api/admin/addon-groups/{id}/items/{aid}", h.DeleteAddonGroupItem)
+	mux.HandleFunc("POST /api/items/{id}/addon-groups/{group_id}/link", h.requireAdmin(h.LinkAddonGroup))
+	mux.HandleFunc("DELETE /api/items/{id}/addon-groups/{group_id}/link", h.requireAdmin(h.UnlinkAddonGroup))
+	mux.HandleFunc("POST /api/subcategories/{id}/addon-groups/{group_id}/link", h.requireAdmin(h.LinkSubCatAddonGroup))
+	mux.HandleFunc("DELETE /api/subcategories/{id}/addon-groups/{group_id}/link", h.requireAdmin(h.UnlinkSubCatAddonGroup))
 
-	mux.HandleFunc("POST /api/admin/items/{id}/addon-groups/{gid}/link", h.requireAdmin(h.LinkAddonGroup))
-	mux.HandleFunc("DELETE /api/admin/items/{id}/addon-groups/{gid}/link", h.requireAdmin(h.UnlinkAddonGroup))
-
-	mux.HandleFunc("POST /api/admin/subcategories/{id}/addon-groups/{gid}/link", h.requireAdmin(h.LinkSubCatAddonGroup))
-	mux.HandleFunc("DELETE /api/admin/subcategories/{id}/addon-groups/{gid}/link", h.requireAdmin(h.UnlinkSubCatAddonGroup))
-
+	mux.HandleFunc("POST /api/addon-groups/{id}/items", h.requireAdmin(h.CreateAddonGroupItem))
+	mux.HandleFunc("PATCH /api/addon-groups/{id}/items/{addon_id}", h.requireAdmin(h.UpdateAddonGroupItem))
+	mux.HandleFunc("DELETE /api/addon-groups/{id}/items/{addon_id}", h.requireAdmin(h.DeleteAddonGroupItem))
 }
 
 func (h *Handler) registerStatsRoutes(mux *http.ServeMux) {
