@@ -127,7 +127,11 @@ func (h *Handler) registerCategoryRoutes(mux *http.ServeMux) {
 
 func (h *Handler) registerItemRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/items", h.ListItems)
-	mux.HandleFunc("POST /api/items", h.CreateItem)
+	mux.HandleFunc("POST /api/items", h.requireAdmin(h.CreateItem))
+	mux.HandleFunc("PATCH /api/items/{id}", h.requireAdmin(h.UpdateItem))
+	mux.HandleFunc("DELETE /api/items/{id}", h.requireAdmin(h.DeleteItem))
+
+	mux.HandleFunc("POST /api/items/{id}/toggle", h.requireAdmin(h.ToggleItem))
 }
 
 func (h *Handler) registerVariantRoutes(mux *http.ServeMux) {
