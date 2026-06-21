@@ -104,7 +104,13 @@ func (h *Handler) registerTabRoutes(mux *http.ServeMux) {
 
 func (h *Handler) registerWaiterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/waiters", h.ListWaiters)
-	mux.HandleFunc("POST /api/waiters", h.CreateWaiter)
+	mux.HandleFunc("POST /api/waiters", h.requireAdmin(h.CreateWaiter))
+	mux.HandleFunc("PATCH /api/waiters/{id}", h.requireAdmin(h.UpdateWaiter))
+	mux.HandleFunc("DELETE /api/waiters/{id}", h.requireAdmin(h.DeleteWaiter))
+
+	mux.HandleFunc("POST /api/waiters/{id}/toggle", h.requireAdmin(h.ToggleWaiterAdmin))
+	mux.HandleFunc("POST /api/waiters/{id}/toggle-sort", h.requireAdmin(h.ToggleWaiterSortAlpha))
+	mux.HandleFunc("POST /api/waiters/{id}/reset-pin", h.requireAdmin(h.ResetWaiterPin))
 }
 
 func (h *Handler) registerCategoryRoutes(mux *http.ServeMux) {
