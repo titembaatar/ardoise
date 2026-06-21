@@ -35,6 +35,7 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	h.registerAddonRoutes(mux)
 	h.registerStatsRoutes(mux)
 	h.registerCSVRoutes(mux)
+	h.registerSettingsRoutes(mux)
 }
 
 func (h *Handler) registerPageRoutes(mux *http.ServeMux) {
@@ -172,4 +173,6 @@ func (h *Handler) registerCSVRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/csv/import", h.requireAdmin(h.ImportCSV))
 }
 
+func (h *Handler) registerSettingsRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("PATCH /api/settings/printer", h.requireAdmin(h.UpdatePrinterSettings))
 }
