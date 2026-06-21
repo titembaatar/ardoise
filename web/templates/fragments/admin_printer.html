@@ -3,7 +3,7 @@
     <div class="card flex flex-col gap-2">
         <div class="card__name">Imprimante des reçus</div>
         <form class="flex flex-col gap-3"
-            hx-patch="/api/admin/settings/printer"
+            hx-patch="/api/settings/printer"
             hx-swap="none"
             hx-on::after-request="if(event.detail.successful){
             showToast('Paramètres enregistrés');

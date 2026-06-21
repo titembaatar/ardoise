@@ -32,7 +32,7 @@
                     <i class="ph ph-pencil-simple"></i>
                 </button>
                 <button class="btn btn--icon btn--sm btn--danger"
-                    hx-delete="/api/admin/categories/{{$cat.Id}}"
+                    hx-delete="/api/categories/{{$cat.Id}}"
                     hx-confirm="Supprimer {{$cat.Name}} ?"
                     hx-swap="none"
                     hx-on::after-request="if(event.detail.successful){ htmx.ajax('GET', '/fragments/admin/categories', {target:'#admin-content', swap:'innerHTML'}); }">
@@ -43,7 +43,7 @@
 
         <div class="hidden mt-2" id="cat-edit-{{$cat.Id}}">
             <form class="flex gap-2"
-                hx-patch="/api/admin/categories/{{$cat.Id}}"
+                hx-patch="/api/categories/{{$cat.Id}}"
                 hx-swap="none"
                 hx-on::after-request="if(event.detail.successful){ toggleHidden(document.getElementById('cat-view-{{$cat.Id}}')); toggleHidden(document.getElementById('cat-edit-{{$cat.Id}}')); htmx.ajax('GET', '/fragments/admin/categories', {target:'#admin-content', swap:'innerHTML'}); }">
                 <input type="text" name="name" value="{{$cat.Name}}" class="input flex-1" required>
@@ -79,7 +79,7 @@
                         <i class="ph ph-link"></i>
                     </button>
                     <select id="subcat-ag-select-{{$subcat.Id}}" class="sr-only"
-                        onchange="if(this.value){ const v=this.value; this.value=''; apiLink('POST', `/api/admin/subcategories/{{$subcat.Id}}/addon-groups/${v}/link`, () => htmx.ajax('GET', '/fragments/admin/categories?cat_id={{$cat.Id}}', {target:'#admin-content', swap:'innerHTML'})); }">
+                        onchange="if(this.value){ const v=this.value; this.value=''; apiLink('POST', `/api/subcategories/{{$subcat.Id}}/addon-groups/${v}/link`, () => htmx.ajax('GET', '/fragments/admin/categories?cat_id={{$cat.Id}}', {target:'#admin-content', swap:'innerHTML'})); }">
                         <option value="">Choisir un groupe d'extras</option>
                         {{range $.AddonGroups}}
                         <option value="{{.Id}}">{{.Name}}</option>
@@ -90,7 +90,7 @@
                         <i class="ph ph-pencil-simple"></i>
                     </button>
                     <button class="btn btn--icon btn--sm btn--danger"
-                        hx-delete="/api/admin/subcategories/{{$subcat.Id}}"
+                        hx-delete="/api/categories/{{$cat.Id}}/subcategories/{{$subcat.Id}}"
                         hx-confirm="Supprimer {{$subcat.Name}} ?"
                         hx-swap="none"
                         hx-on::after-request="if(event.detail.successful){ htmx.ajax('GET', '/fragments/admin/categories?cat_id={{$cat.Id}}', {target:'#admin-content', swap:'innerHTML'}); }">
@@ -103,7 +103,7 @@
                     <span class="pill pill--accent">
                         {{.Name}}
                         <button
-                            hx-delete="/api/admin/subcategories/{{$subcat.Id}}/addon-groups/{{.Id}}/link"
+                            hx-delete="/api/subcategories/{{$subcat.Id}}/addon-groups/{{.Id}}/link"
                             hx-swap="none"
                             hx-on::after-request="if(event.detail.successful){ htmx.ajax('GET', '/fragments/admin/categories?cat_id={{$cat.Id}}', {target:'#admin-content', swap:'innerHTML'}); }"
                             title="Délier">x</button>
@@ -113,7 +113,7 @@
 
                 <div class="hidden mt-2" id="subcat-edit-{{$subcat.Id}}">
                     <form class="flex gap-2"
-                        hx-patch="/api/admin/subcategories/{{$subcat.Id}}"
+                        hx-patch="/api/categories/{{$cat.Id}}/subcategories/{{$subcat.Id}}"
                         hx-swap="none"
                         hx-on::after-request="if(event.detail.successful){ toggleHidden(document.getElementById('subcat-view-{{$subcat.Id}}')); toggleHidden(document.getElementById('subcat-edit-{{$subcat.Id}}')); htmx.ajax('GET', '/fragments/admin/categories?cat_id={{$cat.Id}}', {target:'#admin-content', swap:'innerHTML'}); }">
                         <input type="text" name="name" value="{{$subcat.Name}}" class="input flex-1" required>
