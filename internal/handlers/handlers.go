@@ -115,9 +115,14 @@ func (h *Handler) registerWaiterRoutes(mux *http.ServeMux) {
 
 func (h *Handler) registerCategoryRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/categories", h.ListCategories)
+	mux.HandleFunc("POST /api/categories", h.requireAdmin(h.CreateCategory))
+	mux.HandleFunc("PATCH /api/categories/{id}", h.requireAdmin(h.UpdateCategory))
+	mux.HandleFunc("DELETE /api/categories/{id}", h.requireAdmin(h.DeleteCategory))
+
 	mux.HandleFunc("GET /api/categories/{id}/subcategories", h.ListSubCategories)
-	mux.HandleFunc("POST /api/categories", h.CreateCategory)
-	mux.HandleFunc("POST /api/categories/{id}/subcategories", h.CreateSubCategory)
+	mux.HandleFunc("POST /api/categories/{id}/subcategories", h.requireAdmin(h.CreateSubCategory))
+	mux.HandleFunc("PATCH /api/categories/{id}/subcategories/{sub_cat_id}", h.requireAdmin(h.UpdateSubCategory))
+	mux.HandleFunc("DELETE /api/categories/{id}/subcategories/{sub_cat_id}", h.requireAdmin(h.DeleteSubCategory))
 }
 
 func (h *Handler) registerItemRoutes(mux *http.ServeMux) {
