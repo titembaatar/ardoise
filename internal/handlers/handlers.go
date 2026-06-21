@@ -26,35 +26,58 @@ func New(database *sql.DB, p *printer.Printer, barName string, printerDefaults d
 
 func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	h.registerPageRoutes(mux)
+	h.registerAdminPageRoutes(mux)
 	h.registerTabRoutes(mux)
 	h.registerWaiterRoutes(mux)
 	h.registerCategoryRoutes(mux)
 	h.registerItemRoutes(mux)
 	h.registerVariantRoutes(mux)
 	h.registerAddonRoutes(mux)
-	h.registerAdminRoutes(mux)
 	h.registerStatsRoutes(mux)
 }
 
 func (h *Handler) registerPageRoutes(mux *http.ServeMux) {
-	mux.HandleFunc("GET /", h.PageTabs)
 	mux.HandleFunc("GET /setup", h.PageSetup)
-	mux.HandleFunc("GET /history", h.PageHistory)
-	mux.HandleFunc("GET /tabs/{id}", h.PageTab)
-	mux.HandleFunc("GET /tabs/{id}/rounds/new", h.PageNewRound)
-	mux.HandleFunc("GET /rounds/new", h.PageNewRound)
-
-	mux.HandleFunc("GET /fragments/history/tabs/{id}/rounds", h.FragmentHistoryTabRounds)
-	mux.HandleFunc("GET /fragments/picker", h.FragmentPicker)
-
 	mux.HandleFunc("POST /setup", h.PostSetup)
 	mux.HandleFunc("GET /login", h.PageLogin)
 	mux.HandleFunc("POST /login", h.PostLogin)
 	mux.HandleFunc("POST /logout", h.PostLogout)
 
+	mux.HandleFunc("GET /", h.PageTabs)
+
 	mux.HandleFunc("GET /account", h.requireLogin(h.PageAccount))
 	mux.HandleFunc("POST /account/pin", h.requireLogin(h.PostAccountPin))
 	mux.HandleFunc("POST /account/sort-alpha", h.requireLogin(h.PostAccountSortAlpha))
+
+	mux.HandleFunc("GET /tabs/{id}", h.PageTab)
+	mux.HandleFunc("GET /tabs/{id}/rounds/new", h.PageNewRound)
+	mux.HandleFunc("GET /rounds/new", h.PageNewRound)
+	mux.HandleFunc("GET /history", h.PageHistory)
+
+	mux.HandleFunc("GET /fragments/picker", h.FragmentPicker)
+	mux.HandleFunc("GET /fragments/history/tabs/{id}/rounds", h.FragmentHistoryTabRounds)
+}
+
+func (h *Handler) registerAdminPageRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("GET /admin", h.requireAdmin(h.PageAdmin))
+	mux.HandleFunc("GET /admin/waiters", h.requireAdmin(h.PageAdminWaiters))
+	mux.HandleFunc("GET /admin/categories", h.requireAdmin(h.PageAdminCategories))
+	mux.HandleFunc("GET /admin/items", h.requireAdmin(h.PageAdminItems))
+	mux.HandleFunc("GET /admin/variants", h.requireAdmin(h.PageAdminVariants))
+	mux.HandleFunc("GET /admin/addons", h.requireAdmin(h.PageAdminAddons))
+	mux.HandleFunc("GET /admin/csv", h.requireAdmin(h.PageAdminCSV))
+	mux.HandleFunc("GET /admin/printer", h.requireAdmin(h.PageAdminPrinter))
+
+	mux.HandleFunc("GET /stats", h.requireAdmin(h.PageStats))
+
+	mux.HandleFunc("GET /fragments/admin/waiters", h.requireAdmin(h.FragmentAdminWaiters))
+	mux.HandleFunc("GET /fragments/admin/categories", h.requireAdmin(h.FragmentAdminCategories))
+	mux.HandleFunc("GET /fragments/admin/items", h.requireAdmin(h.FragmentAdminItems))
+	mux.HandleFunc("GET /fragments/admin/items/filter", h.requireAdmin(h.FragmentAdminItemsFilter))
+	mux.HandleFunc("GET /fragments/admin/variant-groups", h.requireAdmin(h.FragmentAdminVariantGroups))
+	mux.HandleFunc("GET /fragments/admin/addon-groups", h.requireAdmin(h.FragmentAdminAddonGroups))
+	mux.HandleFunc("GET /fragments/admin/csv", h.requireAdmin(h.FragmentAdminCSV))
+	mux.HandleFunc("GET /fragments/admin/printer", h.requireAdmin(h.FragmentAdminPrinter))
 }
 
 func (h *Handler) registerTabRoutes(mux *http.ServeMux) {
@@ -139,57 +162,9 @@ func (h *Handler) registerAddonRoutes(mux *http.ServeMux) {
 }
 
 func (h *Handler) registerStatsRoutes(mux *http.ServeMux) {
-	mux.HandleFunc("GET /stats", h.requireAdmin(h.PageStats))
 	mux.HandleFunc("POST /api/stats/print", h.requireAdmin(h.PrintStats))
 	mux.HandleFunc("POST /api/stats/print/detail", h.requireAdmin(h.PrintDetailStats))
 }
 
-func (h *Handler) registerAdminRoutes(mux *http.ServeMux) {
-	// pages
-	mux.HandleFunc("GET /admin", h.requireAdmin(h.PageAdmin))
-	mux.HandleFunc("GET /admin/waiters", h.requireAdmin(h.PageAdminWaiters))
-	mux.HandleFunc("GET /admin/categories", h.requireAdmin(h.PageAdminCategories))
-	mux.HandleFunc("GET /admin/items", h.requireAdmin(h.PageAdminItems))
-	mux.HandleFunc("GET /admin/variants", h.requireAdmin(h.PageAdminVariants))
-	mux.HandleFunc("GET /admin/addons", h.requireAdmin(h.PageAdminAddons))
-	mux.HandleFunc("GET /admin/csv", h.requireAdmin(h.PageAdminCSV))
-	mux.HandleFunc("GET /admin/printer", h.requireAdmin(h.PageAdminPrinter))
 
-	// fragments
-	mux.HandleFunc("GET /fragments/admin/waiters", h.requireAdmin(h.FragmentAdminWaiters))
-	mux.HandleFunc("GET /fragments/admin/categories", h.requireAdmin(h.FragmentAdminCategories))
-	mux.HandleFunc("GET /fragments/admin/items", h.requireAdmin(h.FragmentAdminItems))
-	mux.HandleFunc("GET /fragments/admin/items/filter", h.requireAdmin(h.FragmentAdminItemsFilter))
-	mux.HandleFunc("GET /fragments/admin/variant-groups", h.requireAdmin(h.FragmentAdminVariantGroups))
-	mux.HandleFunc("GET /fragments/admin/addon-groups", h.requireAdmin(h.FragmentAdminAddonGroups))
-	mux.HandleFunc("GET /fragments/admin/csv", h.requireAdmin(h.FragmentAdminCSV))
-	mux.HandleFunc("GET /fragments/admin/printer", h.requireAdmin(h.FragmentAdminPrinter))
-
-	// waiters
-	mux.HandleFunc("POST /api/admin/waiters/{id}/toggle", h.requireAdmin(h.ToggleWaiterAdmin))
-	mux.HandleFunc("POST /api/admin/waiters/{id}/toggle-sort", h.requireAdmin(h.ToggleWaiterSortAlpha))
-	mux.HandleFunc("PATCH /api/admin/waiters/{id}", h.requireAdmin(h.UpdateWaiter))
-	mux.HandleFunc("DELETE /api/admin/waiters/{id}", h.requireAdmin(h.DeleteWaiter))
-	mux.HandleFunc("POST /api/admin/waiters/{id}/reset-pin", h.requireAdmin(h.ResetWaiterPin))
-
-	//tabs
-	mux.HandleFunc("DELETE /api/admin/tabs/{id}", h.requireAdmin(h.DeleteTab))
-
-	// categories
-	mux.HandleFunc("PATCH /api/admin/categories/{id}", h.requireAdmin(h.UpdateCategory))
-	mux.HandleFunc("DELETE /api/admin/categories/{id}", h.requireAdmin(h.DeleteCategory))
-	mux.HandleFunc("PATCH /api/admin/subcategories/{id}", h.requireAdmin(h.UpdateSubCategory))
-	mux.HandleFunc("DELETE /api/admin/subcategories/{id}", h.requireAdmin(h.DeleteSubCategory))
-
-	// items
-	mux.HandleFunc("POST /api/admin/items/{id}/toggle", h.requireAdmin(h.ToggleItem))
-	mux.HandleFunc("PATCH /api/admin/items/{id}", h.requireAdmin(h.UpdateItem))
-	mux.HandleFunc("DELETE /api/admin/items/{id}", h.requireAdmin(h.DeleteItem))
-
-	// csv
-	mux.HandleFunc("GET /api/admin/csv/export", h.requireAdmin(h.ExportCSV))
-	mux.HandleFunc("POST /api/admin/csv/import", h.requireAdmin(h.ImportCSV))
-
-	// settings
-	mux.HandleFunc("PATCH /api/admin/settings/printer", h.requireAdmin(h.UpdatePrinterSettings))
 }
