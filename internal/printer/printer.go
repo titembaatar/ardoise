@@ -87,6 +87,7 @@ func toCP850(s string) string {
 func itemLine(label, price string, width int) string {
 	priceWidth := 8
 	nameWidth := width - priceWidth
+	label = truncate(label, nameWidth)
 	return fmt.Sprintf("%-*s%*s", nameWidth, label, priceWidth, price)
 }
 
@@ -232,14 +233,17 @@ func (p *Printer) PrintRound(round models.Round, tabName string, waiterName stri
 	p.printRoundInfo(b, round, waiterName)
 	p.printSeparator(b, w)
 
-	for _, item := range round.Items {
+	for i, item := range round.Items {
+		if i > 0 {
+			b.write(cmdFeed)
+		}
+
 		name := item.ItemName
 		if item.VariantName != "" {
 			name += " " + item.VariantName
 		}
-		label := fmt.Sprintf("%dx %s", item.Quantity, toCP850(name))
-		price := fmt.Sprintf("%d.%02d", item.LineTotal/100, item.LineTotal%100)
-		b.print(itemLine(label, price, w))
+		name = truncate(name, w-4)
+		b.print(fmt.Sprintf("%dx %s", item.Quantity, toCP850(name)))
 
 		for _, addon := range item.Addons {
 			b.printf("  + %dx %s", addon.Quantity, toCP850(addon.AddonName))

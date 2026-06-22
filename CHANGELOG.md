@@ -20,6 +20,7 @@
 - **layout**: FAB position now accounts for pages without a bottom nav bar
 - **payments**: undefined payment method handled for backward compatibility
 - **csv**: variant groups and addon groups now correctly exported and imported
+- **printer**: better readability and truncate considers ARDOISE_PRINTER_ROUND_SIZE
 
 ## v1.5.0
 
