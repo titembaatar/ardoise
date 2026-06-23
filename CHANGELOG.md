@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.7.0
+
+### Refactor
+- **api**: removed `/api/admin` prefix; admin-only mutations now gated by `requireAdmin` middleware regardless of path
+- **api**: subcategory routes nested under their parent category (`/api/categories/{id}/subcategories/{sub_cat_id}`), matching the existing create-route shape
+- **templates**: replaced the single catch-all `templateData` struct with typed per-page structs; `render()` now buffers before writing so a failed template execution can't leak a partial response
+- **templates**: deduplicated repeated fragment-rendering boilerplate into shared `render`/`renderFragment`/`renderStandalone` helpers
+
 ## v1.6.0
 
 ### Features
