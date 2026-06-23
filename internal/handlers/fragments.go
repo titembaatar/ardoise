@@ -9,6 +9,60 @@ import (
 	"ardoise/internal/models"
 )
 
+type pickerFragmentData struct {
+	ActiveCatId    int
+	ActiveSubCatId int
+	Categories     []models.Category
+	SubCategories  []models.SubCategory
+	Items          []models.Item
+}
+
+type waitersFragmentData struct {
+	Waiters []models.Waiter
+}
+
+type categoriesFragmentData struct {
+	Categories        []models.Category
+	SubCategories     []models.SubCategory
+	AddonGroups       []models.AddonGroup
+	SubCatAddonGroups map[int][]models.AddonGroup
+	ActiveCatId       int
+}
+
+type itemsFragmentData struct {
+	Items          []models.Item
+	Categories     []models.Category
+	SubCategories  []models.SubCategory
+	VariantGroups  []models.VariantGroup
+	AddonGroups    []models.AddonGroup
+	ActiveCatId    int
+	ActiveSubCatId int
+	SubCatBar      []models.SubCategory
+}
+
+type variantGroupsFragmentData struct {
+	VariantGroups        []models.VariantGroup
+	ActiveVariantGroupId int
+}
+
+type addonGroupsFragmentData struct {
+	AddonGroups        []models.AddonGroup
+	ActiveAddonGroupId int
+}
+
+type itemsFilterFragmentData struct {
+	Items          []models.Item
+	SubCatBar      []models.SubCategory
+	VariantGroups  []models.VariantGroup
+	AddonGroups    []models.AddonGroup
+	ActiveCatId    int
+	ActiveSubCatId int
+}
+
+type printerFragmentData struct {
+	PrinterSettings *db.PrinterSettings
+}
+
 func (h *Handler) FragmentPicker(w http.ResponseWriter, r *http.Request) {
 	catId, err := strconv.Atoi(r.URL.Query().Get("cat_id"))
 	if err != nil {
