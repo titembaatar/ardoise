@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.7.0
+
+### Refactor
+- **api**: removed `/api/admin` prefix; admin-only mutations now gated by `requireAdmin` middleware regardless of path
+- **api**: subcategory routes nested under their parent category (`/api/categories/{id}/subcategories/{sub_cat_id}`), matching the existing create-route shape
+
 ## v1.6.0
 
 ### Features
