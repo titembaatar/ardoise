@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"bytes"
 	"fmt"
 	"html/template"
 	"log/slog"
@@ -8,48 +9,85 @@ import (
 	"strconv"
 	"time"
 
-	"ardoise/internal/db"
 	"ardoise/internal/models"
 )
 
-type templateData struct {
-	Title                string
-	BarName              string
-	BackURL              string
-	Tabs                 any
-	Tab                  any
-	TabName              string
-	Waiters              any
-	Categories           any
-	SubCategories        any
-	SubCatBar            any
-	Items                any
-	ActiveCatId          int
-	ActiveSubCatId       int
-	ActiveVariantGroupId int
-	ActiveAddonGroupId   int
-	ActiveWaiterId       int
-	WithBasket           bool
-	IsAdmin              bool
-	HasPrinter           bool
-	ActiveNav            string
-	ShowNav              bool
-	Date                 time.Time
-	Stats                *models.PeriodStats
-	ActivePeriod         string
-	ActiveFrom           string
-	ActiveTo             string
-	StatsQuery           string
-	VariantGroups        any
-	AddonGroups          any
-	SubCatAddonGroups    map[int][]models.AddonGroup
-	FragmentURL          string
-	PrinterSettings      *db.PrinterSettings
-	LoginWaiterId        int
-	LoginWaiterName      string
-	LoginError           string
-	CurrentWaiter        *models.Waiter
-	FirstPin             bool
+type Base struct {
+	Title      string
+	BarName    string
+	BackURL    string
+	ShowNav    bool
+	ActiveNav  string
+	IsAdmin    bool
+	WithBasket bool
+}
+
+func (h *Handler) base(title string) Base {
+	return Base{Title: title, BarName: h.barName}
+}
+
+type TabsData struct {
+	Base
+	Tabs           []models.Tab
+	Waiters        []models.Waiter
+	ActiveWaiterId int
+}
+
+type TabData struct {
+	Base
+	Tab        models.Tab
+	HasPrinter bool
+}
+
+type NewRoundData struct {
+	Base
+	Tab            *models.Tab // nil when creating a brand-new tab, not yet persisted
+	TabName        string
+	Categories     []models.Category
+	SubCategories  []models.SubCategory
+	Waiters        []models.Waiter
+	Items          []models.Item
+	ActiveCatId    int
+	ActiveSubCatId int
+	ActiveWaiterId int
+}
+
+type HistoryData struct {
+	Base
+	Tabs []models.Tab
+	Date time.Time
+}
+
+type StatsData struct {
+	Base
+	Stats        *models.PeriodStats
+	ActivePeriod string
+	ActiveFrom   string
+	ActiveTo     string
+	StatsQuery   string
+	HasPrinter   bool
+}
+
+type AdminSectionData struct {
+	Base
+	FragmentURL string
+}
+
+type AccountData struct {
+	Base
+	CurrentWaiter *models.Waiter
+	FirstPin      bool
+}
+
+type SetupData struct {
+	BarName string
+	Waiters []models.Waiter
+}
+
+type LoginData struct {
+	LoginWaiterId   int
+	LoginWaiterName string
+	LoginError      string
 }
 
 var baseTmpl *template.Template
@@ -143,10 +181,7 @@ func InitTemplates() error {
 	return nil
 }
 
-func (h *Handler) render(w http.ResponseWriter, name string, data templateData) {
-	slog.Info("render called", "name", name)
-
-	data.BarName = h.barName
+func (h *Handler) render(w http.ResponseWriter, name string, data any) {
 	t, err := baseTmpl.Clone()
 	if err != nil {
 		http.Error(w, "template error: "+err.Error(), http.StatusInternalServerError)
@@ -159,8 +194,49 @@ func (h *Handler) render(w http.ResponseWriter, name string, data templateData) 
 		return
 	}
 
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := t.ExecuteTemplate(w, name, data); err != nil {
-		slog.Error("template error rendering %s", name, err)
+	var buf bytes.Buffer
+	if err := t.ExecuteTemplate(&buf, name, data); err != nil {
+		slog.Error("template execution failed", "template", name, "error", err)
+		http.Error(w, "template error", http.StatusInternalServerError)
+		return
 	}
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	buf.WriteTo(w)
+}
+
+func (h *Handler) renderFragment(w http.ResponseWriter, name string, data any) {
+	t, err := baseTmpl.Clone()
+	if err != nil {
+		http.Error(w, "template error: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	var buf bytes.Buffer
+	if err := t.ExecuteTemplate(&buf, name, data); err != nil {
+		slog.Error("template execution failed", "template", name, "error", err)
+		http.Error(w, "template error", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	buf.WriteTo(w)
+}
+
+func (h *Handler) renderStandalone(w http.ResponseWriter, name string, data any) {
+	t, err := template.ParseFiles("web/templates/" + name)
+	if err != nil {
+		http.Error(w, "template error: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	var buf bytes.Buffer
+	if err := t.ExecuteTemplate(&buf, name, data); err != nil {
+		slog.Error("template execution failed", "template", name, "error", err)
+		http.Error(w, "template error", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	buf.WriteTo(w)
 }

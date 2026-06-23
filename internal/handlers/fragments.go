@@ -290,7 +290,7 @@ func (h *Handler) FragmentAdminItemsFilter(w http.ResponseWriter, r *http.Reques
 		items[i].AddonGroups = ags
 	}
 
-	var subCategories any
+	var subCategories []models.SubCategory
 	if activeCatId != 0 {
 		subCategories, err = db.GetSubCategories(h.db, activeCatId)
 		if err != nil {

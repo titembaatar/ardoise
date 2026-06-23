@@ -217,8 +217,8 @@ func (h *Handler) PageNewRound(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var activeCatId int
-	var subCategories any
-	var items any
+	var subCategories []models.SubCategory
+	var items []models.Item
 	if len(categories) > 0 {
 		activeCatId = categories[0].Id
 		items, err = db.GetItems(h.db, &activeCatId, nil, false, h.getSortAlpha(r))
