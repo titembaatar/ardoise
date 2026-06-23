@@ -21,6 +21,7 @@
 - **payments**: undefined payment method handled for backward compatibility
 - **csv**: variant groups and addon groups now correctly exported and imported
 - **printer**: better readability and truncate considers ARDOISE_PRINTER_ROUND_SIZE
+- **frontend**: `| js` caused to double escape quotes, leading to JS and display issues
 
 ## v1.5.0
 
