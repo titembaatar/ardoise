@@ -8,6 +8,9 @@
 - **templates**: replaced the single catch-all `templateData` struct with typed per-page structs; `render()` now buffers before writing so a failed template execution can't leak a partial response
 - **templates**: deduplicated repeated fragment-rendering boilerplate into shared `render`/`renderFragment`/`renderStandalone` helpers
 
+### Features
+- **docker**: added docker-compose file with Caddy reverse proxy and Caddyfile. Renamed files to avoid conflict when pulling repo
+
 ### Fixes
 - **picker**: addon names with an apostrophe/quotes no longer get corrupted client-side. A redundant explicit `| js` template pipe was double-escaping on top of html/template's own automatic contextual escaping
 
