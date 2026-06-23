@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"log/slog"
 	"net/http"
 	"strconv"
 
@@ -113,7 +112,6 @@ func (h *Handler) FragmentPicker(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) FragmentAdminWaiters(w http.ResponseWriter, r *http.Request) {
 	waiters, err := db.GetWaiters(h.db)
 	if err != nil {
-		slog.Error("failed to fetch waiters", "error", err)
 		http.Error(w, "failed to fetch waiters", http.StatusInternalServerError)
 		return
 	}
@@ -126,14 +124,12 @@ func (h *Handler) FragmentAdminCategories(w http.ResponseWriter, r *http.Request
 
 	categories, err := db.GetCategories(h.db)
 	if err != nil {
-		slog.Error("failed to fetch categories", "error", err)
 		http.Error(w, "failed to fetch categories", http.StatusInternalServerError)
 		return
 	}
 
 	subCategories, err := db.GetAllSubCategories(h.db)
 	if err != nil {
-		slog.Error("failed to fetch subcategories", "error", err)
 		http.Error(w, "failed to fetch subcategories", http.StatusInternalServerError)
 		return
 	}
@@ -146,7 +142,6 @@ func (h *Handler) FragmentAdminCategories(w http.ResponseWriter, r *http.Request
 
 	addonGroups, err := db.GetAddonGroups(h.db)
 	if err != nil {
-		slog.Error("failed to fetch addon groups", "error", err)
 		http.Error(w, "failed to fetch addon groups", http.StatusInternalServerError)
 		return
 	}
@@ -163,7 +158,6 @@ func (h *Handler) FragmentAdminCategories(w http.ResponseWriter, r *http.Request
 func (h *Handler) FragmentAdminItems(w http.ResponseWriter, r *http.Request) {
 	items, err := db.GetItems(h.db, nil, nil, true, true)
 	if err != nil {
-		slog.Error("failed to fetch items", "error", err)
 		http.Error(w, "failed to fetch items", http.StatusInternalServerError)
 		return
 	}
@@ -179,28 +173,24 @@ func (h *Handler) FragmentAdminItems(w http.ResponseWriter, r *http.Request) {
 
 	categories, err := db.GetCategories(h.db)
 	if err != nil {
-		slog.Error("failed to fetch categories", "error", err)
 		http.Error(w, "failed to fetch categories", http.StatusInternalServerError)
 		return
 	}
 
 	subCategories, err := db.GetAllSubCategories(h.db)
 	if err != nil {
-		slog.Error("failed to fetch subcategories", "error", err)
 		http.Error(w, "failed to fetch subcategories", http.StatusInternalServerError)
 		return
 	}
 
 	variantGroups, err := db.GetVariantGroups(h.db)
 	if err != nil {
-		slog.Error("failed to fetch variant groups", "error", err)
 		http.Error(w, "failed to fetch variant groups", http.StatusInternalServerError)
 		return
 	}
 
 	addonGroups, err := db.GetAddonGroups(h.db)
 	if err != nil {
-		slog.Error("failed to fetch addon groups", "error", err)
 		http.Error(w, "failed to fetch addon groups", http.StatusInternalServerError)
 		return
 	}
@@ -220,7 +210,6 @@ func (h *Handler) FragmentAdminVariantGroups(w http.ResponseWriter, r *http.Requ
 
 	variantGroups, err := db.GetVariantGroups(h.db)
 	if err != nil {
-		slog.Error("failed to fetch variant groups", "error", err)
 		http.Error(w, "failed to fetch variant groups", http.StatusInternalServerError)
 		return
 	}
@@ -236,7 +225,6 @@ func (h *Handler) FragmentAdminAddonGroups(w http.ResponseWriter, r *http.Reques
 
 	addonGroups, err := db.GetAddonGroups(h.db)
 	if err != nil {
-		slog.Error("failed to fetch addon groups", "error", err)
 		http.Error(w, "failed to fetch addon groups", http.StatusInternalServerError)
 		return
 	}
@@ -276,7 +264,6 @@ func (h *Handler) FragmentAdminItemsFilter(w http.ResponseWriter, r *http.Reques
 
 	items, err := db.GetItems(h.db, categoryId, subCatId, true, true)
 	if err != nil {
-		slog.Error("failed to fetch items", "error", err)
 		http.Error(w, "failed to fetch items", http.StatusInternalServerError)
 		return
 	}
@@ -294,7 +281,6 @@ func (h *Handler) FragmentAdminItemsFilter(w http.ResponseWriter, r *http.Reques
 	if activeCatId != 0 {
 		subCategories, err = db.GetSubCategories(h.db, activeCatId)
 		if err != nil {
-			slog.Error("failed to fetch subcategories", "error", err)
 			http.Error(w, "failed to fetch subcategories", http.StatusInternalServerError)
 			return
 		}
@@ -302,14 +288,12 @@ func (h *Handler) FragmentAdminItemsFilter(w http.ResponseWriter, r *http.Reques
 
 	variantGroups, err := db.GetVariantGroups(h.db)
 	if err != nil {
-		slog.Error("failed to fetch variant groups", "error", err)
 		http.Error(w, "failed to fetch variant groups", http.StatusInternalServerError)
 		return
 	}
 
 	addonGroups, err := db.GetAddonGroups(h.db)
 	if err != nil {
-		slog.Error("failed to fetch addon groups", "error", err)
 		http.Error(w, "failed to fetch addon groups", http.StatusInternalServerError)
 		return
 	}
