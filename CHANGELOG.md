@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.7.0
+
+### Refactor
+- **api**: removed `/api/admin` prefix; admin-only mutations now gated by `requireAdmin` middleware regardless of path
+- **api**: subcategory routes nested under their parent category (`/api/categories/{id}/subcategories/{sub_cat_id}`), matching the existing create-route shape
+- **templates**: replaced the single catch-all `templateData` struct with typed per-page structs; `render()` now buffers before writing so a failed template execution can't leak a partial response
+- **templates**: deduplicated repeated fragment-rendering boilerplate into shared `render`/`renderFragment`/`renderStandalone` helpers
+
+### Fixes
+- **picker**: addon names with an apostrophe/quotes no longer get corrupted client-side. A redundant explicit `| js` template pipe was double-escaping on top of html/template's own automatic contextual escaping
+
 ## v1.6.0
 
 ### Features
@@ -21,7 +32,6 @@
 - **payments**: undefined payment method handled for backward compatibility
 - **csv**: variant groups and addon groups now correctly exported and imported
 - **printer**: better readability and truncate considers ARDOISE_PRINTER_ROUND_SIZE
-- **frontend**: `| js` caused to double escape quotes, leading to JS and display issues
 
 ## v1.5.0
 
