@@ -42,89 +42,53 @@ func (h *Handler) PostSetup(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) PageAdmin(w http.ResponseWriter, r *http.Request) {
-	h.render(w, "admin.html", templateData{
-		Title:     "Admin",
-		ShowNav:   true,
-		ActiveNav: "admin",
-		IsAdmin:   true,
+	base := h.base("Admin")
+	base.ShowNav = true
+	base.ActiveNav = "admin"
+	base.IsAdmin = true
+
+	h.render(w, "admin.html", base)
+}
+
+func (h *Handler) adminSectionPage(w http.ResponseWriter, title, fragmentURL string) {
+	base := h.base(title)
+	base.BackURL = "/admin"
+	base.IsAdmin = true
+	base.ShowNav = true
+	base.ActiveNav = "admin"
+
+	h.render(w, "admin_section.html", AdminSectionData{
+		Base:        base,
+		FragmentURL: fragmentURL,
 	})
 }
 
 func (h *Handler) PageAdminWaiters(w http.ResponseWriter, r *http.Request) {
-	h.render(w, "admin_section.html", templateData{
-		Title:       "Serveurs",
-		BackURL:     "/admin",
-		IsAdmin:     true,
-		FragmentURL: "/fragments/admin/waiters",
-		ShowNav:     true,
-		ActiveNav:   "admin",
-	})
+	h.adminSectionPage(w, "Serveurs", "/fragments/admin/waiters")
 }
 
 func (h *Handler) PageAdminCategories(w http.ResponseWriter, r *http.Request) {
-	h.render(w, "admin_section.html", templateData{
-		Title:       "Catégories",
-		BackURL:     "/admin",
-		IsAdmin:     true,
-		FragmentURL: "/fragments/admin/categories",
-		ShowNav:     true,
-		ActiveNav:   "admin",
-	})
+	h.adminSectionPage(w, "Catégories", "/fragments/admin/categories")
 }
 
 func (h *Handler) PageAdminItems(w http.ResponseWriter, r *http.Request) {
-	h.render(w, "admin_section.html", templateData{
-		Title:       "Articles",
-		BackURL:     "/admin",
-		IsAdmin:     true,
-		FragmentURL: "/fragments/admin/items",
-		ShowNav:     true,
-		ActiveNav:   "admin",
-	})
+	h.adminSectionPage(w, "Articles", "/fragments/admin/items")
 }
 
 func (h *Handler) PageAdminVariants(w http.ResponseWriter, r *http.Request) {
-	h.render(w, "admin_section.html", templateData{
-		Title:       "Variants",
-		BackURL:     "/admin",
-		IsAdmin:     true,
-		FragmentURL: "/fragments/admin/variant-groups",
-		ShowNav:     true,
-		ActiveNav:   "admin",
-	})
+	h.adminSectionPage(w, "Variants", "/fragments/admin/variant-groups")
 }
 
 func (h *Handler) PageAdminAddons(w http.ResponseWriter, r *http.Request) {
-	h.render(w, "admin_section.html", templateData{
-		Title:       "Extras",
-		BackURL:     "/admin",
-		IsAdmin:     true,
-		FragmentURL: "/fragments/admin/addon-groups",
-		ShowNav:     true,
-		ActiveNav:   "admin",
-	})
+	h.adminSectionPage(w, "Extras", "/fragments/admin/addon-groups")
 }
 
 func (h *Handler) PageAdminCSV(w http.ResponseWriter, r *http.Request) {
-	h.render(w, "admin_section.html", templateData{
-		Title:       "CSV",
-		BackURL:     "/admin",
-		IsAdmin:     true,
-		FragmentURL: "/fragments/admin/csv",
-		ShowNav:     true,
-		ActiveNav:   "admin",
-	})
+	h.adminSectionPage(w, "CSV", "/fragments/admin/csv")
 }
 
 func (h *Handler) PageAdminPrinter(w http.ResponseWriter, r *http.Request) {
-	h.render(w, "admin_section.html", templateData{
-		Title:       "Imprimantes",
-		BackURL:     "/admin",
-		IsAdmin:     true,
-		FragmentURL: "/fragments/admin/printer",
-		ShowNav:     true,
-		ActiveNav:   "admin",
-	})
+	h.adminSectionPage(w, "Imprimantes", "/fragments/admin/printer")
 }
 
 func (h *Handler) PageTabs(w http.ResponseWriter, r *http.Request) {
@@ -146,14 +110,17 @@ func (h *Handler) PageTabs(w http.ResponseWriter, r *http.Request) {
 	}
 
 	activeWaiterId, _ := h.getWaiterIdFromCookie(r)
-	h.render(w, "tabs.html", templateData{
-		Title:          "Ardoises",
+
+	base := h.base("Ardoises")
+	base.ShowNav = true
+	base.ActiveNav = "tabs"
+	base.IsAdmin = h.getIsAdmin(r)
+
+	h.render(w, "tabs.html", TabsData{
+		Base:           base,
 		Tabs:           tabs,
 		Waiters:        waiters,
 		ActiveWaiterId: activeWaiterId,
-		IsAdmin:        h.getIsAdmin(r),
-		ShowNav:        true,
-		ActiveNav:      "tabs",
 	})
 }
 
@@ -171,11 +138,13 @@ func (h *Handler) PageTab(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	h.render(w, "tab.html", templateData{
-		Title:      tab.Name,
-		BackURL:    "/",
+	base := h.base(tab.Name)
+	base.BackURL = "/"
+	base.IsAdmin = h.getIsAdmin(r)
+
+	h.render(w, "tab.html", TabData{
+		Base:       base,
 		Tab:        tab,
-		IsAdmin:    h.getIsAdmin(r),
 		HasPrinter: h.printer != nil,
 	})
 }
@@ -239,10 +208,13 @@ func (h *Handler) PageNewRound(w http.ResponseWriter, r *http.Request) {
 		activeWaiterId, _ = strconv.Atoi(r.URL.Query().Get("waiter_id"))
 	}
 
-	h.render(w, "round.html", templateData{
-		Title:          "Nouvelle tournée",
-		BackURL:        backURL,
-		WithBasket:     true,
+	base := h.base("Nouvelle tournée")
+	base.BackURL = backURL
+	base.IsAdmin = h.getIsAdmin(r)
+	base.WithBasket = true
+
+	h.render(w, "round.html", NewRoundData{
+		Base:           base,
 		Tab:            tab,
 		TabName:        tabName,
 		Categories:     categories,
@@ -251,7 +223,6 @@ func (h *Handler) PageNewRound(w http.ResponseWriter, r *http.Request) {
 		Items:          items,
 		ActiveCatId:    activeCatId,
 		ActiveWaiterId: activeWaiterId,
-		IsAdmin:        h.getIsAdmin(r),
 	})
 }
 
@@ -278,13 +249,15 @@ func (h *Handler) PageHistory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	h.render(w, "history.html", templateData{
-		Title:     "Historique",
-		ShowNav:   true,
-		ActiveNav: "history",
-		IsAdmin:   isAdmin,
-		Tabs:      tabs,
-		Date:      date,
+	base := h.base("Historique")
+	base.ShowNav = true
+	base.ActiveNav = "history"
+	base.IsAdmin = isAdmin
+
+	h.render(w, "history.html", HistoryData{
+		Base: base,
+		Tabs: tabs,
+		Date: date,
 	})
 }
 
@@ -316,11 +289,13 @@ func (h *Handler) PageStats(w http.ResponseWriter, r *http.Request) {
 		statsQuery += "&from=" + activeFrom + "&to=" + activeTo
 	}
 
-	h.render(w, "stats.html", templateData{
-		Title:        "Stats",
-		ShowNav:      true,
-		ActiveNav:    "stats",
-		IsAdmin:      true,
+	base := h.base("Stats")
+	base.ShowNav = true
+	base.ActiveNav = "stats"
+	base.IsAdmin = true
+
+	h.render(w, "stats.html", StatsData{
+		Base:         base,
 		Stats:        &stats,
 		ActivePeriod: periodKey,
 		ActiveFrom:   activeFrom,
