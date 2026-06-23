@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"html/template"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -18,14 +17,7 @@ func (h *Handler) PageSetup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	t, err := template.ParseFiles("web/templates/setup.html")
-	if err != nil {
-		http.Error(w, "template error: "+err.Error(), http.StatusInternalServerError)
-		return
-	}
-
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	t.ExecuteTemplate(w, "setup.html", templateData{
+	h.renderStandalone(w, "setup.html", SetupData{
 		BarName: h.barName,
 		Waiters: waiters,
 	})
