@@ -417,7 +417,30 @@ sqlite3 /path/to/ardoise.db "UPDATE waiters SET pin_hash = NULL WHERE name = 'Ad
 
 Restart the app. It detects the missing hash, generates a new PIN, and logs it:
 ```
-WARN generated PIN for waiter — note this down, it will not be shown again  waiter=Admin pin=XXXX
+WARN generated PIN for waiter; note this down, it will not be shown again  waiter=Admin pin=XXXX
+```
+
+## HTTPS and PWA install
+Installing Ardoise as an app (PWA) and any offline functionality both require
+HTTPS. Browsers refuse to register a service worker on a plain HTTP origin,
+and `localhost` only counts as secure when the device *is* the server.
+
+### Simple (no HTTPS)
+```sh
+cp docker-compose.example.yml docker-compose.yml
+docker compose up -d
+```
+PWA install and offline mode won't work, but everything else does.
+
+### Caddy + Cloudflare
+```sh
+cp docker-compose.caddy.yml docker-compose.yml
+cp Caddyfile.cloudflare Caddyfile
+```
+
+Fill in `ARDOISE_DOMAIN` and `CLOUDFLARE_API_TOKEN` in `docker-compose.yml`, then:
+```sh
+docker compose up -d
 ```
 
 ## License
