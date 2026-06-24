@@ -1,24 +1,9 @@
 {{template "base.html" .}}
 
 {{define "content"}}
-{{if .Tabs}}
-<div class="flex flex-col gap-2">
-    {{range .Tabs}}
-    <a class="card flex justify-between items-center" href="/tabs/{{.Id}}">
-        <div>
-            <div class="card__name">{{.Name}}</div>
-            <div class="card__meta">{{.DisplayId}}</div>
-        </div>
-        <div class="card__total">{{formatPrice .Total}}</div>
-    </a>
-    {{end}}
+<div id="tabs-list">
+    {{template "tabs-list" .}}
 </div>
-{{else}}
-<div class="empty">
-    <div class="empty__icon"><i class="ph ph-beer-bottle"></i></div>
-    Aucune ardoise ouverte
-</div>
-{{end}}
 
 <dialog id="modal-new-tab">
     <div class="flex">

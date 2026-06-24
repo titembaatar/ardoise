@@ -8,6 +8,10 @@ import (
 	"ardoise/internal/models"
 )
 
+type tabsListFragmentData struct {
+	Tabs []models.Tab
+}
+
 type pickerFragmentData struct {
 	ActiveCatId    int
 	ActiveSubCatId int
@@ -60,6 +64,16 @@ type itemsFilterFragmentData struct {
 
 type printerFragmentData struct {
 	PrinterSettings *db.PrinterSettings
+}
+
+func (h *Handler) FragmentTabsList(w http.ResponseWriter, r *http.Request) {
+	tabs, err := db.GetActiveTabs(h.db)
+	if err != nil {
+		http.Error(w, "failed to fetch tabs", http.StatusInternalServerError)
+		return
+	}
+
+	h.renderFragment(w, "tabs-list", tabsListFragmentData{Tabs: tabs})
 }
 
 func (h *Handler) FragmentPicker(w http.ResponseWriter, r *http.Request) {
