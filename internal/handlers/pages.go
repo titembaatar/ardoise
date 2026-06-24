@@ -33,54 +33,50 @@ func (h *Handler) PostSetup(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/login?waiter_id="+waiterIdStr, http.StatusSeeOther)
 }
 
-func (h *Handler) PageAdmin(w http.ResponseWriter, r *http.Request) {
-	base := h.base("Admin")
-	base.ShowNav = true
-	base.ActiveNav = "admin"
-	base.IsAdmin = true
-
-	h.render(w, "admin.html", base)
-}
-
-func (h *Handler) adminSectionPage(w http.ResponseWriter, title, fragmentURL string) {
+func (h *Handler) adminPage(w http.ResponseWriter, title, fragmentURL string) {
 	base := h.base(title)
-	base.BackURL = "/admin"
 	base.IsAdmin = true
 	base.ShowNav = true
 	base.ActiveNav = "admin"
-
-	h.render(w, "admin_section.html", AdminSectionData{
+	if fragmentURL != "" {
+		base.BackURL = "/admin"
+	}
+	h.render(w, "pages/admin.html", AdminPageData{
 		Base:        base,
 		FragmentURL: fragmentURL,
 	})
 }
 
+func (h *Handler) PageAdmin(w http.ResponseWriter, r *http.Request) {
+	h.adminPage(w, "Admin", "")
+}
+
 func (h *Handler) PageAdminWaiters(w http.ResponseWriter, r *http.Request) {
-	h.adminSectionPage(w, "Serveurs", "/fragments/admin/waiters")
+	h.adminPage(w, "Serveurs", "/fragments/admin/waiters")
 }
 
 func (h *Handler) PageAdminCategories(w http.ResponseWriter, r *http.Request) {
-	h.adminSectionPage(w, "Catégories", "/fragments/admin/categories")
+	h.adminPage(w, "Catégories", "/fragments/admin/categories")
 }
 
 func (h *Handler) PageAdminItems(w http.ResponseWriter, r *http.Request) {
-	h.adminSectionPage(w, "Articles", "/fragments/admin/items")
+	h.adminPage(w, "Articles", "/fragments/admin/items")
 }
 
 func (h *Handler) PageAdminVariants(w http.ResponseWriter, r *http.Request) {
-	h.adminSectionPage(w, "Variants", "/fragments/admin/variant-groups")
+	h.adminPage(w, "Variants", "/fragments/admin/variant-groups")
 }
 
 func (h *Handler) PageAdminAddons(w http.ResponseWriter, r *http.Request) {
-	h.adminSectionPage(w, "Extras", "/fragments/admin/addon-groups")
+	h.adminPage(w, "Extras", "/fragments/admin/addon-groups")
 }
 
 func (h *Handler) PageAdminCSV(w http.ResponseWriter, r *http.Request) {
-	h.adminSectionPage(w, "CSV", "/fragments/admin/csv")
+	h.adminPage(w, "CSV", "/fragments/admin/csv")
 }
 
 func (h *Handler) PageAdminPrinter(w http.ResponseWriter, r *http.Request) {
-	h.adminSectionPage(w, "Imprimantes", "/fragments/admin/printer")
+	h.adminPage(w, "Imprimantes", "/fragments/admin/printer")
 }
 
 func (h *Handler) PageTabs(w http.ResponseWriter, r *http.Request) {

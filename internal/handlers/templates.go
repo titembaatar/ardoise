@@ -69,7 +69,7 @@ type StatsData struct {
 	HasPrinter   bool
 }
 
-type AdminSectionData struct {
+type AdminPageData struct {
 	Base
 	FragmentURL string
 }
