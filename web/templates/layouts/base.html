@@ -30,25 +30,7 @@
         {{end}}
     </head>
     <body class="{{if .ShowNav}}has-navbar{{end}}">
-        <header class="topbar">
-            {{if .BackURL}}
-            <a href="{{.BackURL}}" class="btn btn--icon btn--accent w-fit">
-                <i class="ph-bold ph-arrow-left"></i>
-            </a>
-            {{else if .ShowNav}}
-            <form method="POST" action="/logout">
-                <button type="submit" class="btn btn--icon btn--accent" title="Déconnecter">
-                    <i class="ph-bold ph-sign-out"></i>
-                </button>
-            </form>
-            {{end}}
-            <div class="topbar__title">{{.Title}}</div>
-            {{if .ShowNav}}
-            <a href="/account" class="topbar__end btn btn--icon btn--accent w-fit" title="Mon compte">
-                <i class="ph-bold ph-user-circle"></i>
-            </a>
-            {{end}}
-        </header>
+        {{template "topbar" .}}
 
         <main class="main">
             {{template "content" .}}
