@@ -15,6 +15,7 @@
   - the admin menu and every admin section now share one shell, switching on whether `FragmentURL` is set
   - `adminSectionPage` renamed to `adminPage`
   - `AdminSectionData` renamed to `AdminPageData`
+- **templates**: extracted `fragment/tabs_list.html` from `pages/tabs.html`
 
 ### Features
 - **docker**: added docker-compose file with Caddy reverse proxy and Caddyfile. Renamed files to avoid conflict when pulling repo
