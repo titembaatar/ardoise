@@ -6,6 +6,7 @@ import (
 	"html/template"
 	"log/slog"
 	"net/http"
+	"path/filepath"
 	"strconv"
 	"time"
 
@@ -168,9 +169,9 @@ func InitTemplates() error {
 	}
 
 	var err error
-	baseTmpl, err = template.New("").Funcs(funcMap).ParseFiles("web/templates/base.html")
+	baseTmpl, err = template.New("").Funcs(funcMap).ParseGlob("web/templates/layouts/*.html")
 	if err != nil {
-		return fmt.Errorf("failed to parse base template: %w", err)
+		return fmt.Errorf("failed to parse layout templates: %w", err)
 	}
 
 	_, err = baseTmpl.ParseGlob("web/templates/fragments/*.html")
@@ -195,7 +196,7 @@ func (h *Handler) render(w http.ResponseWriter, name string, data any) {
 	}
 
 	var buf bytes.Buffer
-	if err := t.ExecuteTemplate(&buf, name, data); err != nil {
+	if err := t.ExecuteTemplate(&buf, filepath.Base(name), data); err != nil {
 		slog.Error("template execution failed", "template", name, "error", err)
 		http.Error(w, "template error", http.StatusInternalServerError)
 		return
@@ -231,7 +232,7 @@ func (h *Handler) renderStandalone(w http.ResponseWriter, name string, data any)
 	}
 
 	var buf bytes.Buffer
-	if err := t.ExecuteTemplate(&buf, name, data); err != nil {
+	if err := t.ExecuteTemplate(&buf, filepath.Base(name), data); err != nil {
 		slog.Error("template execution failed", "template", name, "error", err)
 		http.Error(w, "template error", http.StatusInternalServerError)
 		return
