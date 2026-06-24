@@ -17,7 +17,7 @@ func (h *Handler) PageSetup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	h.renderStandalone(w, "setup.html", SetupData{
+	h.renderStandalone(w, "pages/setup.html", SetupData{
 		BarName: h.barName,
 		Waiters: waiters,
 	})
@@ -108,7 +108,7 @@ func (h *Handler) PageTabs(w http.ResponseWriter, r *http.Request) {
 	base.ActiveNav = "tabs"
 	base.IsAdmin = h.getIsAdmin(r)
 
-	h.render(w, "tabs.html", TabsData{
+	h.render(w, "pages/tabs.html", TabsData{
 		Base:           base,
 		Tabs:           tabs,
 		Waiters:        waiters,
@@ -134,7 +134,7 @@ func (h *Handler) PageTab(w http.ResponseWriter, r *http.Request) {
 	base.BackURL = "/"
 	base.IsAdmin = h.getIsAdmin(r)
 
-	h.render(w, "tab.html", TabData{
+	h.render(w, "pages/tab.html", TabData{
 		Base:       base,
 		Tab:        tab,
 		HasPrinter: h.printer != nil,
@@ -205,7 +205,7 @@ func (h *Handler) PageNewRound(w http.ResponseWriter, r *http.Request) {
 	base.IsAdmin = h.getIsAdmin(r)
 	base.WithBasket = true
 
-	h.render(w, "round.html", NewRoundData{
+	h.render(w, "pages/round.html", NewRoundData{
 		Base:           base,
 		Tab:            tab,
 		TabName:        tabName,
@@ -246,7 +246,7 @@ func (h *Handler) PageHistory(w http.ResponseWriter, r *http.Request) {
 	base.ActiveNav = "history"
 	base.IsAdmin = isAdmin
 
-	h.render(w, "history.html", HistoryData{
+	h.render(w, "pages/history.html", HistoryData{
 		Base: base,
 		Tabs: tabs,
 		Date: date,
@@ -286,7 +286,7 @@ func (h *Handler) PageStats(w http.ResponseWriter, r *http.Request) {
 	base.ActiveNav = "stats"
 	base.IsAdmin = true
 
-	h.render(w, "stats.html", StatsData{
+	h.render(w, "pages/stats.html", StatsData{
 		Base:         base,
 		Stats:        &stats,
 		ActivePeriod: periodKey,

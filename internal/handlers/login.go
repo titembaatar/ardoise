@@ -21,7 +21,7 @@ func (h *Handler) PageLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	h.renderStandalone(w, "login.html", LoginData{
+	h.renderStandalone(w, "pages/login.html", LoginData{
 		LoginWaiterId:   waiterId,
 		LoginWaiterName: waiter.Name,
 	})
@@ -48,14 +48,14 @@ func (h *Handler) PostLogin(w http.ResponseWriter, r *http.Request) {
 
 	switch outcome.Result {
 	case db.LoginLocked:
-		h.renderStandalone(w, "login.html", LoginData{
+		h.renderStandalone(w, "pages/login.html", LoginData{
 			LoginWaiterId:   waiterId,
 			LoginWaiterName: waiter.Name,
 			LoginError:      "Trop de tentatives. Réessayez dans " + formatLockRemaining(outcome.LockedUntil) + ".",
 		})
 		return
 	case db.LoginWrongPin:
-		h.renderStandalone(w, "login.html", LoginData{
+		h.renderStandalone(w, "pages/login.html", LoginData{
 			LoginWaiterId:   waiterId,
 			LoginWaiterName: waiter.Name,
 			LoginError:      "Code incorrect.",

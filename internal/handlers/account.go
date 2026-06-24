@@ -25,7 +25,7 @@ func (h *Handler) PageAccount(w http.ResponseWriter, r *http.Request) {
 	base.ActiveNav = "account"
 	base.IsAdmin = waiter.IsAdmin
 
-	h.render(w, "account.html", AccountData{
+	h.render(w, "pages/account.html", AccountData{
 		Base:          base,
 		CurrentWaiter: &waiter,
 		FirstPin:      r.URL.Query().Get("first") == "1",
