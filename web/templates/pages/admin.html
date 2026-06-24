@@ -1,6 +1,9 @@
 {{template "base.html" .}}
 
 {{define "content"}}
+{{if .FragmentURL}}
+<div id="admin-content" hx-get="{{.FragmentURL}}" hx-trigger="load"></div>
+{{else}}
 <div class="flex flex-col gap-3">
     <a class="card flex items-center gap-3" href="/admin/waiters">
         <i class="ph ph-users text-accent text-xl"></i>
@@ -52,4 +55,5 @@
         </div>
     </a>
 </div>
+{{end}}
 {{end}}
