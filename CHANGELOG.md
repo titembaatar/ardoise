@@ -7,6 +7,14 @@
 - **api**: subcategory routes nested under their parent category (`/api/categories/{id}/subcategories/{sub_cat_id}`), matching the existing create-route shape
 - **templates**: replaced the single catch-all `templateData` struct with typed per-page structs; `render()` now buffers before writing so a failed template execution can't leak a partial response
 - **templates**: deduplicated repeated fragment-rendering boilerplate into shared `render`/`renderFragment`/`renderStandalone` helpers
+- **templates**: reorganized `web/templates/` by role instead of one flat list:
+  - `layouts/` (shared chrome: `base.html`, `topbar.html` extracted from `base.html`, `navbar.html`)
+  - `pages/`
+  - `fragments/` (htmx-loaded partials only)
+- **templates**: merged `admin.html` and `admin_section.html` into a single `pages/admin.html`
+  - the admin menu and every admin section now share one shell, switching on whether `FragmentURL` is set
+  - `adminSectionPage` renamed to `adminPage`
+  - `AdminSectionData` renamed to `AdminPageData`
 
 ### Features
 - **docker**: added docker-compose file with Caddy reverse proxy and Caddyfile. Renamed files to avoid conflict when pulling repo
