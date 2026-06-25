@@ -12,6 +12,11 @@ type tabsListFragmentData struct {
 	Tabs []models.Tab
 }
 
+type tabContentFragmentData struct {
+	Tab        models.Tab
+	HasPrinter bool
+}
+
 type pickerFragmentData struct {
 	ActiveCatId    int
 	ActiveSubCatId int
@@ -74,6 +79,25 @@ func (h *Handler) FragmentTabsList(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h.renderFragment(w, "tabs-list", tabsListFragmentData{Tabs: tabs})
+}
+
+func (h *Handler) FragmentTabContent(w http.ResponseWriter, r *http.Request) {
+	tabId, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "invalid tab id", http.StatusBadRequest)
+		return
+	}
+
+	tab, err := db.GetTab(h.db, tabId)
+	if err != nil {
+		http.Error(w, "tab not found", http.StatusBadRequest)
+		return
+	}
+
+	h.renderFragment(w, "tab-content", tabContentFragmentData{
+		Tab:        tab,
+		HasPrinter: h.printer != nil,
+	})
 }
 
 func (h *Handler) FragmentPicker(w http.ResponseWriter, r *http.Request) {

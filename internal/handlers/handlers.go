@@ -61,6 +61,7 @@ func (h *Handler) registerPageRoutes(mux *http.ServeMux) {
 
 	mux.HandleFunc("GET /fragments/picker", h.FragmentPicker)
 	mux.HandleFunc("GET /fragments/tabs", h.FragmentTabsList)
+	mux.HandleFunc("GET /fragments/tabs/{id}", h.FragmentTabContent)
 	mux.HandleFunc("GET /fragments/history/tabs/{id}/rounds", h.FragmentHistoryTabRounds)
 }
 
