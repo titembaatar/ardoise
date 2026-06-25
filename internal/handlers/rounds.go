@@ -43,6 +43,7 @@ func (h *Handler) CreateRound(w http.ResponseWriter, r *http.Request) {
 	}
 
 	slog.Info("round created", "tab_id", tabId, "round_id", round.Id, "round_num", round.RoundNum, "sub_total", round.SubTotal)
+	h.broadcastTabsChanged()
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
@@ -94,6 +95,8 @@ func (h *Handler) CreateRoundWithTab(w http.ResponseWriter, r *http.Request) {
 	}
 
 	slog.Info("tab created with round", "tab_id", tab.Id, "round_id", round.Id, "sub_total", round.SubTotal)
+	h.broadcastTabsChanged()
+
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(tab)
@@ -123,6 +126,7 @@ func (h *Handler) CancelRound(w http.ResponseWriter, r *http.Request) {
 	}
 
 	slog.Info("round cancelled", "round_id", roundId)
+	h.broadcastTabsChanged()
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -157,6 +161,7 @@ func (h *Handler) CloseRound(w http.ResponseWriter, r *http.Request) {
 	}
 
 	slog.Info("round closed", "round_id", roundId, "payment_method", paymentMethod)
+	h.broadcastTabsChanged()
 
 	if shouldPrint {
 		go h.printer.PrintRoundPaid(roundSnapshot, tabDisplayId, waiterName, paymentMethod)
@@ -191,6 +196,7 @@ func (h *Handler) UpdateRoundItem(w http.ResponseWriter, r *http.Request) {
 	}
 
 	slog.Info("round item updated", "round_id", roundId, "item_id", itemId, "quantity", qty)
+	h.broadcastTabsChanged()
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -214,5 +220,6 @@ func (h *Handler) DeleteRoundItem(w http.ResponseWriter, r *http.Request) {
 	}
 
 	slog.Info("round item deleted", "round_id", roundId, "item_id", itemId)
+	h.broadcastTabsChanged()
 	w.WriteHeader(http.StatusNoContent)
 }
