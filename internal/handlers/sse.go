@@ -3,6 +3,7 @@ package handlers
 import (
 	"fmt"
 	"net/http"
+	"strconv"
 	"sync"
 	"time"
 )
@@ -42,8 +43,8 @@ func (h *sseHub) broadcast(event string) {
 	}
 }
 
-func (h *Handler) broadcastTabsChanged() {
-	h.hub.broadcast("tabs-changed")
+func (h *Handler) broadcastTabChanged(tabId int) {
+	h.hub.broadcast(strconv.Itoa(tabId))
 }
 
 func (h *Handler) EventsTabsStream(w http.ResponseWriter, r *http.Request) {
@@ -69,11 +70,11 @@ func (h *Handler) EventsTabsStream(w http.ResponseWriter, r *http.Request) {
 		select {
 		case <-r.Context().Done():
 			return
-		case msg, ok := <-ch:
+		case event, ok := <-ch:
 			if !ok {
 				return
 			}
-			fmt.Fprintf(w, "data: %s\n\n", msg)
+			fmt.Fprintf(w, "data: %s\n\n", event)
 			flusher.Flush()
 		case <-heartbeat.C:
 			// keeps proxies from timing out an idle connection
