@@ -19,6 +19,7 @@
 
 ### Features
 - **docker**: added docker-compose file with Caddy reverse proxy and Caddyfile. Renamed files to avoid conflict when pulling repo
+- **live updates**: tabs list on `/` and a tab's own detail page now refresh automatically when changed from another device via a small in-process SSE hub
 
 ### Fixes
 - **picker**: addon names with an apostrophe/quotes no longer get corrupted client-side. A redundant explicit `| js` template pipe was double-escaping on top of html/template's own automatic contextual escaping
