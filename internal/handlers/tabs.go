@@ -57,7 +57,7 @@ func (h *Handler) CreateTab(w http.ResponseWriter, r *http.Request) {
 	}
 
 	slog.Info("tab created", "id", tab.Id, "display_id", tab.DisplayId, "name", tab.Name)
-	h.broadcastTabsChanged()
+	h.broadcastTabChanged(tab.Id)
 	http.Redirect(w, r, fmt.Sprintf("/tabs/%d/rounds/new", tab.Id), http.StatusSeeOther)
 }
 
@@ -81,7 +81,7 @@ func (h *Handler) UpdateTab(w http.ResponseWriter, r *http.Request) {
 	}
 
 	slog.Info("tab renamed", "tab_id", tabId, "name", name)
-	h.broadcastTabsChanged()
+	h.broadcastTabChanged(tabId)
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -114,7 +114,7 @@ func (h *Handler) CloseTab(w http.ResponseWriter, r *http.Request) {
 	}
 
 	slog.Info("tab closed", "tab_id", tabId, "payment_method", paymentMethod)
-	h.broadcastTabsChanged()
+	h.broadcastTabChanged(tabId)
 
 	if shouldPrint {
 		go h.printer.PrintTab(tabSnapshot, waiterName, paymentMethod)
@@ -137,7 +137,7 @@ func (h *Handler) DeleteTab(w http.ResponseWriter, r *http.Request) {
 	}
 
 	slog.Info("tab deleted", "id", tabId)
-	h.broadcastTabsChanged()
+	h.broadcastTabChanged(tabId)
 	http.Redirect(w, r, "/history", http.StatusSeeOther)
 }
 
