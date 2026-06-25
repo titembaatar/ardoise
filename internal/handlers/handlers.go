@@ -13,6 +13,7 @@ type Handler struct {
 	printer         *printer.Printer
 	barName         string
 	printerDefaults db.PrinterSettings
+	hub             *sseHub
 }
 
 func New(database *sql.DB, p *printer.Printer, barName string, printerDefaults db.PrinterSettings) *Handler {
@@ -21,6 +22,7 @@ func New(database *sql.DB, p *printer.Printer, barName string, printerDefaults d
 		printer:         p,
 		barName:         barName,
 		printerDefaults: printerDefaults,
+		hub:             newSSEHub(),
 	}
 }
 
@@ -36,6 +38,7 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	h.registerStatsRoutes(mux)
 	h.registerCSVRoutes(mux)
 	h.registerSettingsRoutes(mux)
+	h.registerEventRoutes(mux)
 }
 
 func (h *Handler) registerPageRoutes(mux *http.ServeMux) {
@@ -193,4 +196,8 @@ func (h *Handler) registerCSVRoutes(mux *http.ServeMux) {
 
 func (h *Handler) registerSettingsRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PATCH /api/settings/printer", h.requireAdmin(h.UpdatePrinterSettings))
+}
+
+func (h *Handler) registerEventRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("GET /events/tabs", h.requireLogin(h.EventsTabsStream))
 }
