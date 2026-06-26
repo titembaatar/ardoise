@@ -23,6 +23,9 @@
 
 ### Fixes
 - **picker**: addon names with an apostrophe/quotes no longer get corrupted client-side. A redundant explicit `| js` template pipe was double-escaping on top of html/template's own automatic contextual escaping
+- **csv**: export was missing addon groups linked at the subcategory level — `GetItemAddonGroups` only checks item-level links, so a group linked via `/api/subcategories/{id}/addon-groups/{id}/link` was invisible to export for every item in that subcategory; now also checks `GetSubCatAddonGroups` per item
+- **ui**: buttons no longer wrap their label text onto a second line (`text-wrap: nowrap`)
+- **docker**: removed the separate `ardoise_backup` volume — it was created with different ownership than `ardoise_data`, silently breaking scheduled backups; backups now live in a subdirectory of the already-correctly-owned data volume
 
 ## v1.6.0
 
