@@ -19,6 +19,7 @@
   border: 1px solid var(--_border);
   transition: opacity 0.15s;
   touch-action: manipulation;
+  text-wrap: nowrap;
 
   i {
     --_icon-size: var(--btn-icon-size, var(--text-base));
