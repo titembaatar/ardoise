@@ -38,10 +38,8 @@ services:
       ARDOISE_BACKUP_KEEP: "7"
     volumes:
       - ardoise_data:/data
-      - ardoise_backup:/data/backup
 
 volumes:
   ardoise_data:
-  ardoise_backup:
   caddy_data:
   caddy_config:
