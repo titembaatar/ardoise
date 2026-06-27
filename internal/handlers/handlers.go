@@ -49,6 +49,7 @@ func (h *Handler) registerPageRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /logout", h.PostLogout)
 
 	mux.HandleFunc("GET /", h.PageTabs)
+	mux.HandleFunc("GET /service_worker.js", h.ServiceWorker)
 
 	mux.HandleFunc("GET /account", h.requireLogin(h.PageAccount))
 	mux.HandleFunc("POST /account/pin", h.requireLogin(h.PostAccountPin))
