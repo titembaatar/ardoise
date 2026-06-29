@@ -40,9 +40,12 @@ CREATE TABLE IF NOT EXISTS rounds (
 	status TEXT NOT NULL DEFAULT 'active',
 	sub_total INTEGER NOT NULL DEFAULT 0,
 	payment_method TEXT NULL,
+	client_id TEXT NULL,
 	FOREIGN KEY (tab_id) REFERENCES tabs(id),
 	FOREIGN KEY (waiter_id) REFERENCES waiters(id)
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_rounds_client_id ON rounds(client_id) WHERE client_id IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS categories (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,

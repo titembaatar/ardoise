@@ -135,6 +135,11 @@ func runMigrations(db *sql.DB) error {
 			column: "locked_until",
 			sql:    "ALTER TABLE waiters ADD COLUMN locked_until DATETIME NULL",
 		},
+		{
+			table:  "rounds",
+			column: "client_id",
+			sql:    "ALTER TABLE rounds ADD COLUMN client_id TEXT NULL",
+		},
 	}
 
 	for _, m := range migrations {

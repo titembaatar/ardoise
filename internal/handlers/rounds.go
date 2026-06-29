@@ -20,6 +20,7 @@ func (h *Handler) CreateRound(w http.ResponseWriter, r *http.Request) {
 	var input struct {
 		WaiterId int             `json:"waiter_id"`
 		Items    []db.RoundInput `json:"items"`
+		ClientId string          `json:"client_id"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
 		http.Error(w, "invalid request body", http.StatusBadRequest)
@@ -35,21 +36,25 @@ func (h *Handler) CreateRound(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	round, err := db.CreateRound(h.db, tabId, input.WaiterId, input.Items)
+	round, isReplay, err := db.CreateRound(h.db, tabId, input.WaiterId, input.Items, input.ClientId)
 	if err != nil {
 		slog.Error("failed to create round", "tab_id", tabId, "waiter_id", input.WaiterId, "error", err)
 		http.Error(w, "failed to create round", http.StatusInternalServerError)
 		return
 	}
 
-	slog.Info("round created", "tab_id", tabId, "round_id", round.Id, "round_num", round.RoundNum, "sub_total", round.SubTotal)
-	h.broadcastTabChanged(tabId)
+	if isReplay {
+		slog.Info("round create replayed, returning original", "tab_id", tabId, "round_id", round.Id, "client_id", input.ClientId)
+	} else {
+		slog.Info("round created", "tab_id", tabId, "round_id", round.Id, "round_num", round.RoundNum, "sub_total", round.SubTotal)
+		h.broadcastTabChanged(tabId)
+	}
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(round)
 
-	if h.printer != nil {
+	if !isReplay && h.printer != nil {
 		tab, err := db.GetTab(h.db, tabId)
 		if err != nil {
 			slog.Error("print: failed to fetch tab", "tab_id", tabId, "error", err)
@@ -71,6 +76,7 @@ func (h *Handler) CreateRoundWithTab(w http.ResponseWriter, r *http.Request) {
 		TabName  string          `json:"tab_name"`
 		WaiterId int             `json:"waiter_id"`
 		Items    []db.RoundInput `json:"items"`
+		ClientId string          `json:"client_id"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
 		http.Error(w, "invalid request body", http.StatusBadRequest)
@@ -87,21 +93,25 @@ func (h *Handler) CreateRoundWithTab(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	tab, round, err := db.CreateTabWithRound(h.db, input.TabName, input.WaiterId, input.Items)
+	tab, round, isReplay, err := db.CreateTabWithRound(h.db, input.TabName, input.WaiterId, input.Items, input.ClientId)
 	if err != nil {
 		slog.Error("failed to create tab with round", "error", err)
 		http.Error(w, "failed to create tab with round", http.StatusInternalServerError)
 		return
 	}
 
-	slog.Info("tab created with round", "tab_id", tab.Id, "round_id", round.Id, "sub_total", round.SubTotal)
-	h.broadcastTabChanged(tab.Id)
+	if isReplay {
+		slog.Info("tab+round create replayed, returning original", "tab_id", tab.Id, "round_id", round.Id, "client_id", input.ClientId)
+	} else {
+		slog.Info("tab created with round", "tab_id", tab.Id, "round_id", round.Id, "sub_total", round.SubTotal)
+		h.broadcastTabChanged(tab.Id)
+	}
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
 	json.NewEncoder(w).Encode(tab)
 
-	if h.printer != nil {
+	if !isReplay && h.printer != nil {
 		waiter, err := db.GetWaiter(h.db, input.WaiterId)
 		if err != nil {
 			slog.Error("print: failed to fetch waiter", "error", err)
