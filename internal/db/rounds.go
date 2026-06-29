@@ -168,6 +168,7 @@ func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput, clientId 
 		}
 
 		lineTotal := effectivePrice * input.Quantity
+		addons := []models.RoundItemAddon{}
 		roundItems = append(roundItems, models.RoundItem{
 			ItemId:      input.ItemId,
 			ItemName:    itemName,
@@ -177,6 +178,7 @@ func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput, clientId 
 			Quantity:    input.Quantity,
 			LineTotal:   lineTotal,
 			Note:        input.Note,
+			Addons:      addons,
 		})
 		subTotal += lineTotal
 	}
@@ -361,6 +363,7 @@ func CreateTabWithRound(db *sql.DB, tabName string, waiterId int, inputs []Round
 		}
 
 		lineTotal := effectivePrice * input.Quantity
+		addons := []models.RoundItemAddon{}
 		roundItems = append(roundItems, models.RoundItem{
 			ItemId:      input.ItemId,
 			ItemName:    itemName,
@@ -370,6 +373,7 @@ func CreateTabWithRound(db *sql.DB, tabName string, waiterId int, inputs []Round
 			Quantity:    input.Quantity,
 			LineTotal:   lineTotal,
 			Note:        input.Note,
+			Addons:      addons,
 		})
 		subTotal += lineTotal
 	}
