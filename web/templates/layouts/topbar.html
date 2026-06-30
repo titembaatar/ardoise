@@ -10,19 +10,29 @@
             <i class="ph-bold ph-sign-out"></i>
         </button>
     </form>
+    {{else}}
+    <div></div>
     {{end}}
-    <div class="topbar__title" id="topbar-title">{{.Title}}</div>
-    {{if .ShowNav}}
-    <a href="#" id="connectivity-indicator" class="btn btn--icon hidden">
+
+    <div class="topbar__center" id="topbar-center">
+        {{if .ShowNav}}
         <i class="ph ph-lightning" id="connectivity-icon"></i>
-        <div class="pill hidden pill--tall" id="connectivity-pill">
+        {{end}}
+        <span class="topbar__title" id="topbar-title">{{.Title}}</span>
+        {{if .ShowNav}}
+        <button type="button" class="pill pill--tall hidden" id="connectivity-pill">
             <i class="ph"></i>
             <span></span>
-        </div>
-    </a>
+        </button>
+        {{end}}
+    </div>
+
+    {{if .ShowNav}}
     <a href="/account" class="topbar__end btn btn--icon btn--accent w-fit" title="Mon compte">
         <i class="ph-bold ph-user-circle"></i>
     </a>
+    {{else}}
+    <div></div>
     {{end}}
 </header>
 {{end}}

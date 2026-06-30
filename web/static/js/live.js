@@ -42,7 +42,7 @@ function isTabPageBusy() {
 }
 
 function initConnectivityIndicator() {
-  const indicator = document.getElementById('connectivity-indicator');
+  const indicator = document.getElementById('topbar-center');
   if (!indicator) return;
 
   const title       = document.getElementById('topbar-title');
@@ -110,9 +110,8 @@ function initConnectivityIndicator() {
     }
     if (failed > 0) pill.classList.add('pill--danger');
 
-    const showIndicator = !isOnline || pending > 0 || failed > 0;
-    indicator.classList.toggle('hidden', !showIndicator);
-    title.classList.toggle('hidden', showIndicator);
+    const showPill = !isOnline || pending > 0 || failed > 0;
+    title.classList.toggle('hidden', showPill);
   }
 
   async function flashSuccess(count) {
@@ -129,9 +128,6 @@ function initConnectivityIndicator() {
   window.connectivityIndicator = { flashSuccess };
 
   window.addEventListener('offline-queue-changed', render);
-  indicator.addEventListener('click', (e) => {
-    e.preventDefault();
-  });
 
   render();
 }
