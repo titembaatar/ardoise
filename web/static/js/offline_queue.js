@@ -37,7 +37,10 @@ async function enqueueAction(type, payload) {
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, 'readwrite');
     tx.objectStore(STORE_NAME).add(action);
-    tx.oncomplete = () => resolve(action);
+    tx.oncomplete = () => {
+      resolve(action);
+      window.dispatchEvent(new CustomEvent('offline-queue-changed'));
+    };
     tx.onerror = () => reject(tx.error);
   });
 }
@@ -77,7 +80,10 @@ async function updateActionStatus(id, status, failureReason = null) {
       store.put(action);
     };
 
-    tx.oncomplete = () => resolve();
+    tx.oncomplete = () => {
+      resolve();
+      window.dispatchEvent(new CustomEvent('offline-queue-changed'));
+    };
     tx.onerror = () => reject(tx.error);
   });
 }
@@ -87,7 +93,10 @@ async function removeAction(id) {
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, 'readwrite');
     tx.objectStore(STORE_NAME).delete(id);
-    tx.oncomplete = () => resolve();
+    tx.oncomplete = () => {
+      resolve();
+      window.dispatchEvent(new CustomEvent('offline-queue-changed'));
+    };
     tx.onerror = () => reject(tx.error);
   });
 }

@@ -11,8 +11,15 @@
         </button>
     </form>
     {{end}}
-    <div class="topbar__title">{{.Title}}</div>
+    <div class="topbar__title" id="topbar-title">{{.Title}}</div>
     {{if .ShowNav}}
+    <a href="#" id="connectivity-indicator" class="btn btn--icon hidden">
+        <i class="ph ph-lightning" id="connectivity-icon"></i>
+        <div class="pill hidden pill--tall" id="connectivity-pill">
+            <i class="ph"></i>
+            <span></span>
+        </div>
+    </a>
     <a href="/account" class="topbar__end btn btn--icon btn--accent w-fit" title="Mon compte">
         <i class="ph-bold ph-user-circle"></i>
     </a>
