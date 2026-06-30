@@ -15,6 +15,10 @@
       htmx.ajax('GET', `/fragments/tabs/${tabContent.dataset.tabId}`,
         { target: '#tab-content', swap: 'innerHTML' });
     }
+
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+      navigator.serviceWorker.controller.postMessage({ type: 'tabs-changed', tabId: e.data });
+    }
   };
 
   es.onerror = () => {};
