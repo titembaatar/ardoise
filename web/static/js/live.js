@@ -42,14 +42,13 @@ function isTabPageBusy() {
 }
 
 function initConnectivityIndicator() {
-  const indicator = document.getElementById('topbar-center');
-  if (!indicator) return;
+  const lightning = document.getElementById('connectivity-icon');
+  if (!lightning) return;
 
-  const title       = document.getElementById('topbar-title');
-  const lightning    = document.getElementById('connectivity-icon');
-  const pill         = document.getElementById('connectivity-pill');
-  const pillIcon      = pill.querySelector('i');
-  const pillText      = pill.querySelector('span');
+  const title    = document.getElementById('topbar-title');
+  const pill     = document.getElementById('connectivity-pill');
+  const pillIcon = pill.querySelector('i');
+  const pillText = pill.querySelector('span');
 
   const OFFLINE_DEBOUNCE_MS = 3000;
   let offlineTimer = null;
@@ -119,7 +118,6 @@ function initConnectivityIndicator() {
     pill.className = 'pill pill--tall pill--success';
     pillIcon.className = 'ph ph-thumbs-up';
     pillText.textContent = count;
-    indicator.classList.remove('hidden');
     title.classList.add('hidden');
 
     setTimeout(render, 3000);
@@ -128,6 +126,9 @@ function initConnectivityIndicator() {
   window.connectivityIndicator = { flashSuccess };
 
   window.addEventListener('offline-queue-changed', render);
+  document.getElementById('connectivity-pill').addEventListener('click', (e) => {
+    e.preventDefault();
+  });
 
   render();
 }
