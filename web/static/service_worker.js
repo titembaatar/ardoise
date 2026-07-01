@@ -26,8 +26,17 @@ const LIVE_DATA_PATTERNS = [
   /^\/fragments\/picker$/,
 ];
 
+const IGNORE_SEARCH_PATTERNS = [
+  /^\/rounds\/new$/,
+  /^\/tabs\/\d+\/rounds\/new$/,
+];
+
 function isLiveDataPath(pathname) {
   return LIVE_DATA_PATTERNS.some((re) => re.test(pathname));
+}
+
+function shouldIgnoreSearch(pathname) {
+  return IGNORE_SEARCH_PATTERNS.some((re) => re.test(pathname));
 }
 
 self.addEventListener('install', (event) => {
@@ -102,7 +111,8 @@ async function handleLiveData(request, pathname) {
     return response;
   } catch {
     const cache  = await caches.open(LIVE_CACHE);
-    const cached = await cache.match(request);
+    const ignoreSearch = shouldIgnoreSearch(pathname);
+    const cached = await cache.match(request, { ignoreSearch });
     if (cached) return cached;
     throw new Error('offline and no cached copy available');
   }
