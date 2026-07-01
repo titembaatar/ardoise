@@ -129,7 +129,7 @@ document.getElementById('basket-items').addEventListener('click', e => {
     case 'inc':
     case 'dec':
       setQty(entry.itemId, entry.variantId, entry.name, entry.price,
-             btn.dataset.action === 'inc' ? 1 : -1);
+        btn.dataset.action === 'inc' ? 1 : -1);
       break;
 
     case 'addon-inc':
@@ -193,9 +193,14 @@ async function submitRound() {
 
   const isNew = tabId === 0;
   const url   = isNew ? '/api/rounds' : `/api/tabs/${tabId}/rounds`;
-  const body  = JSON.stringify(isNew
-    ? { tab_name: tabName, waiter_id: waiterId, items }
-    : { waiter_id: waiterId, items });
+
+  const clientId = 'temp-' + crypto.randomUUID();
+
+  const payload = isNew
+    ? { tab_name: tabName, waiter_id: waiterId, items, client_id: clientId }
+    : { waiter_id: waiterId, items, client_id: clientId };
+
+  const body = JSON.stringify(payload);
 
   try {
     const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
@@ -207,8 +212,12 @@ async function submitRound() {
       btn.disabled = false; btn.textContent = 'Envoyer';
     }
   } catch {
-    alert('Erreur réseau.');
-    btn.disabled = false; btn.textContent = 'Envoyer';
+    await window.offlineQueue.enqueueAction(
+      isNew ? 'create_tab_round' : 'create_round',
+      { ...payload, tabId: isNew ? null : tabId }
+    );
+    sessionStorage.setItem('toast', 'Tournée mise en attente');
+    window.location.href = '/';
   }
 }
 
