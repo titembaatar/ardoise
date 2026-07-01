@@ -18,12 +18,10 @@ async function mergeOfflineTabs() {
 
   pending.forEach((action) => {
     const name      = action.payload.tab_name || 'Ardoise en attente';
-    const href      = `/tabs/${action.id}`;
     const isPending = action.status === 'pending' || action.status === 'syncing';
 
-    const card = document.createElement('a');
+    const card = document.createElement('div');
     card.className = 'card flex justify-between items-center';
-    card.href      = href;
     card.dataset.offlineTab = action.id;
 
     card.innerHTML = `
