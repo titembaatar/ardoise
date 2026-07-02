@@ -10,6 +10,7 @@ const SHELL_ASSETS = [
   '/static/js/tabs_merge.js',
   '/static/js/live.js',
   '/static/js/basket.js',
+  '/static/js/queue_sync.js',
   '/static/js/service_worker_register.js',
   '/static/icons/icon-192.png',
   '/static/icons/icon-512.png',
