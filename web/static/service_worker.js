@@ -27,7 +27,7 @@ const LIVE_DATA_PATTERNS = [
   /^\/fragments\/picker$/,
 ];
 
-const IGNORE_SEARCH_PATTERNS = [
+const STRIP_SEARCH_PATTERNS = [
   /^\/rounds\/new$/,
   /^\/tabs\/\d+\/rounds\/new$/,
 ];
@@ -36,8 +36,15 @@ function isLiveDataPath(pathname) {
   return LIVE_DATA_PATTERNS.some((re) => re.test(pathname));
 }
 
-function shouldIgnoreSearch(pathname) {
-  return IGNORE_SEARCH_PATTERNS.some((re) => re.test(pathname));
+function shouldStripSearch(pathname) {
+  return STRIP_SEARCH_PATTERNS.some((re) => re.test(pathname));
+}
+
+function cacheKeyFor(request, pathname) {
+  if (shouldStripSearch(pathname)) {
+    return new Request(new URL(request.url).origin + '/rounds/new');
+  }
+  return request;
 }
 
 self.addEventListener('install', (event) => {
@@ -80,8 +87,8 @@ self.addEventListener('message', (event) => {
     event.waitUntil(sweepActiveTabs());
   }
 
-  if (event.data.type === 'sweep-picker') {
-    event.waitUntil(sweepPickerFragments());
+  if (event.data.type === 'warm-cache') {
+    event.waitUntil(warmCache());
   }
 });
 
@@ -98,12 +105,14 @@ async function handleShellAsset(request) {
 }
 
 async function handleLiveData(request, pathname) {
+  const key = cacheKeyFor(request, pathname);
+
   try {
     const response = await fetch(request);
     if (response.ok) {
       const copy  = response.clone();
       const cache = await caches.open(LIVE_CACHE);
-      await cache.put(request, copy);
+      await cache.put(key, copy);
 
       if (pathname === '/' || pathname === '/fragments/tabs') {
         sweepActiveTabs();
@@ -112,8 +121,7 @@ async function handleLiveData(request, pathname) {
     return response;
   } catch {
     const cache  = await caches.open(LIVE_CACHE);
-    const ignoreSearch = shouldIgnoreSearch(pathname);
-    const cached = await cache.match(request, { ignoreSearch });
+    const cached = await cache.match(key);
     if (cached) return cached;
     throw new Error('offline and no cached copy available');
   }
@@ -157,23 +165,28 @@ async function sweepActiveTabs() {
   );
 }
 
-async function sweepPickerFragments() {
+async function warmCache() {
   const cache = await caches.open(LIVE_CACHE);
-  const keys = await cache.keys();
-  const roundPageKey = keys.find((req) =>
-    new URL(req.url).pathname.endsWith('/rounds/new')
-  );
-  if (!roundPageKey) return;
-  const roundPage = await cache.match(roundPageKey);
-  if (!roundPage) return;
-  const html    = await roundPage.text();
-  const catUrls = new Set();
-  for (const match of html.matchAll(/hx-get="(\/fragments\/picker\?cat_id=\d+[^\"]*)"/g)) {
-    catUrls.add(match[1]);
+  if (!(await cache.match('/rounds/new'))) {
+    try {
+      const res = await fetch('/rounds/new');
+      if (res.ok) await cache.put('/rounds/new', res.clone());
+    } catch {}
   }
 
+  let categoriesRes;
+  try {
+    categoriesRes = await fetch('/api/categories');
+  } catch {
+    return;
+  }
+  if (!categoriesRes.ok) return;
+
+  const categories = await categoriesRes.json();
+
   await Promise.all(
-    [...catUrls].map(async (catPath) => {
+    categories.map(async (cat) => {
+      const catPath = `/fragments/picker?cat_id=${cat.Id}`;
       try {
         const catResponse = await fetch(catPath);
         if (!catResponse.ok) return;

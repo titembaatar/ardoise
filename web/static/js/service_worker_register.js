@@ -3,12 +3,7 @@ if ('serviceWorker' in navigator) {
     console.error('Service worker registration failed:', err);
   });
 
-  if (window.location.pathname.endsWith('/rounds/new')) {
-    navigator.serviceWorker.ready.then((registration) => {
-      registration.active?.postMessage({
-        type: 'sweep-picker',
-        url: window.location.href,
-      });
-    });
-  }
+  navigator.serviceWorker.ready.then((registration) => {
+    registration.active?.postMessage({ type: 'warm-cache' });
+  });
 }
