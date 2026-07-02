@@ -176,9 +176,10 @@ function sheetTouchEnd(e) {
 
 async function submitRound() {
   const data     = document.getElementById('round-data');
-  const tabId    = parseInt(data.dataset.tabId);
-  const tabName  = data.dataset.tabName;
-  const waiterId = parseInt(data.dataset.waiterId);
+  const pathMatch = window.location.pathname.match(/^\/tabs\/(\d+)\/rounds\/new/);
+  const tabId    = pathMatch ? parseInt(pathMatch[1]) : 0;
+  const tabName  = new URLSearchParams(window.location.search).get('name') || '';
+  const waiterId = parseInt(data.dataset.waiterId) || parseInt(new URLSearchParams(window.location.search).get('waiter_id'));
 
   const items = [...basket.values()].map(v => ({
     item_id:    v.itemId,
@@ -191,15 +192,12 @@ async function submitRound() {
   const btn = document.getElementById('btn-send');
   btn.disabled = true; btn.textContent = '…';
 
-  const isNew = tabId === 0;
-  const url   = isNew ? '/api/rounds' : `/api/tabs/${tabId}/rounds`;
-
+  const isNew    = tabId === 0;
+  const url      = isNew ? '/api/rounds' : `/api/tabs/${tabId}/rounds`;
   const clientId = 'temp-' + crypto.randomUUID();
-
-  const payload = isNew
+  const payload  = isNew
     ? { tab_name: tabName, waiter_id: waiterId, items, client_id: clientId }
     : { waiter_id: waiterId, items, client_id: clientId };
-
   const body = JSON.stringify(payload);
 
   try {
