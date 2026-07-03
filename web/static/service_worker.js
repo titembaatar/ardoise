@@ -20,6 +20,7 @@ const SHELL_ASSETS = [
 const LIVE_DATA_PATTERNS = [
   /^\/$/,
   /^\/tabs\/\d+$/,
+  /^\/tabs\/temp-[0-9a-f-]+$/,
   /^\/rounds\/new$/,
   /^\/tabs\/\d+\/rounds\/new$/,
   /^\/fragments\/tabs$/,
@@ -27,22 +28,16 @@ const LIVE_DATA_PATTERNS = [
   /^\/fragments\/picker$/,
 ];
 
-const STRIP_SEARCH_PATTERNS = [
-  /^\/rounds\/new$/,
-  /^\/tabs\/\d+\/rounds\/new$/,
-];
-
 function isLiveDataPath(pathname) {
   return LIVE_DATA_PATTERNS.some((re) => re.test(pathname));
 }
 
-function shouldStripSearch(pathname) {
-  return STRIP_SEARCH_PATTERNS.some((re) => re.test(pathname));
-}
-
 function cacheKeyFor(request, pathname) {
-  if (shouldStripSearch(pathname)) {
-    return new Request(new URL(request.url).origin + '/rounds/new');
+  if (/^\/rounds\/new$/.test(pathname) || /^\/tabs\/\d+\/rounds\/new$/.test(pathname)) {
+    return '/rounds/new';
+  }
+  if (/^\/tabs\/temp-[0-9a-f-]+$/.test(pathname)) {
+    return '/tabs/temp-shell';
   }
   return request;
 }
@@ -106,6 +101,11 @@ async function handleShellAsset(request) {
 
 async function handleLiveData(request, pathname) {
   const key = cacheKeyFor(request, pathname);
+  if (/^\/tabs\/temp-[0-9a-f-]+$/.test(pathname)) {
+    const cache  = await caches.open(LIVE_CACHE);
+    const cached = await cache.match(key);
+    if (cached) return cached;
+  }
 
   try {
     const response = await fetch(request);
@@ -158,8 +158,11 @@ async function sweepActiveTabs() {
   await Promise.all(
     keys
     .filter((req) => {
-      const m = new URL(req.url).pathname.match(/^\/tabs\/(\d+)$/);
-      return m && !activeIds.has(m[1]);
+      const p = new URL(req.url).pathname;
+      const realTab = p.match(/^\/tabs\/(\d+)$/);
+      if (realTab) return !activeIds.has(realTab[1]);
+      if (/^\/tabs\/temp-[0-9a-f-]+$/.test(p)) return true;
+      return false;
     })
     .map((req) => cache.delete(req))
   );
@@ -171,6 +174,13 @@ async function warmCache() {
     try {
       const res = await fetch('/rounds/new');
       if (res.ok) await cache.put('/rounds/new', res.clone());
+    } catch {}
+  }
+
+  if (!(await cache.match('/tabs/temp-shell'))) {
+    try {
+      const res = await fetch('/tabs/temp-00000000-0000-0000-0000-000000000000');
+      if (res.ok) await cache.put('/tabs/temp-shell', res.clone());
     } catch {}
   }
 

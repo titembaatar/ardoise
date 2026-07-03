@@ -4,6 +4,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"ardoise/internal/db"
@@ -114,6 +115,14 @@ func (h *Handler) PageTabs(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) PageTab(w http.ResponseWriter, r *http.Request) {
 	idStr := r.PathValue("id")
+	if strings.HasPrefix(idStr, "temp-") {
+		base := h.base("Ardoise en attente")
+		base.BackURL = "/"
+		base.ShowNav = true
+		h.render(w, "pages/tab.html", TabData{Base: base})
+		return
+	}
+
 	tabId, err := strconv.Atoi(idStr)
 	if err != nil {
 		http.Error(w, "identifiant invalide", http.StatusBadRequest)
