@@ -183,6 +183,8 @@ async function submitRound() {
 
   const items = [...basket.values()].map(v => ({
     item_id:    v.itemId,
+    item_name:  v.name,
+    price:      v.price,
     variant_id: v.variantId,
     quantity:   v.qty,
     note:       (v.note || '').trim() || null,
