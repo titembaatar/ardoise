@@ -23,9 +23,9 @@
             hx-encoding="multipart/form-data"
             hx-on::after-request="if(event.detail.successful){
             const d=JSON.parse(event.detail.xhr.responseText);
-            showToast(`${d.imported} importé(s), ${d.skipped} ignoré(s)${d.warned > 0 ? ', ' + d.warned + ' avertissement(s)' : ''}`);
+            showToast(`${d.imported} importé(s), ${d.skipped} ignoré(s)${d.warned > 0 ? ', ' + d.warned + ' avertissement(s)' : ''}`, 'success');
             } else {
-            showToast('Erreur lors de l\'import.');
+            showToast('Erreur lors de l\'import.', 'danger');
             }">
             <input type="file" name="file" accept=".csv" class="input flex content-center" required>
             <button type="submit" class="btn btn--primary">

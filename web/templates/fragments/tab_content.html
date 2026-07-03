@@ -138,7 +138,7 @@
     <button class="btn btn--lg w-full"
         hx-post="/api/tabs/{{.Tab.Id}}/print/detail"
         hx-swap="none"
-        hx-on::after-request="showToast('Impression envoyée')">
+        hx-on::after-request="showToast('Impression envoyée', 'success')">
         <i class="ph ph-printer"></i> Détail
     </button>
 </div>

@@ -6,9 +6,9 @@
             hx-patch="/api/settings/printer"
             hx-swap="none"
             hx-on::after-request="if(event.detail.successful){
-            showToast('Paramètres enregistrés');
+            showToast('Paramètres enregistrés', 'success');
             } else {
-            showToast('Erreur lors de l\'enregistrement');
+            showToast('Erreur lors de l\'enregistrement', 'danger');
             }">
 
             <label class="flex flex-col gap-1">

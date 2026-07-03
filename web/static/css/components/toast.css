@@ -1,11 +1,17 @@
 .toast {
+  --_toast-bg-clr: var(--toast-bg, var(--clr-accent));
+  --_toast-text-clr: var(--toast-text, var(--clr-bg));
+
   position: fixed;
   bottom: calc(var(--nav-h) + var(--space-6));
   left: 50%;
   transform: translateX(-50%);
   z-index: 500;
-  background: var(--clr-success);
-  color: var(--clr-text);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--_toast-bg-clr);
+  color: var(--_toast-text-clr);
   padding: var(--space-3) var(--space-5);
   border-radius: var(--round);
   font-size: var(--text-base);
@@ -19,4 +25,24 @@
 .toast.hidden {
   opacity: 0;
   pointer-events: none;
+}
+
+.toast--success {
+  --toast-bg: var(--clr-success);
+  --toast-text: var(--clr-text);
+}
+
+.toast--info {
+  --toast-bg: var(--clr-info);
+  --toast-text: var(--clr-text);
+}
+
+.toast--warn {
+  --toast-bg: var(--clr-warning);
+  --toast-text: var(--clr-bg);
+}
+
+.toast--danger {
+  --toast-bg: var(--clr-danger);
+  --toast-text: var(--clr-text);
 }

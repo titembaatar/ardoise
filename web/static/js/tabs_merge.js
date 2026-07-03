@@ -186,7 +186,7 @@ async function mergeOfflineRounds() {
       ${roundCardHtml(action)}
     </div>
     <a class="btn fab" href="javascript:void(0)"
-       onclick="showToast('En attente de synchronisation')">
+       onclick="showToast('En attente de synchronisation', 'warn')">
       <i class="ph ph-plus"></i> Tournée
     </a>
   `;

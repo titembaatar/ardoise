@@ -206,6 +206,7 @@ async function submitRound() {
     const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
     if (res.ok) {
       sessionStorage.setItem('toast', 'Tournée envoyée');
+      sessionStorage.setItem('toast-type', 'success');
       window.location.href = '/';
     } else {
       alert("Erreur lors de l'envoi. Réessayez.");
@@ -217,6 +218,7 @@ async function submitRound() {
       { ...payload, tabId: isNew ? null : tabId }
     );
     sessionStorage.setItem('toast', 'Tournée mise en attente');
+    sessionStorage.setItem('toast-type', 'info');
     window.location.href = '/';
   }
 }

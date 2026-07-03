@@ -21,7 +21,7 @@
         <input type="checkbox" {{if .CurrentWaiter.SortAlpha}}checked{{end}}
         hx-post="/account/sort-alpha"
         hx-swap="none"
-        hx-on::after-request="if(!event.detail.successful){ this.checked = !this.checked; showToast('Erreur'); }">
+        hx-on::after-request="if(!event.detail.successful){ this.checked = !this.checked; showToast('Erreur', 'danger'); }">
         <span class="switch__track"></span>
     </span>
 </label>
