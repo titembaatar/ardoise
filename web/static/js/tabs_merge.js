@@ -167,6 +167,10 @@ async function mergeOfflineRounds() {
     <div class="card round-card flex flex-col overflow-hidden mb-4">
       ${roundCardHtml(action)}
     </div>
+    <a class="btn fab" href="javascript:void(0)"
+       onclick="showToast('En attente de synchronisation')">
+      <i class="ph ph-plus"></i> Tournée
+    </a>
   `;
   tabContent.prepend(detail);
 }
