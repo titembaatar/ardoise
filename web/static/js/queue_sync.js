@@ -24,8 +24,12 @@ async function syncQueue() {
 
         if (res.ok) {
           const data = await res.json();
-          await window.offlineQueue.removeAction(action.id);
           successCount++;
+          if (successCount === 1 && window.connectivityIndicator) {
+            window.connectivityIndicator.flashSuccess(pending.length);
+          }
+
+          await window.offlineQueue.removeAction(action.id);
           await onSyncSuccess(action, data);
         } else {
           const reason = `Erreur serveur ${res.status}`;
@@ -37,9 +41,6 @@ async function syncQueue() {
       }
     }
 
-    if (successCount > 0 && window.connectivityIndicator) {
-      window.connectivityIndicator.flashSuccess(successCount);
-    }
   } finally {
     isSyncing = false;
   }

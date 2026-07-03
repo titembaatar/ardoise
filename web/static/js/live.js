@@ -60,7 +60,7 @@ function initConnectivityIndicator() {
       offlineTimer = null;
     }
     isOnline = true;
-    render();
+    setTimeout(render, 3500);
   }
 
   function setOfflineDebounced() {
@@ -89,7 +89,10 @@ function initConnectivityIndicator() {
     return { pending, failed };
   }
 
+  let isFlashing = false;
+
   async function render() {
+    if (isFlashing) return;
     const { pending, failed } = await getCounts();
 
     lightning.className = 'ph ' + (isOnline ? 'ph-lightning text-success' : 'ph-lightning-slash text-danger');
@@ -114,18 +117,22 @@ function initConnectivityIndicator() {
   }
 
   async function flashSuccess(count) {
+    isFlashing = true;
     pill.classList.remove('hidden');
     pill.className = 'pill pill--tall pill--success';
     pillIcon.className = 'ph ph-thumbs-up';
     pillText.textContent = count;
     title.classList.add('hidden');
 
-    setTimeout(render, 3000);
+    setTimeout(() => {
+      isFlashing = false;
+      render();
+    }, 3000);
   }
 
   window.connectivityIndicator = { flashSuccess };
 
-  window.addEventListener('offline-queue-changed', render);
+  window.addEventListener('offline-queue-changed', () => { if (!isFlashing) render(); });
   document.getElementById('connectivity-pill').addEventListener('click', (e) => {
     e.preventDefault();
   });
