@@ -100,6 +100,14 @@ async function mergeOfflineTabs() {
       pill.textContent = isPending ? 'En attente' : 'Echec';
       meta.replaceWith(pill);
     }
+
+    const totalEl = tabCard.querySelector('.card__total');
+    if (totalEl) {
+      const pendingAmount = roundTotal(action.payload.items);
+      const currentText  = totalEl.textContent.replace(/^~\s*/, '').trim();
+      const currentCents = Math.round(parseFloat(currentText) * 100) || 0;
+      totalEl.textContent = '~ ' + formatCents(currentCents + pendingAmount);
+    }
   });
 }
 
@@ -132,6 +140,16 @@ async function mergeOfflineRounds() {
       if (closeBtn) tabContent.insertBefore(card, closeBtn);
       else tabContent.appendChild(card);
     });
+
+    if (pendingRounds.length > 0) {
+      const pendingTotal = pendingRounds.reduce((s, a) => s + roundTotal(a.payload.items), 0);
+      const headerTotal  = tabContent.querySelector('#tab-header .card__total');
+      if (headerTotal) {
+        const currentText  = headerTotal.textContent.replace(/^~\s*/, '').trim();
+        const currentCents = Math.round(parseFloat(currentText) * 100) || 0;
+        headerTotal.textContent = '~ ' + formatCents(currentCents + pendingTotal);
+      }
+    }
   }
 
   const currentPath = window.location.pathname;
