@@ -20,6 +20,7 @@
 - **ui**: buttons no longer wrap their label text onto a second line (`text-wrap: nowrap`)
 - **docker**: removed the separate `ardoise_backup` volume. It was created with different ownership than `ardoise_data`, silently breaking scheduled backups
 - **pwa**: manifest path corrected (`/static/manifest.json`); PWA now installable on Android/Chrome
+- **printer**: remove item name truncation in round receipts
 
 ### Refactor
 - **api**: removed `/api/admin` prefix; admin-only mutations now gated by `requireAdmin` middleware regardless of path

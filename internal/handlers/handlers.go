@@ -104,8 +104,8 @@ func (h *Handler) registerTabRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("PATCH /api/tabs/{id}/rounds/{round_id}/items/{item_id}", h.requireAdmin(h.UpdateRoundItem))
 	mux.HandleFunc("DELETE /api/tabs/{id}/rounds/{round_id}/items/{item_id}", h.requireAdmin(h.DeleteRoundItem))
 
-	mux.HandleFunc("POST /api/tabs/{id}/print", h.PrintTab)
-	mux.HandleFunc("POST /api/tabs/{id}/print/detail", h.PrintDetailTab)
+	mux.HandleFunc("POST /api/tabs/{id}/print", h.PrintTabPaid)
+	mux.HandleFunc("POST /api/tabs/{id}/print/detail", h.PrintTabDetails)
 }
 
 func (h *Handler) registerWaiterRoutes(mux *http.ServeMux) {

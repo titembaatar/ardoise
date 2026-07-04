@@ -117,7 +117,7 @@ func (h *Handler) CloseTab(w http.ResponseWriter, r *http.Request) {
 	h.broadcastTabChanged(tabId)
 
 	if shouldPrint {
-		go h.printer.PrintTab(tabSnapshot, waiterName, paymentMethod)
+		go h.printer.PrintTabPaid(tabSnapshot, waiterName, paymentMethod)
 	}
 
 	w.WriteHeader(http.StatusNoContent)
@@ -141,7 +141,7 @@ func (h *Handler) DeleteTab(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/history", http.StatusSeeOther)
 }
 
-func (h *Handler) PrintTab(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) PrintTabPaid(w http.ResponseWriter, r *http.Request) {
 	tabId, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
 		http.Error(w, "invalid tab id", http.StatusBadRequest)
@@ -169,17 +169,17 @@ func (h *Handler) PrintTab(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.printer.PrintTab(tab, waiter.Name, paymentMethod); err != nil {
-		slog.Error("failed to print tab", "tab_id", tabId, "error", err)
-		http.Error(w, "failed to print tab", http.StatusInternalServerError)
+	if err := h.printer.PrintTabPaid(tab, waiter.Name, paymentMethod); err != nil {
+		slog.Error("failed to print tab paid receipt", "tab_id", tabId, "error", err)
+		http.Error(w, "failed to print tab paid receipt", http.StatusInternalServerError)
 		return
 	}
 
-	slog.Info("tab printed", "tab_id", tabId)
+	slog.Info("tab paid receipt printed", "tab_id", tabId)
 	w.WriteHeader(http.StatusNoContent)
 }
 
-func (h *Handler) PrintDetailTab(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) PrintTabDetails(w http.ResponseWriter, r *http.Request) {
 	tabId, err := strconv.Atoi(r.PathValue("id"))
 	if err != nil {
 		http.Error(w, "invalid tab id", http.StatusBadRequest)
@@ -205,12 +205,12 @@ func (h *Handler) PrintDetailTab(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.printer.PrintDetailTab(tab, waiter.Name); err != nil {
-		slog.Error("failed to print detail tab", "tab_id", tabId, "error", err)
-		http.Error(w, "failed to print detail tab", http.StatusInternalServerError)
+	if err := h.printer.PrintTabDetails(tab, waiter.Name); err != nil {
+		slog.Error("failed to print tab details receipt", "tab_id", tabId, "error", err)
+		http.Error(w, "failed to print tab details receipt", http.StatusInternalServerError)
 		return
 	}
 
-	slog.Info("detail tab printed", "tab_id", tabId)
+	slog.Info("tab details receipt printed", "tab_id", tabId)
 	w.WriteHeader(http.StatusNoContent)
 }

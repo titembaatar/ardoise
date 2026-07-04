@@ -314,7 +314,7 @@ func (p *Printer) PrintRoundPaid(round models.Round, tabDisplayId string, waiter
 	return err
 }
 
-func (p *Printer) PrintTab(tab models.Tab, waiterName string, paymentMethod string) error {
+func (p *Printer) PrintTabPaid(tab models.Tab, waiterName string, paymentMethod string) error {
 	cfg := p.cfg.Load()
 	conn, err := net.DialTimeout("tcp", cfg.address, 5*time.Second)
 	if err != nil {
@@ -351,8 +351,8 @@ func (p *Printer) PrintTab(tab models.Tab, waiterName string, paymentMethod stri
 	total := fmt.Sprintf("%d.%02d", grandTotal/100, grandTotal%100)
 	b.print(itemLine("TOTAL", total, cfg.width))
 	b.write(cmdBoldOff)
-	p.printSeparator(b, cfg.width)
 
+	p.printSeparator(b, cfg.width)
 	p.printPaymentMethod(b, paymentMethod)
 
 	p.cutPrint(b)
@@ -361,7 +361,7 @@ func (p *Printer) PrintTab(tab models.Tab, waiterName string, paymentMethod stri
 	return err
 }
 
-func (p *Printer) PrintDetailTab(tab models.Tab, waiterName string) error {
+func (p *Printer) PrintTabDetails(tab models.Tab, waiterName string) error {
 	cfg := p.cfg.Load()
 	conn, err := net.DialTimeout("tcp", cfg.address, 5*time.Second)
 	if err != nil {
