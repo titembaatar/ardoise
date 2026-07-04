@@ -168,7 +168,6 @@ async function renderQueueList(list) {
         </div>
         File vide
       </div>`;
-    modal.showModal();
     return;
   }
 
