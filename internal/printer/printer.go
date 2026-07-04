@@ -361,6 +361,50 @@ func (p *Printer) PrintTabPaid(tab models.Tab, waiterName string, paymentMethod 
 	return err
 }
 
+func (p *Printer) PrintTabCustomer(tab models.Tab, waiterName string) error {
+	cfg := p.cfg.Load()
+	conn, err := net.DialTimeout("tcp", cfg.address, 5*time.Second)
+	if err != nil {
+		return fmt.Errorf("failed to connect to printer: %w", err)
+	}
+	defer conn.Close()
+
+	b := &printBuf{}
+	p.initPrint(b)
+	b.write(cmdFeed)
+
+	b.write(cmdAlignCenter)
+	b.write(cmdBoldOn)
+	p.printHeader(b)
+	b.print(toCP850(tab.DisplayId))
+	b.write(cmdBoldOff)
+	b.write(cmdAlignLeft)
+	b.write(cmdFeed)
+	b.printf("Serveur : %s", toCP850(waiterName))
+	p.printSeparator(b, cfg.width)
+
+	items := concatenateTabItems(tab)
+	var grandTotal int
+	for _, item := range items {
+		lineTotal := item.quantity * item.price
+		grandTotal += lineTotal
+		label := fmt.Sprintf("%dx %s", item.quantity, toCP850(item.label))
+		price := fmt.Sprintf("%d.%02d", lineTotal/100, lineTotal%100)
+		b.print(itemLine(label, price, cfg.width))
+	}
+
+	p.printSeparator(b, cfg.width)
+	b.write(cmdBoldOn)
+	total := fmt.Sprintf("%d.%02d", grandTotal/100, grandTotal%100)
+	b.print(itemLine("TOTAL", total, cfg.width))
+	b.write(cmdBoldOff)
+
+	p.cutPrint(b)
+
+	_, err = conn.Write(b.buf)
+	return err
+}
+
 func (p *Printer) PrintTabDetails(tab models.Tab, waiterName string) error {
 	cfg := p.cfg.Load()
 	conn, err := net.DialTimeout("tcp", cfg.address, 5*time.Second)

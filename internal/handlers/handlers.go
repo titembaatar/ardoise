@@ -106,6 +106,7 @@ func (h *Handler) registerTabRoutes(mux *http.ServeMux) {
 
 	mux.HandleFunc("POST /api/tabs/{id}/print", h.PrintTabPaid)
 	mux.HandleFunc("POST /api/tabs/{id}/print/detail", h.PrintTabDetails)
+	mux.HandleFunc("POST /api/tabs/{id}/print/customer", h.PrintTabCustomer)
 }
 
 func (h *Handler) registerWaiterRoutes(mux *http.ServeMux) {

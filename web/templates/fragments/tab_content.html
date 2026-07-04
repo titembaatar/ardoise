@@ -134,12 +134,18 @@
 
 {{if eq .Tab.Status "active"}}
 {{if .HasPrinter}}
-<div class="mb-4">
-    <button class="btn btn--lg w-full"
+<div class="flex gap-2 mb-4">
+    <button class="btn btn--lg flex-1"
         hx-post="/api/tabs/{{.Tab.Id}}/print/detail"
         hx-swap="none"
         hx-on::after-request="showToast('Impression envoyée', 'success')">
         <i class="ph ph-printer"></i> Détail
+    </button>
+    <button class="btn btn--lg flex-1"
+        hx-post="/api/tabs/{{.Tab.Id}}/print/customer"
+        hx-swap="none"
+        hx-on::after-request="showToast('Impression envoyée', 'success')">
+        <i class="ph ph-receipt"></i> Client
     </button>
 </div>
 {{end}}

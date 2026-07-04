@@ -13,6 +13,7 @@
 - **offline**: temp tab detail page accessible offline, rendered client-side from the queue
 - **offline**: queue modal (tap the pill). View pending and failed actions, retry or discard failed ones
 - **ui**: typed toasts with icons. `success`, `info`, `warn`, `danger` variants
+- **printer**: add PrintTabCustomer. Items + total receipt without payment method
 
 ### Fixes
 - **picker**: addon names with an apostrophe/quotes no longer get corrupted client-side. A redundant explicit `| js` template pipe was double-escaping on top of html/template's own automatic contextual escaping
