@@ -23,6 +23,7 @@
 - **pwa**: manifest path corrected (`/static/manifest.json`); PWA now installable on Android/Chrome
 - **printer**: remove item name truncation in round receipts
 - **pwa**: add standard mobile-web-app-capable meta tag alongside the Apple-specific one
+- **db**: move client_id column and unique index from schema.sql to migrations. Fixes startup crash on existing databases
 
 ### Refactor
 - **api**: removed `/api/admin` prefix; admin-only mutations now gated by `requireAdmin` middleware regardless of path

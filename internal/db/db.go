@@ -156,6 +156,15 @@ func runMigrations(db *sql.DB) error {
 			slog.Info("migration applied", "table", m.table, "column", m.column)
 		}
 	}
+
+	if _, err := db.Exec(`
+		CREATE UNIQUE INDEX IF NOT EXISTS idx_rounds_client_id
+		ON rounds(client_id)
+		WHERE client_id IS NOT NULL
+	`); err != nil {
+		return fmt.Errorf("failed to create idx_rounds_client_id: %w", err)
+	}
+
 	return nil
 }
 
