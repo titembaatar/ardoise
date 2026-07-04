@@ -83,7 +83,7 @@
 .empty {
   text-align: center;
   color: var(--clr-text-dim);
-  padding: 60px 0;
+  padding: var(--size-2xl) 0;
   font-size: var(--text-base);
 }
 

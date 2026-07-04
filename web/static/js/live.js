@@ -135,7 +135,82 @@ function initConnectivityIndicator() {
   window.addEventListener('offline-queue-changed', () => { if (!isFlashing) render(); });
   document.getElementById('connectivity-pill').addEventListener('click', (e) => {
     e.preventDefault();
+    openQueueModal();
   });
 
   render();
+}
+
+async function openQueueModal() {
+  const modal = document.getElementById('modal-queue');
+  const list  = document.getElementById('modal-queue-list');
+  if (!modal || !list) return;
+
+  await renderQueueList(list);
+  modal.showModal();
+
+  const refresh = () => { if (modal.open) renderQueueList(list); };
+  window.addEventListener('offline-queue-changed', refresh);
+  modal.addEventListener('close', () => {
+    window.removeEventListener('offline-queue-changed', refresh);
+  }, { once: true });
+}
+
+async function renderQueueList(list) {
+  const actions = await window.offlineQueue.getAllActions();
+  list.innerHTML = '';
+
+  if (!actions.length) {
+    list.innerHTML = `
+      <div class="empty">
+        <div class="empty__icon">
+          <i class="ph ph-scroll"></i>
+        </div>
+        File vide
+      </div>`;
+    modal.showModal();
+    return;
+  }
+
+  actions.forEach((action) => {
+    const isPending = action.status === 'pending' || action.status === 'syncing';
+    const isFailed  = action.status === 'failed';
+    const items     = action.payload.items || [];
+    const itemCount = items.reduce((s, i) => s + i.quantity, 0);
+    const tabName   = action.payload.tab_name || `Tournée (ardoise #${action.payload.tabId || '?'})`;
+    const label     = action.type === 'create_tab_round' ? `${tabName}` : `${tabName}`;
+
+    const el = document.createElement('div');
+    el.className = 'card flex flex-col gap-2';
+    el.dataset.queueItem = action.id;
+    el.innerHTML = `
+      <div class="flex items-center justify-between gap-2">
+        <span class="card__name truncate">${label}</span>
+        <span class="pill ${isPending ? 'pill--warning' : 'pill--danger'} shrink-0">
+          ${isPending ? 'En attente' : 'Échec'}
+        </span>
+      </div>
+      <div class="text-dim text-sm">${itemCount} article${itemCount !== 1 ? 's' : ''}</div>
+      ${isFailed ? `
+      <div class="text-sm text-danger">${action.failureReason || 'Erreur inconnue'}</div>
+      <div class="flex gap-2">
+        <button class="btn flex-1" onclick="retryQueueAction('${action.id}')">
+          <i class="ph ph-arrow-clockwise"></i> Réessayer
+        </button>
+        <button class="btn btn--danger flex-1" onclick="discardQueueAction('${action.id}')">
+          <i class="ph ph-trash"></i> Supprimer
+        </button>
+      </div>` : ''}
+    `;
+    list.appendChild(el);
+  });
+}
+
+async function retryQueueAction(id) {
+  await window.offlineQueue.updateActionStatus(id, 'pending');
+  document.dispatchEvent(new CustomEvent('ardoise:sse-open'));
+}
+
+async function discardQueueAction(id) {
+  await window.offlineQueue.removeAction(id);
 }
