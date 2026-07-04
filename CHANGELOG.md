@@ -2,6 +2,25 @@
 
 ## v1.7.0
 
+### Features
+- **docker**: added docker-compose file with Caddy reverse proxy and Caddyfile. Renamed files to avoid conflict when pulling repo
+- **live updates**: tabs list on `/` and a tab's own detail page now refresh automatically when changed from another device via a small in-process SSE hub
+- **offline**: PWA offline mode. Rounds and new tabs can be created during connectivity drops and sync automatically on reconnect
+- **offline**: IndexedDB-backed action queue with idempotent server-side replay
+- **offline**: service worker caches app shell, tabs list, tab details, round page, and all picker fragments. Live cache stays current via SSE-driven sweeps
+- **offline**: connectivity indicator in topbar. Icon, pending/failed counts, debounced offline detection via SSE state
+- **offline**: pending tabs and rounds shown inline in the tabs list and tab detail page with provisional `~` totals
+- **offline**: temp tab detail page accessible offline, rendered client-side from the queue
+- **offline**: queue modal (tap the pill). View pending and failed actions, retry or discard failed ones
+- **ui**: typed toasts with icons. `success`, `info`, `warn`, `danger` variants
+
+### Fixes
+- **picker**: addon names with an apostrophe/quotes no longer get corrupted client-side. A redundant explicit `| js` template pipe was double-escaping on top of html/template's own automatic contextual escaping
+- **csv**: export was missing addon groups linked at the subcategory level. `GetItemAddonGroups` only checks item-level links, so a group linked via `/api/subcategories/{id}/addon-groups/{id}/link` was invisible to export for every item in that subcategory. Now checks `GetSubCatAddonGroups` per item
+- **ui**: buttons no longer wrap their label text onto a second line (`text-wrap: nowrap`)
+- **docker**: removed the separate `ardoise_backup` volume. It was created with different ownership than `ardoise_data`, silently breaking scheduled backups
+- **pwa**: manifest path corrected (`/static/manifest.json`); PWA now installable on Android/Chrome
+
 ### Refactor
 - **api**: removed `/api/admin` prefix; admin-only mutations now gated by `requireAdmin` middleware regardless of path
 - **api**: subcategory routes nested under their parent category (`/api/categories/{id}/subcategories/{sub_cat_id}`), matching the existing create-route shape
@@ -16,16 +35,6 @@
   - `adminSectionPage` renamed to `adminPage`
   - `AdminSectionData` renamed to `AdminPageData`
 - **templates**: extracted `fragment/tabs_list.html` from `pages/tabs.html`
-
-### Features
-- **docker**: added docker-compose file with Caddy reverse proxy and Caddyfile. Renamed files to avoid conflict when pulling repo
-- **live updates**: tabs list on `/` and a tab's own detail page now refresh automatically when changed from another device via a small in-process SSE hub
-
-### Fixes
-- **picker**: addon names with an apostrophe/quotes no longer get corrupted client-side. A redundant explicit `| js` template pipe was double-escaping on top of html/template's own automatic contextual escaping
-- **csv**: export was missing addon groups linked at the subcategory level — `GetItemAddonGroups` only checks item-level links, so a group linked via `/api/subcategories/{id}/addon-groups/{id}/link` was invisible to export for every item in that subcategory; now also checks `GetSubCatAddonGroups` per item
-- **ui**: buttons no longer wrap their label text onto a second line (`text-wrap: nowrap`)
-- **docker**: removed the separate `ardoise_backup` volume — it was created with different ownership than `ardoise_data`, silently breaking scheduled backups; backups now live in a subdirectory of the already-correctly-owned data volume
 
 ## v1.6.0
 
