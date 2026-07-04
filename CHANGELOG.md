@@ -39,6 +39,7 @@
   - `AdminSectionData` renamed to `AdminPageData`
 - **templates**: extracted `fragment/tabs_list.html` from `pages/tabs.html`
 - **printer**: rename PrintTab -> PrintTabPaid, PrintDetailTab -> PrintTabDetails for clarity
+- **tabs**: remove waiter selector from new tab modal — waiter is already known from the active session; wrap Nom label correctly for accessibility
 
 ## v1.6.0
 

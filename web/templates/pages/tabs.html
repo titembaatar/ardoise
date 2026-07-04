@@ -14,17 +14,10 @@
     </div>
     <form method="GET" action="/rounds/new">
         <div class="field">
-            <label class="field__label">Nom</label>
-            <input class="input input--block" type="text" name="name" autocomplete="off" placeholder="optionnel" autofocus>
-        </div>
-        <div class="field">
-            <label class="field__label">Serveur</label>
-            <select class="input input--block" name="waiter_id" required>
-                <option value="">choisir</option>
-                {{range .Waiters}}
-                <option value="{{.Id}}" {{if eq .Id $.ActiveWaiterId}}selected{{end}}>{{.Name}}</option>
-                {{end}}
-            </select>
+            <label class="field__label">
+                Nom
+                <input class="input input--block" type="text" name="name" autocomplete="off" placeholder="optionnel" autofocus>
+            </label>
         </div>
         <div class="flex">
             <button type="submit" class="btn btn--primary btn--lg flex-1">Ouvrir l'ardoise</button>
