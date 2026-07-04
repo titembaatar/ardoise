@@ -175,24 +175,32 @@ async function renderQueueList(list) {
     const isPending = action.status === 'pending' || action.status === 'syncing';
     const isFailed  = action.status === 'failed';
     const items     = action.payload.items || [];
-    const itemCount = items.reduce((s, i) => s + i.quantity, 0);
     const tabName   = action.payload.tab_name || `Tournée (ardoise #${action.payload.tabId || '?'})`;
     const label     = action.type === 'create_tab_round' ? `${tabName}` : `${tabName}`;
 
+    const itemsHtml = items.map((item) => `
+      <div class="list__item">
+        <span class="list__label">${item.quantity}x</span>
+        <span class="list__name">${item.item_name || 'article #' + item.item_id}</span>
+      </div>
+    `).join('');
+
     const el = document.createElement('div');
-    el.className = 'card flex flex-col gap-2';
+    el.className = 'card round-card flex flex-col overflow-hidden';
     el.dataset.queueItem = action.id;
     el.innerHTML = `
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center justify-between gap-2 mb-2">
         <span class="card__name truncate">${label}</span>
         <span class="pill ${isPending ? 'pill--warning' : 'pill--danger'} shrink-0">
           ${isPending ? 'En attente' : 'Échec'}
         </span>
       </div>
-      <div class="text-dim text-sm">${itemCount} article${itemCount !== 1 ? 's' : ''}</div>
+      <div class="list list--slim">
+        ${itemsHtml}
+      </div>
       ${isFailed ? `
-      <div class="text-sm text-danger">${action.failureReason || 'Erreur inconnue'}</div>
-      <div class="flex gap-2">
+      <div class="text-sm text-danger bt-1 mt-2 pt-2">${action.failureReason || 'Erreur inconnue'}</div>
+      <div class="flex gap-2 mt-2">
         <button class="btn flex-1" onclick="retryQueueAction('${action.id}')">
           <i class="ph ph-arrow-clockwise"></i> Réessayer
         </button>
