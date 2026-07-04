@@ -35,6 +35,7 @@
   - `adminSectionPage` renamed to `adminPage`
   - `AdminSectionData` renamed to `AdminPageData`
 - **templates**: extracted `fragment/tabs_list.html` from `pages/tabs.html`
+- **printer**: rename PrintTab -> PrintTabPaid, PrintDetailTab -> PrintTabDetails for clarity
 
 ## v1.6.0
 

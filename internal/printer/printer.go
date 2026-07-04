@@ -242,7 +242,7 @@ func (p *Printer) PrintRound(round models.Round, tabName string, waiterName stri
 		if item.VariantName != "" {
 			name += " " + item.VariantName
 		}
-		name = truncate(name, w-4)
+
 		b.print(fmt.Sprintf("%dx %s", item.Quantity, toCP850(name)))
 
 		for _, addon := range item.Addons {
