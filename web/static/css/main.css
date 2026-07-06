@@ -23,6 +23,8 @@
   --clr-accent-dim:  color-mix(in srgb, var(--clr-accent), #000 20%);
   --clr-danger:      #c84a3a;
   --clr-danger-dim:  color-mix(in srgb, var(--clr-danger), #000 20%);
+  --clr-warning:     #c8943a;
+  --clr-warning-dim: color-mix(in srgb, var(--clr-warning), #000 20%);
   --clr-success:     #4a8a5a;
   --clr-success-dim: color-mix(in srgb, var(--clr-success), #000 20%);
   --clr-info:        #3b82f6;
@@ -108,4 +110,8 @@ button {
   font-family: var(--font-ui);
   border: none;
   background: none;
+}
+
+#connectivity-icon {
+  font-size: var(--text-md);
 }

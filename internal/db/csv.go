@@ -91,7 +91,9 @@ func ExportItems(db *sql.DB, w io.Writer) error {
 			return fmt.Errorf("failed to get addon groups for item %d: %w", item.Id, err)
 		}
 
+		seenAddonGroups := make(map[int]bool)
 		for _, ag := range ags {
+			seenAddonGroups[ag.Id] = true
 			if len(ag.Items) == 0 {
 				cw.Write(append(base, "", "", "", "", "", "", ag.Name))
 				wrote = true
@@ -100,6 +102,29 @@ func ExportItems(db *sql.DB, w io.Writer) error {
 			for _, agi := range ag.Items {
 				cw.Write(append(base, "", "", "", "", "", agi.Name, ag.Name))
 				wrote = true
+			}
+		}
+
+		if item.SubCatId != nil {
+			subAgs, err := GetSubCatAddonGroups(db, *item.SubCatId)
+			if err != nil {
+				return fmt.Errorf("failed to get subcategory addon groups for item %d: %w", item.Id, err)
+			}
+
+			for _, ag := range subAgs {
+				if seenAddonGroups[ag.Id] {
+					continue
+				}
+
+				if len(ag.Items) == 0 {
+					cw.Write(append(base, "", "", "", "", "", "", ag.Name))
+					wrote = true
+				}
+
+				for _, agi := range ag.Items {
+					cw.Write(append(base, "", "", "", "", "", agi.Name, ag.Name))
+					wrote = true
+				}
 			}
 		}
 

@@ -242,7 +242,7 @@ func (p *Printer) PrintRound(round models.Round, tabName string, waiterName stri
 		if item.VariantName != "" {
 			name += " " + item.VariantName
 		}
-		name = truncate(name, w-4)
+
 		b.print(fmt.Sprintf("%dx %s", item.Quantity, toCP850(name)))
 
 		for _, addon := range item.Addons {
@@ -314,7 +314,7 @@ func (p *Printer) PrintRoundPaid(round models.Round, tabDisplayId string, waiter
 	return err
 }
 
-func (p *Printer) PrintTab(tab models.Tab, waiterName string, paymentMethod string) error {
+func (p *Printer) PrintTabPaid(tab models.Tab, waiterName string, paymentMethod string) error {
 	cfg := p.cfg.Load()
 	conn, err := net.DialTimeout("tcp", cfg.address, 5*time.Second)
 	if err != nil {
@@ -351,8 +351,8 @@ func (p *Printer) PrintTab(tab models.Tab, waiterName string, paymentMethod stri
 	total := fmt.Sprintf("%d.%02d", grandTotal/100, grandTotal%100)
 	b.print(itemLine("TOTAL", total, cfg.width))
 	b.write(cmdBoldOff)
-	p.printSeparator(b, cfg.width)
 
+	p.printSeparator(b, cfg.width)
 	p.printPaymentMethod(b, paymentMethod)
 
 	p.cutPrint(b)
@@ -361,7 +361,51 @@ func (p *Printer) PrintTab(tab models.Tab, waiterName string, paymentMethod stri
 	return err
 }
 
-func (p *Printer) PrintDetailTab(tab models.Tab, waiterName string) error {
+func (p *Printer) PrintTabCustomer(tab models.Tab, waiterName string) error {
+	cfg := p.cfg.Load()
+	conn, err := net.DialTimeout("tcp", cfg.address, 5*time.Second)
+	if err != nil {
+		return fmt.Errorf("failed to connect to printer: %w", err)
+	}
+	defer conn.Close()
+
+	b := &printBuf{}
+	p.initPrint(b)
+	b.write(cmdFeed)
+
+	b.write(cmdAlignCenter)
+	b.write(cmdBoldOn)
+	p.printHeader(b)
+	b.print(toCP850(tab.DisplayId))
+	b.write(cmdBoldOff)
+	b.write(cmdAlignLeft)
+	b.write(cmdFeed)
+	b.printf("Serveur : %s", toCP850(waiterName))
+	p.printSeparator(b, cfg.width)
+
+	items := concatenateTabItems(tab)
+	var grandTotal int
+	for _, item := range items {
+		lineTotal := item.quantity * item.price
+		grandTotal += lineTotal
+		label := fmt.Sprintf("%dx %s", item.quantity, toCP850(item.label))
+		price := fmt.Sprintf("%d.%02d", lineTotal/100, lineTotal%100)
+		b.print(itemLine(label, price, cfg.width))
+	}
+
+	p.printSeparator(b, cfg.width)
+	b.write(cmdBoldOn)
+	total := fmt.Sprintf("%d.%02d", grandTotal/100, grandTotal%100)
+	b.print(itemLine("TOTAL", total, cfg.width))
+	b.write(cmdBoldOff)
+
+	p.cutPrint(b)
+
+	_, err = conn.Write(b.buf)
+	return err
+}
+
+func (p *Printer) PrintTabDetails(tab models.Tab, waiterName string) error {
 	cfg := p.cfg.Load()
 	conn, err := net.DialTimeout("tcp", cfg.address, 5*time.Second)
 	if err != nil {
@@ -447,17 +491,17 @@ func (p *Printer) PrintStats(stats models.PeriodStats, periodLabel string) error
 		b.print(itemLine(toCP850("  Espèces"), fmt.Sprintf("%d.%02d", stats.CashRevenue/100, stats.CashRevenue%100), cfg.width))
 	}
 	if stats.CardRevenue > 0 {
-		b.print(itemLine("  Carte", fmt.Sprintf("%d.%02d", stats.CardRevenue/100, stats.CardRevenue%100), cfg.width))
+		b.print(itemLine(toCP850("  Carte"), fmt.Sprintf("%d.%02d", stats.CardRevenue/100, stats.CardRevenue%100), cfg.width))
 	}
 	if stats.UnknownRevenue > 0 {
-		b.print(itemLine("  Non défini", fmt.Sprintf("%d.%02d", stats.UnknownRevenue/100, stats.UnknownRevenue%100), cfg.width))
+		b.print(itemLine(toCP850("  Non défini"), fmt.Sprintf("%d.%02d", stats.UnknownRevenue/100, stats.UnknownRevenue%100), cfg.width))
 	}
 	p.printSeparator(b, cfg.width)
 
 	if len(stats.TopByQty) > 0 {
-		b.print("TOP 3 QUANTITÉ")
+		b.print(toCP850("TOP 3 QUANTITÉ"))
 		for i, s := range stats.TopByQty {
-			label := fmt.Sprintf("%d. %s", i+1, truncate(s.Name, cfg.width-12))
+			label := fmt.Sprintf("%d. %s", i+1, toCP850(truncate(s.Name, cfg.width-12)))
 			b.print(itemLine(label, fmt.Sprintf("%dx", s.Quantity), cfg.width))
 		}
 
@@ -465,9 +509,9 @@ func (p *Printer) PrintStats(stats models.PeriodStats, periodLabel string) error
 	}
 
 	if len(stats.TopByRevenue) > 0 {
-		b.print("TOP 3 CA")
+		b.print(toCP850("TOP 3 CA"))
 		for i, s := range stats.TopByRevenue {
-			label := fmt.Sprintf("%d. %s", i+1, truncate(s.Name, cfg.width-12))
+			label := fmt.Sprintf("%d. %s", i+1, toCP850(truncate(s.Name, cfg.width-12)))
 			price := fmt.Sprintf("%d.%02d", s.Revenue/100, s.Revenue%100)
 			b.print(itemLine(label, price, cfg.width))
 		}
@@ -476,9 +520,9 @@ func (p *Printer) PrintStats(stats models.PeriodStats, periodLabel string) error
 	}
 
 	if len(stats.ByCategory) > 0 {
-		b.print("PAR CATEGORIÉ")
+		b.print(toCP850("PAR CATÉGORIE"))
 		for _, s := range stats.ByCategory {
-			label := truncate(s.Name, cfg.width-10)
+			label := toCP850(truncate(s.Name, cfg.width-10))
 			price := fmt.Sprintf("%d.%02d", s.Revenue/100, s.Revenue%100)
 			b.print(itemLine(label, price, cfg.width))
 		}
@@ -513,35 +557,35 @@ func (p *Printer) PrintDetailStats(stats models.PeriodStats, periodLabel string)
 	b.write(cmdAlignLeft)
 	p.printSeparator(b, cfg.width)
 
-	b.print("RESUMÉ")
+	b.print(toCP850("RÉSUMÉ"))
 	var avgPerTab int
 	if stats.TabCount > 0 {
 		avgPerTab = stats.TotalRevenue / stats.TabCount
 	}
-	b.print(itemLine("CA total", fmt.Sprintf("%d.%02d", stats.TotalRevenue/100, stats.TotalRevenue%100), cfg.width))
+	b.print(itemLine(toCP850("CA total"), fmt.Sprintf("%d.%02d", stats.TotalRevenue/100, stats.TotalRevenue%100), cfg.width))
 	if stats.CashRevenue > 0 {
 		b.print(itemLine(toCP850("  Espèces"), fmt.Sprintf("%d.%02d", stats.CashRevenue/100, stats.CashRevenue%100), cfg.width))
 	}
 	if stats.CardRevenue > 0 {
-		b.print(itemLine("  Carte", fmt.Sprintf("%d.%02d", stats.CardRevenue/100, stats.CardRevenue%100), cfg.width))
+		b.print(itemLine(toCP850("  Carte"), fmt.Sprintf("%d.%02d", stats.CardRevenue/100, stats.CardRevenue%100), cfg.width))
 	}
 	if stats.UnknownRevenue > 0 {
-		b.print(itemLine("  Non défini", fmt.Sprintf("%d.%02d", stats.UnknownRevenue/100, stats.UnknownRevenue%100), cfg.width))
+		b.print(itemLine(toCP850("  Non défini"), fmt.Sprintf("%d.%02d", stats.UnknownRevenue/100, stats.UnknownRevenue%100), cfg.width))
 	}
-	b.print(itemLine("Ardoises", fmt.Sprintf("%d", stats.TabCount), cfg.width))
-	b.print(itemLine("Articles vendus", fmt.Sprintf("%d", stats.ItemsSold), cfg.width))
-	b.print(itemLine("Moy/Ardoise", fmt.Sprintf("%d.%02d", avgPerTab/100, avgPerTab%100), cfg.width))
+	b.print(itemLine(toCP850("Ardoises"), fmt.Sprintf("%d", stats.TabCount), cfg.width))
+	b.print(itemLine(toCP850("Articles vendus"), fmt.Sprintf("%d", stats.ItemsSold), cfg.width))
+	b.print(itemLine(toCP850("Moy/Ardoise"), fmt.Sprintf("%d.%02d", avgPerTab/100, avgPerTab%100), cfg.width))
 	p.printSeparator(b, cfg.width)
 
 	if len(stats.ByCategory) > 0 {
-		b.print("PAR CATEGORIÉ")
+		b.print(toCP850("PAR CATÉGORIE"))
 		for _, s := range stats.ByCategory {
 			var pct int
 			if stats.TotalRevenue > 0 {
 				pct = s.Revenue * 100 / stats.TotalRevenue
 			}
 
-			label := fmt.Sprintf("%s (%d%%)", truncate(s.Name, cfg.width-18), pct)
+			label := fmt.Sprintf("%s (%d%%)", toCP850(truncate(s.Name, cfg.width-18)), pct)
 			price := fmt.Sprintf("%d.%02d", s.Revenue/100, s.Revenue%100)
 			b.print(itemLine(label, price, cfg.width))
 		}

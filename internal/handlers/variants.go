@@ -34,7 +34,7 @@ func (h *Handler) CreateVariant(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) UpdateVariant(w http.ResponseWriter, r *http.Request) {
-	variantId, err := strconv.Atoi(r.PathValue("vid"))
+	variantId, err := strconv.Atoi(r.PathValue("variant_id"))
 	if err != nil {
 		http.Error(w, "invalid variant id", http.StatusBadRequest)
 		return
@@ -58,7 +58,7 @@ func (h *Handler) UpdateVariant(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) DeleteVariant(w http.ResponseWriter, r *http.Request) {
-	variantId, err := strconv.Atoi(r.PathValue("vid"))
+	variantId, err := strconv.Atoi(r.PathValue("variant_id"))
 	if err != nil {
 		http.Error(w, "invalid variant id", http.StatusBadRequest)
 		return
@@ -81,7 +81,7 @@ func (h *Handler) SetVariantDefault(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	variantId, err := strconv.Atoi(r.PathValue("vid"))
+	variantId, err := strconv.Atoi(r.PathValue("variant_id"))
 	if err != nil {
 		http.Error(w, "invalid variant id", http.StatusBadRequest)
 		return

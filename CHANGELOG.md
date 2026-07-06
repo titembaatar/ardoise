@@ -1,5 +1,49 @@
 # Changelog
 
+## v1.7.0
+
+### Features
+- **docker**: added docker-compose file with Caddy reverse proxy and Caddyfile. Renamed files to avoid conflict when pulling repo
+- **live updates**: tabs list on `/` and a tab's own detail page now refresh automatically when changed from another device via a small in-process SSE hub
+- **offline**: PWA offline mode. Rounds and new tabs can be created during connectivity drops and sync automatically on reconnect
+- **offline**: IndexedDB-backed action queue with idempotent server-side replay
+- **offline**: service worker caches app shell, tabs list, tab details, round page, and all picker fragments. Live cache stays current via SSE-driven sweeps
+- **offline**: connectivity indicator in topbar. Icon, pending/failed counts, debounced offline detection via SSE state
+- **offline**: pending tabs and rounds shown inline in the tabs list and tab detail page with provisional `~` totals
+- **offline**: temp tab detail page accessible offline, rendered client-side from the queue
+- **offline**: queue modal (tap the pill). View pending and failed actions, retry or discard failed ones
+- **ui**: typed toasts with icons. `success`, `info`, `warn`, `danger` variants
+- **printer**: add PrintTabCustomer. Items + total receipt without payment method
+- **docker**: added timezone support to container
+
+### Fixes
+- **picker**: addon names with an apostrophe/quotes no longer get corrupted client-side. A redundant explicit `| js` template pipe was double-escaping on top of html/template's own automatic contextual escaping
+- **csv**: export was missing addon groups linked at the subcategory level. `GetItemAddonGroups` only checks item-level links, so a group linked via `/api/subcategories/{id}/addon-groups/{id}/link` was invisible to export for every item in that subcategory. Now checks `GetSubCatAddonGroups` per item
+- **ui**: buttons no longer wrap their label text onto a second line (`text-wrap: nowrap`)
+- **docker**: removed the separate `ardoise_backup` volume. It was created with different ownership than `ardoise_data`, silently breaking scheduled backups
+- **pwa**: manifest path corrected (`/static/manifest.json`); PWA now installable on Android/Chrome
+- **printer**: remove item name truncation in round receipts
+- **pwa**: add standard mobile-web-app-capable meta tag alongside the Apple-specific one
+- **db**: move client_id column and unique index from schema.sql to migrations. Fixes startup crash on existing databases
+- **printer**: apply toCP850 encoding in PrintStats and PrintDetailStats + typos
+
+### Refactor
+- **api**: removed `/api/admin` prefix; admin-only mutations now gated by `requireAdmin` middleware regardless of path
+- **api**: subcategory routes nested under their parent category (`/api/categories/{id}/subcategories/{sub_cat_id}`), matching the existing create-route shape
+- **templates**: replaced the single catch-all `templateData` struct with typed per-page structs; `render()` now buffers before writing so a failed template execution can't leak a partial response
+- **templates**: deduplicated repeated fragment-rendering boilerplate into shared `render`/`renderFragment`/`renderStandalone` helpers
+- **templates**: reorganized `web/templates/` by role instead of one flat list:
+  - `layouts/` (shared chrome: `base.html`, `topbar.html` extracted from `base.html`, `navbar.html`)
+  - `pages/`
+  - `fragments/` (htmx-loaded partials only)
+- **templates**: merged `admin.html` and `admin_section.html` into a single `pages/admin.html`
+  - the admin menu and every admin section now share one shell, switching on whether `FragmentURL` is set
+  - `adminSectionPage` renamed to `adminPage`
+  - `AdminSectionData` renamed to `AdminPageData`
+- **templates**: extracted `fragment/tabs_list.html` from `pages/tabs.html`
+- **printer**: rename PrintTab -> PrintTabPaid, PrintDetailTab -> PrintTabDetails for clarity
+- **tabs**: remove waiter selector from new tab modal — waiter is already known from the active session; wrap Nom label correctly for accessibility
+
 ## v1.6.0
 
 ### Features

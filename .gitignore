@@ -1,7 +1,14 @@
 ardoise.db*
 notes.md
 scripts
-articles.csv
 ROADMAP*
 TREE.md
 items.csv
+docker-compose.yml
+Caddyfile
+.env
+PLAN.md
+tmp
+.air.toml
+ardoise
+.hydration

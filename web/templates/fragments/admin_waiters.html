@@ -31,7 +31,7 @@
             </div>
             <div class="flex gap-2">
                 <button class="btn btn--icon"
-                    hx-post="/api/admin/waiters/{{.Id}}/reset-pin"
+                    hx-post="/api/waiters/{{.Id}}/reset-pin"
                     hx-confirm="Réinitialiser le code PIN de {{.Name}} ?"
                     hx-swap="none"
                     hx-on::after-request="if(event.detail.successful){
@@ -42,7 +42,7 @@
                     document.getElementById('pin-modal').showModal();
                     });
                     } else {
-                    showToast('Erreur lors de la réinitialisation');
+                    showToast('Erreur lors de la réinitialisation', 'danger');
                     }"
                     title="Réinitialiser le PIN">
                     <i class="ph ph-key"></i>
@@ -52,7 +52,7 @@
                     <i class="ph ph-pencil-simple"></i>
                 </button>
                 <button class="btn btn--icon btn--danger"
-                    hx-delete="/api/admin/waiters/{{.Id}}"
+                    hx-delete="/api/waiters/{{.Id}}"
                     hx-confirm="Supprimer {{.Name}} ?"
                     hx-swap="none"
                     hx-on::after-request="if(event.detail.successful){ htmx.ajax('GET', '/fragments/admin/waiters', {target:'#admin-content', swap:'innerHTML'}); }">
@@ -62,7 +62,7 @@
         </div>
         <div class="grid-4 mt-2">
             <button class="btn gap-1 flex-1 {{if .IsAdmin}}btn--primary{{end}}"
-                hx-post="/api/admin/waiters/{{.Id}}/toggle"
+                hx-post="/api/waiters/{{.Id}}/toggle"
                 hx-swap="none"
                 hx-on::after-request="if(event.detail.successful){ htmx.ajax('GET', '/fragments/admin/waiters', {target:'#admin-content', swap:'innerHTML'}); }"
                 title="Toggle admin">
@@ -70,7 +70,7 @@
                 <span class="text-xs uppercase">Admin</span>
             </button>
             <button class="btn gap-1 flex-1 {{if .SortAlpha}}btn--primary{{end}}"
-                hx-post="/api/admin/waiters/{{.Id}}/toggle-sort"
+                hx-post="/api/waiters/{{.Id}}/toggle-sort"
                 hx-swap="none"
                 hx-on::after-request="if(event.detail.successful){ htmx.ajax('GET', '/fragments/admin/waiters', {target:'#admin-content', swap:'innerHTML'}); }"
                 title="Tri alphabétique">
@@ -80,7 +80,7 @@
         </div>
         <div class="hidden mt-2" id="waiter-edit-{{.Id}}">
             <form class="flex gap-2"
-                hx-patch="/api/admin/waiters/{{.Id}}"
+                hx-patch="/api/waiters/{{.Id}}"
                 hx-swap="none"
                 hx-on::after-request="if(event.detail.successful){ toggleHidden(document.getElementById('waiter-view-{{.Id}}')); toggleHidden(document.getElementById('waiter-edit-{{.Id}}')); htmx.ajax('GET', '/fragments/admin/waiters', {target:'#admin-content', swap:'innerHTML'}); }">
                 <input type="text" name="name" value="{{.Name}}" class="input flex-1" required>
@@ -98,7 +98,7 @@
 </div>
 
 <dialog id="pin-modal">
-    <div class="dialog__title">Nouveau code PIN</div>
+    <div class="dialog__title mb-4">Nouveau code PIN</div>
     <p class="text-base mb-4">
     Code pour <strong id="pin-modal-name"></strong> :
     <span class="text-accent text-mono text-lg" id="pin-modal-code"></span>

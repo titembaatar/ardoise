@@ -1,13 +1,104 @@
 package handlers
 
 import (
-	"log/slog"
 	"net/http"
 	"strconv"
 
 	"ardoise/internal/db"
 	"ardoise/internal/models"
 )
+
+type tabsListFragmentData struct {
+	Tabs []models.Tab
+}
+
+type tabContentFragmentData struct {
+	Tab        models.Tab
+	HasPrinter bool
+}
+
+type pickerFragmentData struct {
+	ActiveCatId    int
+	ActiveSubCatId int
+	Categories     []models.Category
+	SubCategories  []models.SubCategory
+	Items          []models.Item
+}
+
+type waitersFragmentData struct {
+	Waiters []models.Waiter
+}
+
+type categoriesFragmentData struct {
+	Categories        []models.Category
+	SubCategories     []models.SubCategory
+	AddonGroups       []models.AddonGroup
+	SubCatAddonGroups map[int][]models.AddonGroup
+	ActiveCatId       int
+}
+
+type itemsFragmentData struct {
+	Items          []models.Item
+	Categories     []models.Category
+	SubCategories  []models.SubCategory
+	VariantGroups  []models.VariantGroup
+	AddonGroups    []models.AddonGroup
+	ActiveCatId    int
+	ActiveSubCatId int
+	SubCatBar      []models.SubCategory
+}
+
+type variantGroupsFragmentData struct {
+	VariantGroups        []models.VariantGroup
+	ActiveVariantGroupId int
+}
+
+type addonGroupsFragmentData struct {
+	AddonGroups        []models.AddonGroup
+	ActiveAddonGroupId int
+}
+
+type itemsFilterFragmentData struct {
+	Items          []models.Item
+	SubCatBar      []models.SubCategory
+	VariantGroups  []models.VariantGroup
+	AddonGroups    []models.AddonGroup
+	ActiveCatId    int
+	ActiveSubCatId int
+}
+
+type printerFragmentData struct {
+	PrinterSettings *db.PrinterSettings
+}
+
+func (h *Handler) FragmentTabsList(w http.ResponseWriter, r *http.Request) {
+	tabs, err := db.GetActiveTabs(h.db)
+	if err != nil {
+		http.Error(w, "failed to fetch tabs", http.StatusInternalServerError)
+		return
+	}
+
+	h.renderFragment(w, "tabs-list", tabsListFragmentData{Tabs: tabs})
+}
+
+func (h *Handler) FragmentTabContent(w http.ResponseWriter, r *http.Request) {
+	tabId, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, "invalid tab id", http.StatusBadRequest)
+		return
+	}
+
+	tab, err := db.GetTab(h.db, tabId)
+	if err != nil {
+		http.Error(w, "tab not found", http.StatusBadRequest)
+		return
+	}
+
+	h.renderFragment(w, "tab-content", tabContentFragmentData{
+		Tab:        tab,
+		HasPrinter: h.printer != nil,
+	})
+}
 
 func (h *Handler) FragmentPicker(w http.ResponseWriter, r *http.Request) {
 	catId, err := strconv.Atoi(r.URL.Query().Get("cat_id"))
@@ -47,42 +138,23 @@ func (h *Handler) FragmentPicker(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	t, err := baseTmpl.Clone()
-	if err != nil {
-		http.Error(w, "template error: "+err.Error(), http.StatusInternalServerError)
-		return
-	}
-
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := t.ExecuteTemplate(w, "picker-fragment", templateData{
+	h.renderFragment(w, "picker-fragment", pickerFragmentData{
 		ActiveCatId:    catId,
 		ActiveSubCatId: activeSubCatId,
 		Categories:     categories,
 		SubCategories:  subCategories,
 		Items:          items,
-	}); err != nil {
-		slog.Error("template error: ", "error", err)
-	}
+	})
 }
 
 func (h *Handler) FragmentAdminWaiters(w http.ResponseWriter, r *http.Request) {
 	waiters, err := db.GetWaiters(h.db)
 	if err != nil {
-		slog.Error("failed to fetch waiters", "error", err)
 		http.Error(w, "failed to fetch waiters", http.StatusInternalServerError)
 		return
 	}
 
-	t, err := baseTmpl.Clone()
-	if err != nil {
-		http.Error(w, "template error", http.StatusInternalServerError)
-		return
-	}
-
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := t.ExecuteTemplate(w, "admin-waiters", templateData{Waiters: waiters}); err != nil {
-		slog.Error("template error", "template", "admin-waiters", "error", err)
-	}
+	h.renderFragment(w, "admin-waiters", waitersFragmentData{Waiters: waiters})
 }
 
 func (h *Handler) FragmentAdminCategories(w http.ResponseWriter, r *http.Request) {
@@ -90,14 +162,12 @@ func (h *Handler) FragmentAdminCategories(w http.ResponseWriter, r *http.Request
 
 	categories, err := db.GetCategories(h.db)
 	if err != nil {
-		slog.Error("failed to fetch categories", "error", err)
 		http.Error(w, "failed to fetch categories", http.StatusInternalServerError)
 		return
 	}
 
 	subCategories, err := db.GetAllSubCategories(h.db)
 	if err != nil {
-		slog.Error("failed to fetch subcategories", "error", err)
 		http.Error(w, "failed to fetch subcategories", http.StatusInternalServerError)
 		return
 	}
@@ -110,33 +180,22 @@ func (h *Handler) FragmentAdminCategories(w http.ResponseWriter, r *http.Request
 
 	addonGroups, err := db.GetAddonGroups(h.db)
 	if err != nil {
-		slog.Error("failed to fetch addon groups", "error", err)
 		http.Error(w, "failed to fetch addon groups", http.StatusInternalServerError)
 		return
 	}
 
-	t, err := baseTmpl.Clone()
-	if err != nil {
-		http.Error(w, "template error", http.StatusInternalServerError)
-		return
-	}
-
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := t.ExecuteTemplate(w, "admin-categories", templateData{
+	h.renderFragment(w, "admin-categories", categoriesFragmentData{
 		Categories:        categories,
 		SubCategories:     subCategories,
 		AddonGroups:       addonGroups,
 		SubCatAddonGroups: subCatAddonGroups,
 		ActiveCatId:       activeCatId,
-	}); err != nil {
-		slog.Error("template error", "template", "admin-categories", "error", err)
-	}
+	})
 }
 
 func (h *Handler) FragmentAdminItems(w http.ResponseWriter, r *http.Request) {
 	items, err := db.GetItems(h.db, nil, nil, true, true)
 	if err != nil {
-		slog.Error("failed to fetch items", "error", err)
 		http.Error(w, "failed to fetch items", http.StatusInternalServerError)
 		return
 	}
@@ -152,49 +211,36 @@ func (h *Handler) FragmentAdminItems(w http.ResponseWriter, r *http.Request) {
 
 	categories, err := db.GetCategories(h.db)
 	if err != nil {
-		slog.Error("failed to fetch categories", "error", err)
 		http.Error(w, "failed to fetch categories", http.StatusInternalServerError)
 		return
 	}
 
 	subCategories, err := db.GetAllSubCategories(h.db)
 	if err != nil {
-		slog.Error("failed to fetch subcategories", "error", err)
 		http.Error(w, "failed to fetch subcategories", http.StatusInternalServerError)
 		return
 	}
 
 	variantGroups, err := db.GetVariantGroups(h.db)
 	if err != nil {
-		slog.Error("failed to fetch variant groups", "error", err)
 		http.Error(w, "failed to fetch variant groups", http.StatusInternalServerError)
 		return
 	}
 
 	addonGroups, err := db.GetAddonGroups(h.db)
 	if err != nil {
-		slog.Error("failed to fetch addon groups", "error", err)
 		http.Error(w, "failed to fetch addon groups", http.StatusInternalServerError)
 		return
 	}
 
-	t, err := baseTmpl.Clone()
-	if err != nil {
-		http.Error(w, "template error", http.StatusInternalServerError)
-		return
-	}
-
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := t.ExecuteTemplate(w, "admin-items", templateData{
+	h.renderFragment(w, "admin-items", itemsFragmentData{
 		Items:         items,
 		Categories:    categories,
 		SubCategories: subCategories,
 		VariantGroups: variantGroups,
 		AddonGroups:   addonGroups,
 		ActiveCatId:   0,
-	}); err != nil {
-		slog.Error("template error", "template", "admin-items", "error", err)
-	}
+	})
 }
 
 func (h *Handler) FragmentAdminVariantGroups(w http.ResponseWriter, r *http.Request) {
@@ -202,24 +248,14 @@ func (h *Handler) FragmentAdminVariantGroups(w http.ResponseWriter, r *http.Requ
 
 	variantGroups, err := db.GetVariantGroups(h.db)
 	if err != nil {
-		slog.Error("failed to fetch variant groups", "error", err)
 		http.Error(w, "failed to fetch variant groups", http.StatusInternalServerError)
 		return
 	}
 
-	t, err := baseTmpl.Clone()
-	if err != nil {
-		http.Error(w, "template error", http.StatusInternalServerError)
-		return
-	}
-
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := t.ExecuteTemplate(w, "admin-variant-groups", templateData{
+	h.renderFragment(w, "admin-variant-groups", variantGroupsFragmentData{
 		VariantGroups:        variantGroups,
 		ActiveVariantGroupId: activeVariantGroupId,
-	}); err != nil {
-		slog.Error("template error", "template", "admin-variant-groups", "error", err)
-	}
+	})
 }
 
 func (h *Handler) FragmentAdminAddonGroups(w http.ResponseWriter, r *http.Request) {
@@ -227,24 +263,14 @@ func (h *Handler) FragmentAdminAddonGroups(w http.ResponseWriter, r *http.Reques
 
 	addonGroups, err := db.GetAddonGroups(h.db)
 	if err != nil {
-		slog.Error("failed to fetch addon groups", "error", err)
 		http.Error(w, "failed to fetch addon groups", http.StatusInternalServerError)
 		return
 	}
 
-	t, err := baseTmpl.Clone()
-	if err != nil {
-		http.Error(w, "template error", http.StatusInternalServerError)
-		return
-	}
-
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := t.ExecuteTemplate(w, "admin-addon-groups", templateData{
+	h.renderFragment(w, "admin-addon-groups", addonGroupsFragmentData{
 		AddonGroups:        addonGroups,
 		ActiveAddonGroupId: activeAddonGroupId,
-	}); err != nil {
-		slog.Error("template error", "template", "admin-addon-groups", "error", err)
-	}
+	})
 }
 
 func (h *Handler) FragmentAdminItemsFilter(w http.ResponseWriter, r *http.Request) {
@@ -276,7 +302,6 @@ func (h *Handler) FragmentAdminItemsFilter(w http.ResponseWriter, r *http.Reques
 
 	items, err := db.GetItems(h.db, categoryId, subCatId, true, true)
 	if err != nil {
-		slog.Error("failed to fetch items", "error", err)
 		http.Error(w, "failed to fetch items", http.StatusInternalServerError)
 		return
 	}
@@ -290,11 +315,10 @@ func (h *Handler) FragmentAdminItemsFilter(w http.ResponseWriter, r *http.Reques
 		items[i].AddonGroups = ags
 	}
 
-	var subCategories any
+	var subCategories []models.SubCategory
 	if activeCatId != 0 {
 		subCategories, err = db.GetSubCategories(h.db, activeCatId)
 		if err != nil {
-			slog.Error("failed to fetch subcategories", "error", err)
 			http.Error(w, "failed to fetch subcategories", http.StatusInternalServerError)
 			return
 		}
@@ -302,14 +326,12 @@ func (h *Handler) FragmentAdminItemsFilter(w http.ResponseWriter, r *http.Reques
 
 	variantGroups, err := db.GetVariantGroups(h.db)
 	if err != nil {
-		slog.Error("failed to fetch variant groups", "error", err)
 		http.Error(w, "failed to fetch variant groups", http.StatusInternalServerError)
 		return
 	}
 
 	addonGroups, err := db.GetAddonGroups(h.db)
 	if err != nil {
-		slog.Error("failed to fetch addon groups", "error", err)
 		http.Error(w, "failed to fetch addon groups", http.StatusInternalServerError)
 		return
 	}
@@ -319,53 +341,26 @@ func (h *Handler) FragmentAdminItemsFilter(w http.ResponseWriter, r *http.Reques
 		templateName = "admin-items-list"
 	}
 
-	t, err := baseTmpl.Clone()
-	if err != nil {
-		http.Error(w, "template error", http.StatusInternalServerError)
-		return
-	}
-
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := t.ExecuteTemplate(w, templateName, templateData{
+	h.renderFragment(w, templateName, itemsFilterFragmentData{
 		Items:          items,
 		SubCatBar:      subCategories,
 		VariantGroups:  variantGroups,
 		AddonGroups:    addonGroups,
 		ActiveCatId:    activeCatId,
 		ActiveSubCatId: activeSubCatId,
-	}); err != nil {
-		slog.Error("template error", "template", templateName, "error", err)
-	}
+	})
 }
 
 func (h *Handler) FragmentAdminCSV(w http.ResponseWriter, r *http.Request) {
-	t, err := baseTmpl.Clone()
-	if err != nil {
-		http.Error(w, "template error", http.StatusInternalServerError)
-		return
-	}
-
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := t.ExecuteTemplate(w, "admin-csv", templateData{}); err != nil {
-		slog.Error("template error", "template", "admin-csv", "error", err)
-	}
+	h.renderFragment(w, "admin-csv", nil)
 }
 
 func (h *Handler) FragmentAdminPrinter(w http.ResponseWriter, r *http.Request) {
 	settings := db.GetPrinterSettings(h.db, h.printerDefaults)
 
-	t, err := baseTmpl.Clone()
-	if err != nil {
-		http.Error(w, "template error", http.StatusInternalServerError)
-		return
-	}
-
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := t.ExecuteTemplate(w, "admin-printer", templateData{
+	h.renderFragment(w, "admin-printer", printerFragmentData{
 		PrinterSettings: &settings,
-	}); err != nil {
-		slog.Error("template error", "template", "admin-printer", "error", err)
-	}
+	})
 }
 
 func (h *Handler) FragmentHistoryTabRounds(w http.ResponseWriter, r *http.Request) {
@@ -381,14 +376,5 @@ func (h *Handler) FragmentHistoryTabRounds(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	t, err := baseTmpl.Clone()
-	if err != nil {
-		http.Error(w, "template error", http.StatusInternalServerError)
-		return
-	}
-
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := t.ExecuteTemplate(w, "history-tab-rounds", tab); err != nil {
-		slog.Error("template error", "template", "history-tab-rounds", "error", err)
-	}
+	h.renderFragment(w, "history-tab-rounds", tab)
 }

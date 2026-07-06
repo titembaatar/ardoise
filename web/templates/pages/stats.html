@@ -21,13 +21,13 @@
     <button class="btn btn--lg flex-1"
         hx-post="/api/stats/print?{{.StatsQuery}}"
         hx-swap="none"
-        hx-on::after-request="showToast('Impression envoyée')">
+        hx-on::after-request="showToast('Impression envoyée', 'success')">
         <i class="ph ph-printer"></i> Récap
     </button>
     <button class="btn btn--lg flex-1"
         hx-post="/api/stats/print/detail?{{.StatsQuery}}"
         hx-swap="none"
-        hx-on::after-request="showToast('Impression envoyée')">
+        hx-on::after-request="showToast('Impression envoyée', 'success')">
         <i class="ph ph-printer"></i> Détail
     </button>
 </div>

@@ -1,0 +1,6 @@
+{$ARDOISE_DOMAIN} {
+	tls {
+		dns cloudflare {$CLOUDFLARE_API_TOKEN}
+	}
+	reverse_proxy ardoise:5678
+}

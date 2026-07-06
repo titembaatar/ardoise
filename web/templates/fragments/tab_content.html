@@ -1,6 +1,4 @@
-{{template "base.html" .}}
-
-{{define "content"}}
+{{define "tab-content"}}
 <div class="card flex flex-col mb-4" id="tab-header">
     <div id="tab-header-view" class="flex items-center justify-between w-full">
         <div>
@@ -136,12 +134,18 @@
 
 {{if eq .Tab.Status "active"}}
 {{if .HasPrinter}}
-<div class="mb-4">
-    <button class="btn btn--lg w-full"
+<div class="flex gap-2 mb-4">
+    <button class="btn btn--lg flex-1"
         hx-post="/api/tabs/{{.Tab.Id}}/print/detail"
         hx-swap="none"
-        hx-on::after-request="showToast('Impression envoyée')">
+        hx-on::after-request="showToast('Impression envoyée', 'success')">
         <i class="ph ph-printer"></i> Détail
+    </button>
+    <button class="btn btn--lg flex-1"
+        hx-post="/api/tabs/{{.Tab.Id}}/print/customer"
+        hx-swap="none"
+        hx-on::after-request="showToast('Impression envoyée', 'success')">
+        <i class="ph ph-receipt"></i> Client
     </button>
 </div>
 {{end}}
@@ -151,7 +155,7 @@
 </button>
 
 <dialog id="modal-close-tab">
-    <div class="dialog__title">Régler l'ardoise</div>
+    <div class="dialog__title mb-4">Régler l'ardoise</div>
     <p class="text-base mb-4">
     Total : <span class="text-accent text-mono">{{formatPrice .Tab.Total}}</span><br>
     Confirmer le règlement de <strong>{{.Tab.DisplayId}}</strong> ?

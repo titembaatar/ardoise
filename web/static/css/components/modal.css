@@ -24,5 +24,4 @@ dialog {
   font-family: var(--font-disp);
   font-size: var(--text-lg);
   color: var(--clr-accent);
-  margin-bottom: var(--space-4);
 }

@@ -1,6 +1,6 @@
 {{define "admin-addon-groups"}}
 <form class="flex gap-2"
-    hx-post="/api/admin/addon-groups"
+    hx-post="/api/addon-groups"
     hx-swap="none"
     hx-on::after-request="if(event.detail.successful){
     this.reset();
@@ -34,7 +34,7 @@
                     <i class="ph ph-pencil-simple"></i>
                 </button>
                 <button class="btn btn--icon btn--sm btn--danger"
-                    hx-delete="/api/admin/addon-groups/{{$group.Id}}"
+                    hx-delete="/api/addon-groups/{{$group.Id}}"
                     hx-confirm="Supprimer {{$group.Name}} ?"
                     hx-swap="none"
                     hx-on::after-request="if(event.detail.successful){
@@ -47,7 +47,7 @@
 
         <div class="hidden mt-2" id="ag-edit-{{$group.Id}}">
             <form class="flex gap-2"
-                hx-patch="/api/admin/addon-groups/{{$group.Id}}"
+                hx-patch="/api/addon-groups/{{$group.Id}}"
                 hx-swap="none"
                 hx-on::after-request="if(event.detail.successful){
                 toggleHidden(document.getElementById('ag-view-{{$group.Id}}'));
@@ -69,7 +69,7 @@
             onclick="event.stopPropagation()">
 
             <form class="flex gap-2"
-                hx-post="/api/admin/addon-groups/{{$group.Id}}/items"
+                hx-post="/api/addon-groups/{{$group.Id}}/items"
                 hx-swap="none"
                 hx-on::after-request="if(event.detail.successful){
                 this.reset();
@@ -90,7 +90,7 @@
                         <i class="ph ph-pencil-simple"></i>
                     </button>
                     <button class="btn btn--icon btn--sm btn--danger"
-                        hx-delete="/api/admin/addon-groups/{{$group.Id}}/items/{{$item.Id}}"
+                        hx-delete="/api/addon-groups/{{$group.Id}}/items/{{$item.Id}}"
                         hx-confirm="Supprimer {{$item.Name}} ?"
                         hx-swap="none"
                         hx-on::after-request="if(event.detail.successful){
@@ -101,7 +101,7 @@
                 </div>
                 <div class="hidden mt-2" id="agi-edit-{{$item.Id}}">
                     <form class="flex gap-2"
-                        hx-patch="/api/admin/addon-groups/{{$group.Id}}/items/{{$item.Id}}"
+                        hx-patch="/api/addon-groups/{{$group.Id}}/items/{{$item.Id}}"
                         hx-swap="none"
                         hx-on::after-request="if(event.detail.successful){
                         toggleHidden(document.getElementById('agi-view-{{$item.Id}}'));

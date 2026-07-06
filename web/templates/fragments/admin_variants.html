@@ -1,6 +1,6 @@
 {{define "admin-variant-groups"}}
 <form class="flex gap-2"
-    hx-post="/api/admin/variant-groups"
+    hx-post="/api/variant-groups"
     hx-swap="none"
     hx-on::after-request="if(event.detail.successful){
     this.reset(); htmx.ajax('GET', '/fragments/admin/variant-groups', {target:'#admin-content', swap:'innerHTML'});
@@ -34,7 +34,7 @@
                     <i class="ph ph-pencil-simple"></i>
                 </button>
                 <button class="btn btn--icon btn--sm btn--danger"
-                    hx-delete="/api/admin/variant-groups/{{$group.Id}}"
+                    hx-delete="/api/variant-groups/{{$group.Id}}"
                     hx-confirm="Supprimer {{$group.Name}} et toutes ses variantes ?"
                     hx-swap="none"
                     hx-on::after-request="if(event.detail.successful){
@@ -47,7 +47,7 @@
 
         <div class="hidden mt-2" id="vg-edit-{{$group.Id}}">
             <form class="flex gap-2"
-                hx-patch="/api/admin/variant-groups/{{$group.Id}}"
+                hx-patch="/api/variant-groups/{{$group.Id}}"
                 hx-swap="none"
                 hx-on::after-request="if(event.detail.successful){
                 toggleHidden(document.getElementById('vg-view-{{$group.Id}}'));
@@ -69,7 +69,7 @@
             onclick="event.stopPropagation()">
 
             <form class="flex gap-2"
-                hx-post="/api/admin/variant-groups/{{$group.Id}}/items"
+                hx-post="/api/variant-groups/{{$group.Id}}/items"
                 hx-swap="none"
                 hx-on::after-request="if(event.detail.successful){
                 this.reset();
@@ -91,7 +91,7 @@
                     </span>
                     {{if $item.IsDefault}}
                     <button class="btn btn--icon btn--sm btn--accent"
-                        hx-delete="/api/admin/variant-groups/{{$group.Id}}/items/default"
+                        hx-delete="/api/variant-groups/{{$group.Id}}/items/default"
                         hx-swap="none"
                         hx-on::after-request="if(event.detail.successful){
                         htmx.ajax('GET', '/fragments/admin/variant-groups?variant_group_id={{$group.Id}}', {target:'#admin-content', swap:'innerHTML'});
@@ -101,7 +101,7 @@
                     </button>
                     {{else}}
                     <button class="btn btn--icon btn--sm"
-                        hx-patch="/api/admin/variant-groups/{{$group.Id}}/items/{{$item.Id}}/default"
+                        hx-patch="/api/variant-groups/{{$group.Id}}/items/{{$item.Id}}/default"
                         hx-swap="none"
                         hx-on::after-request="if(event.detail.successful){
                         htmx.ajax('GET', '/fragments/admin/variant-groups?variant_group_id={{$group.Id}}', {target:'#admin-content', swap:'innerHTML'});
@@ -116,7 +116,7 @@
                         <i class="ph ph-pencil-simple"></i>
                     </button>
                     <button class="btn btn--icon btn--sm btn--danger"
-                        hx-delete="/api/admin/variant-groups/{{$group.Id}}/items/{{$item.Id}}"
+                        hx-delete="/api/variant-groups/{{$group.Id}}/items/{{$item.Id}}"
                         hx-confirm="Supprimer {{$item.Name}} ?"
                         hx-swap="none"
                         hx-on::after-request="if(event.detail.successful){
@@ -127,7 +127,7 @@
                 </div>
                 <div class="hidden mt-2" id="vgi-edit-{{$item.Id}}">
                     <form class="flex gap-2"
-                        hx-patch="/api/admin/variant-groups/{{$group.Id}}/items/{{$item.Id}}"
+                        hx-patch="/api/variant-groups/{{$group.Id}}/items/{{$item.Id}}"
                         hx-swap="none"
                         hx-on::after-request="if(event.detail.successful){
                         toggleHidden(document.getElementById('vgi-view-{{$item.Id}}'));

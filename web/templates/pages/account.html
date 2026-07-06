@@ -21,14 +21,14 @@
         <input type="checkbox" {{if .CurrentWaiter.SortAlpha}}checked{{end}}
         hx-post="/account/sort-alpha"
         hx-swap="none"
-        hx-on::after-request="if(!event.detail.successful){ this.checked = !this.checked; showToast('Erreur'); }">
+        hx-on::after-request="if(!event.detail.successful){ this.checked = !this.checked; showToast('Erreur', 'danger'); }">
         <span class="switch__track"></span>
     </span>
 </label>
 
 <dialog id="pin-change-modal">
     <div class="flex flex-col items-center">
-        <div class="dialog__title">Nouveau code PIN</div>
+        <div class="dialog__title mb-4">Nouveau code PIN</div>
         {{if .FirstPin}}
         <p class="text-dim text-sm mb-2">Choisissez votre propre code pour continuer.</p>
         {{end}}

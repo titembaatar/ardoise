@@ -3,7 +3,7 @@
     <div class="card flex flex-col gap-2">
         <div class="card__name">Exporter</div>
         <div class="card__text">Télécharger tous les articles au format CSV</div>
-        <a href="/api/admin/csv/export" class="btn btn--primary">
+        <a href="/api/csv/export" class="btn btn--primary">
             <i class="ph ph-download-simple"></i> Télécharger ardoise-items.csv
         </a>
     </div>
@@ -18,14 +18,14 @@
             Les articles existants avec le même nom et la même catégorie sont ignorés.
         </div>
         <form class="flex flex-col gap-2"
-            hx-post="/api/admin/csv/import"
+            hx-post="/api/csv/import"
             hx-swap="none"
             hx-encoding="multipart/form-data"
             hx-on::after-request="if(event.detail.successful){
             const d=JSON.parse(event.detail.xhr.responseText);
-            showToast(`${d.imported} importé(s), ${d.skipped} ignoré(s)${d.warned > 0 ? ', ' + d.warned + ' avertissement(s)' : ''}`);
+            showToast(`${d.imported} importé(s), ${d.skipped} ignoré(s)${d.warned > 0 ? ', ' + d.warned + ' avertissement(s)' : ''}`, 'success');
             } else {
-            showToast('Erreur lors de l\'import.');
+            showToast('Erreur lors de l\'import.', 'danger');
             }">
             <input type="file" name="file" accept=".csv" class="input flex content-center" required>
             <button type="submit" class="btn btn--primary">

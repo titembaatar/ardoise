@@ -117,14 +117,14 @@
                     <i class="ph ph-pencil-simple"></i>
                 </button>
                 <button class="btn btn--icon btn--sm {{if $item.Available}}btn--accent{{end}}"
-                    hx-post="/api/admin/items/{{$item.Id}}/toggle"
+                    hx-post="/api/items/{{$item.Id}}/toggle"
                     hx-swap="none"
                     hx-on::after-request="if(event.detail.successful){ refreshAdminItems(); }"
                     title="{{if $item.Available}}Désactiver{{else}}Activer{{end}}">
                     {{if $item.Available}}<i class="ph ph-eye"></i>{{else}}<i class="ph ph-eye-slash"></i>{{end}}
                 </button>
                 <button class="btn btn--icon btn--sm btn--danger"
-                    hx-delete="/api/admin/items/{{$item.Id}}"
+                    hx-delete="/api/items/{{$item.Id}}"
                     hx-confirm="Supprimer {{$item.Name}} ?"
                     hx-swap="none"
                     hx-on::after-request="if(event.detail.successful){ refreshAdminItems(); }">
@@ -134,7 +134,7 @@
         </div>
 
         <form class="hidden flex gap-2 mt-2" id="item-edit-{{$item.Id}}"
-            hx-patch="/api/admin/items/{{$item.Id}}"
+            hx-patch="/api/items/{{$item.Id}}"
             hx-swap="none"
             hx-on::after-request="if(event.detail.successful){
             toggleHidden(document.getElementById('item-view-{{$item.Id}}'));
@@ -164,7 +164,7 @@
                     onchange="if(this.value){
                     const v=this.value;
                     this.value='';
-                    apiLink('POST', `/api/admin/items/{{$item.Id}}/variant-groups/${v}/link`, refreshAdminItems);
+                    apiLink('POST', `/api/items/{{$item.Id}}/variant-groups/${v}/link`, refreshAdminItems);
                     }">
                     <option value="">Lier variant...</option>
                     {{range $.VariantGroups}}
@@ -179,7 +179,7 @@
             </div>
 
             <form id="variant-add-{{$item.Id}}" class="hidden flex gap-2 mt-2"
-                hx-post="/api/admin/items/{{$item.Id}}/variants"
+                hx-post="/api/items/{{$item.Id}}/variants"
                 hx-swap="none"
                 hx-on::after-request="if(event.detail.successful){ this.reset(); refreshAdminItems(); }">
                 <input type="text" name="name" placeholder="Nom" class="input flex-1 flex-1" required>
@@ -192,7 +192,7 @@
                 <span class="pill pill--accent">
                     {{.Name}}
                     <button
-                        hx-delete="/api/admin/items/{{$item.Id}}/variant-groups/{{.Id}}/link"
+                        hx-delete="/api/items/{{$item.Id}}/variant-groups/{{.Id}}/link"
                         hx-target="closest .pill"
                         hx-swap="none"
                         hx-on::after-request="if(event.detail.successful){ refreshAdminItems(); }"
@@ -221,7 +221,7 @@
                     </button>
                     {{if not .IsDefault}}
                     <button class="btn btn--icon btn--sm"
-                        hx-patch="/api/admin/items/{{$item.Id}}/variants/{{.Id}}/default"
+                        hx-patch="/api/items/{{$item.Id}}/variants/{{.Id}}/default"
                         hx-swap="none"
                         hx-on::after-request="if(event.detail.successful){ refreshAdminItems(); }"
                         title="Définir par défaut">
@@ -229,7 +229,7 @@
                     </button>
                     {{else}}
                     <button class="btn btn--icon btn--sm btn--accent"
-                        hx-delete="/api/admin/items/{{$item.Id}}/variants/default"
+                        hx-delete="/api/items/{{$item.Id}}/variants/default"
                         hx-swap="none"
                         hx-on::after-request="if(event.detail.successful){ refreshAdminItems(); }"
                         title="Retirer le défaut">
@@ -237,7 +237,7 @@
                     </button>
                     {{end}}
                     <button class="btn btn--icon btn--sm btn--danger"
-                        hx-delete="/api/admin/items/{{$item.Id}}/variants/{{.Id}}"
+                        hx-delete="/api/items/{{$item.Id}}/variants/{{.Id}}"
                         hx-confirm="Supprimer {{.Name}} ?"
                         hx-swap="none"
                         hx-on::after-request="if(event.detail.successful){ refreshAdminItems(); }">
@@ -247,7 +247,7 @@
                 </div>
                 {{if not .GroupName}}
                 <form class="hidden flex gap-2 mt-2 w-full" id="variant-edit-{{.Id}}"
-                    hx-patch="/api/admin/items/{{$item.Id}}/variants/{{.Id}}"
+                    hx-patch="/api/items/{{$item.Id}}/variants/{{.Id}}"
                     hx-swap="none"
                     hx-on::after-request="if(event.detail.successful){
                     toggleHidden(document.getElementById('variant-display-{{.Id}}'));
@@ -281,7 +281,7 @@
                     onchange="if(this.value){
                     const v=this.value;
                     this.value='';
-                    apiLink('POST', `/api/admin/items/{{$item.Id}}/addon-groups/${v}/link`, refreshAdminItems);
+                    apiLink('POST', `/api/items/{{$item.Id}}/addon-groups/${v}/link`, refreshAdminItems);
                     }">
                     <option value="">Lier extras...</option>
                     {{range $.AddonGroups}}
@@ -296,7 +296,7 @@
             </div>
 
             <form id="addon-add-{{$item.Id}}" class="hidden flex gap-2 mt-2"
-                hx-post="/api/admin/items/{{$item.Id}}/addons"
+                hx-post="/api/items/{{$item.Id}}/addons"
                 hx-swap="none"
                 hx-on::after-request="if(event.detail.successful){ this.reset(); refreshAdminItems(); }">
                 <input type="text" name="name" placeholder="ex: Glaçon, Verre…" class="input flex-1" required>
@@ -308,7 +308,7 @@
                 <span class="pill pill--accent">
                     {{.Name}}
                     <button
-                        hx-delete="/api/admin/items/{{$item.Id}}/addon-groups/{{.Id}}/link"
+                        hx-delete="/api/items/{{$item.Id}}/addon-groups/{{.Id}}/link"
                         hx-target="closest .pill"
                         hx-swap="none"
                         hx-on::after-request="if(event.detail.successful){ refreshAdminItems(); }"
@@ -327,7 +327,7 @@
                 <span class="pill text-xs">{{.GroupName}}</span>
                 {{else}}
                 <button class="btn btn--icon btn--sm btn--danger"
-                    hx-delete="/api/admin/items/{{$item.Id}}/addons/{{.Id}}"
+                    hx-delete="/api/items/{{$item.Id}}/addons/{{.Id}}"
                     hx-confirm="Supprimer {{.Name}} ?"
                     hx-swap="none"
                     hx-on::after-request="if(event.detail.successful){ refreshAdminItems(); }">

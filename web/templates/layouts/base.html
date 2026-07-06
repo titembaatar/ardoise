@@ -3,6 +3,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+        <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
         <meta name="apple-mobile-web-app-title" content="Ardoise">
@@ -15,12 +16,17 @@
         <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css" rel="stylesheet">
         <link href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" rel="stylesheet">
         <link rel="stylesheet" href="/static/css/main.css">
-        <link rel="manifest" href="/static/icons/manifest.json">
+        <link rel="manifest" href="/static/manifest.json">
         <link rel="apple-touch-icon" href="/static/icons/icon-180.png">
         <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
         <script src="/static/js/ui.js" defer></script>
         <script src="/static/js/tab.js" defer></script>
         <script src="/static/js/pinpad.js" defer></script>
+        <script src="/static/js/offline_queue.js" defer></script>
+        <script src="/static/js/tabs_merge.js" defer></script>
+        <script src="/static/js/queue_sync.js" defer></script>
+        <script src="/static/js/live.js" defer></script>
+        <script src="/static/js/service_worker_register.js" defer></script>
         {{if .WithBasket}}
         <script src="/static/js/basket.js" defer></script>
         {{end}}
@@ -30,25 +36,7 @@
         {{end}}
     </head>
     <body class="{{if .ShowNav}}has-navbar{{end}}">
-        <header class="topbar">
-            {{if .BackURL}}
-            <a href="{{.BackURL}}" class="btn btn--icon btn--accent w-fit">
-                <i class="ph-bold ph-arrow-left"></i>
-            </a>
-            {{else if .ShowNav}}
-            <form method="POST" action="/logout">
-                <button type="submit" class="btn btn--icon btn--accent" title="Déconnecter">
-                    <i class="ph-bold ph-sign-out"></i>
-                </button>
-            </form>
-            {{end}}
-            <div class="topbar__title">{{.Title}}</div>
-            {{if .ShowNav}}
-            <a href="/account" class="topbar__end btn btn--icon btn--accent w-fit" title="Mon compte">
-                <i class="ph-bold ph-user-circle"></i>
-            </a>
-            {{end}}
-        </header>
+        {{template "topbar" .}}
 
         <main class="main">
             {{template "content" .}}
@@ -56,6 +44,10 @@
 
         {{if .ShowNav}}
         {{template "navbar" .}}
+        {{end}}
+
+        {{if .ShowNav}}
+        {{template "modal-queue" .}}
         {{end}}
     </body>
 </html>

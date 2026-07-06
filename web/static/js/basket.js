@@ -129,7 +129,7 @@ document.getElementById('basket-items').addEventListener('click', e => {
     case 'inc':
     case 'dec':
       setQty(entry.itemId, entry.variantId, entry.name, entry.price,
-             btn.dataset.action === 'inc' ? 1 : -1);
+        btn.dataset.action === 'inc' ? 1 : -1);
       break;
 
     case 'addon-inc':
@@ -176,12 +176,15 @@ function sheetTouchEnd(e) {
 
 async function submitRound() {
   const data     = document.getElementById('round-data');
-  const tabId    = parseInt(data.dataset.tabId);
-  const tabName  = data.dataset.tabName;
-  const waiterId = parseInt(data.dataset.waiterId);
+  const pathMatch = window.location.pathname.match(/^\/tabs\/(\d+)\/rounds\/new/);
+  const tabId    = pathMatch ? parseInt(pathMatch[1]) : 0;
+  const tabName  = new URLSearchParams(window.location.search).get('name') || '';
+  const waiterId = parseInt(data.dataset.waiterId) || parseInt(new URLSearchParams(window.location.search).get('waiter_id'));
 
   const items = [...basket.values()].map(v => ({
     item_id:    v.itemId,
+    item_name:  v.name,
+    price:      v.price,
     variant_id: v.variantId,
     quantity:   v.qty,
     note:       (v.note || '').trim() || null,
@@ -191,24 +194,32 @@ async function submitRound() {
   const btn = document.getElementById('btn-send');
   btn.disabled = true; btn.textContent = '…';
 
-  const isNew = tabId === 0;
-  const url   = isNew ? '/api/rounds' : `/api/tabs/${tabId}/rounds`;
-  const body  = JSON.stringify(isNew
-    ? { tab_name: tabName, waiter_id: waiterId, items }
-    : { waiter_id: waiterId, items });
+  const isNew    = tabId === 0;
+  const url      = isNew ? '/api/rounds' : `/api/tabs/${tabId}/rounds`;
+  const clientId = 'temp-' + crypto.randomUUID();
+  const payload  = isNew
+    ? { tab_name: tabName, waiter_id: waiterId, items, client_id: clientId }
+    : { waiter_id: waiterId, items, client_id: clientId };
+  const body = JSON.stringify(payload);
 
   try {
     const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
     if (res.ok) {
       sessionStorage.setItem('toast', 'Tournée envoyée');
+      sessionStorage.setItem('toast-type', 'success');
       window.location.href = '/';
     } else {
       alert("Erreur lors de l'envoi. Réessayez.");
       btn.disabled = false; btn.textContent = 'Envoyer';
     }
   } catch {
-    alert('Erreur réseau.');
-    btn.disabled = false; btn.textContent = 'Envoyer';
+    await window.offlineQueue.enqueueAction(
+      isNew ? 'create_tab_round' : 'create_round',
+      { ...payload, tabId: isNew ? null : tabId }
+    );
+    sessionStorage.setItem('toast', 'Tournée mise en attente');
+    sessionStorage.setItem('toast-type', 'info');
+    window.location.href = '/';
   }
 }
 

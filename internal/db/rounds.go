@@ -21,11 +21,101 @@ type RoundInput struct {
 	Addons    []AddonInput `json:"addons"`
 }
 
-func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.Round, error) {
+func nullableClientId(clientId string) any {
+	if clientId == "" {
+		return nil
+	}
+
+	return clientId
+}
+
+func getRoundByClientId(db *sql.DB, clientId string) (models.Round, error) {
+	var r models.Round
+	err := db.QueryRow(
+		`SELECT id, tab_id, round_num, waiter_id, status, created_at, sub_total
+		FROM rounds
+		WHERE client_id = ?`,
+		clientId,
+	).Scan(&r.Id, &r.TabId, &r.RoundNum, &r.WaiterId, &r.Status, &r.CreatedAt, &r.SubTotal)
+	if err != nil {
+		return models.Round{}, err
+	}
+
+	rows, err := db.Query(
+		`SELECT id, item_id, item_name, variant_id, variant_name, price, quantity, line_total, note
+		FROM round_items
+		WHERE round_id = ?`,
+		r.Id,
+	)
+	if err != nil {
+		return models.Round{}, fmt.Errorf("failed to fetch round items: %w", err)
+	}
+	defer rows.Close()
+
+	r.Items = []models.RoundItem{}
+	for rows.Next() {
+		var item models.RoundItem
+		var variantId sql.NullInt64
+		var note sql.NullString
+		item.RoundId = r.Id
+		if err := rows.Scan(
+			&item.Id, &item.ItemId, &item.ItemName,
+			&variantId, &item.VariantName,
+			&item.Price, &item.Quantity, &item.LineTotal, &note,
+		); err != nil {
+			return models.Round{}, fmt.Errorf("failed to scan round item: %w", err)
+		}
+
+		item.VariantId = scanNullInt(variantId)
+		if n := scanNullString(note); n != nil {
+			item.Note = *n
+		}
+
+		addonRows, err := db.Query(
+			`SELECT id, round_item_id, addon_name, quantity
+			FROM round_item_addons
+			WHERE round_item_id = ?`,
+			item.Id,
+		)
+		if err != nil {
+			return models.Round{}, fmt.Errorf("failed to fetch addons for round item %d: %w", item.Id, err)
+		}
+
+		item.Addons = []models.RoundItemAddon{}
+		for addonRows.Next() {
+			var a models.RoundItemAddon
+			if err := addonRows.Scan(&a.Id, &a.RoundItemId, &a.AddonName, &a.Quantity); err != nil {
+				addonRows.Close()
+				return models.Round{}, fmt.Errorf("failed to scan round item addon: %w", err)
+			}
+
+			item.Addons = append(item.Addons, a)
+		}
+
+		addonRows.Close()
+
+		r.Items = append(r.Items, item)
+	}
+
+	return r, rows.Err()
+}
+
+func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput, clientId string) (models.Round, bool, error) {
+	if clientId != "" {
+		existing, err := getRoundByClientId(db, clientId)
+		if err == nil {
+			return existing, true, nil
+		}
+
+		if err != sql.ErrNoRows {
+			return models.Round{}, false, fmt.Errorf("failed to check for existing round: %w", err)
+		}
+	}
+
 	now := time.Now()
 	tx, err := db.Begin()
 	if err != nil {
-		return models.Round{}, fmt.Errorf("failed to begin transaction: %w", err)
+		return models.Round{}, false, fmt.Errorf("failed to begin transaction: %w", err)
 	}
 	defer tx.Rollback()
 
@@ -37,7 +127,7 @@ func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.R
 		tabId,
 	).Scan(&roundNum)
 	if err != nil {
-		return models.Round{}, fmt.Errorf("failed to get round number: %w", err)
+		return models.Round{}, false, fmt.Errorf("failed to get round number: %w", err)
 	}
 
 	var subTotal int
@@ -52,7 +142,7 @@ func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.R
 			input.ItemId,
 		).Scan(&itemName, &itemPrice)
 		if err != nil {
-			return models.Round{}, fmt.Errorf("failed to fetch item %d: %w", input.ItemId, err)
+			return models.Round{}, false, fmt.Errorf("failed to fetch item %d: %w", input.ItemId, err)
 		}
 
 		var variantId *int
@@ -69,7 +159,7 @@ func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.R
 				input.VariantId, input.ItemId,
 			).Scan(&vName, &vPrice, &vPriceMod)
 			if err != nil {
-				return models.Round{}, fmt.Errorf("failed to fetch variant %d: %w", *input.VariantId, err)
+				return models.Round{}, false, fmt.Errorf("failed to fetch variant %d: %w", *input.VariantId, err)
 			}
 
 			variantId = input.VariantId
@@ -78,6 +168,7 @@ func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.R
 		}
 
 		lineTotal := effectivePrice * input.Quantity
+		addons := []models.RoundItemAddon{}
 		roundItems = append(roundItems, models.RoundItem{
 			ItemId:      input.ItemId,
 			ItemName:    itemName,
@@ -87,22 +178,23 @@ func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.R
 			Quantity:    input.Quantity,
 			LineTotal:   lineTotal,
 			Note:        input.Note,
+			Addons:      addons,
 		})
 		subTotal += lineTotal
 	}
 
 	result, err := tx.Exec(
-		`INSERT INTO rounds (tab_id, round_num, waiter_id, created_at, sub_total)
-		VALUES (?, ?, ?, ?, ?)`,
-		tabId, roundNum, waiterId, now, subTotal,
+		`INSERT INTO rounds (tab_id, round_num, waiter_id, created_at, sub_total, client_id)
+		VALUES (?, ?, ?, ?, ?, ?)`,
+		tabId, roundNum, waiterId, now, subTotal, nullableClientId(clientId),
 	)
 	if err != nil {
-		return models.Round{}, fmt.Errorf("failed to insert round: %w", err)
+		return models.Round{}, false, fmt.Errorf("failed to insert round: %w", err)
 	}
 
 	roundId, err := result.LastInsertId()
 	if err != nil {
-		return models.Round{}, fmt.Errorf("failed to get round id: %w", err)
+		return models.Round{}, false, fmt.Errorf("failed to get round id: %w", err)
 	}
 
 	for i, item := range roundItems {
@@ -119,7 +211,7 @@ func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.R
 			item.Price, item.Quantity, item.LineTotal, note,
 		)
 		if err != nil {
-			return models.Round{}, fmt.Errorf("failed to insert round item: %w", err)
+			return models.Round{}, false, fmt.Errorf("failed to insert round item: %w", err)
 		}
 
 		roundItemId, _ := res.LastInsertId()
@@ -137,7 +229,7 @@ func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.R
 				int(roundItemId), addon.Name, addon.Quantity,
 			)
 			if err != nil {
-				return models.Round{}, fmt.Errorf("failed to insert addon: %w", err)
+				return models.Round{}, false, fmt.Errorf("failed to insert addon: %w", err)
 			}
 
 			roundItems[i].Addons = append(roundItems[i].Addons, models.RoundItemAddon{
@@ -155,11 +247,11 @@ func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.R
 		tabId,
 	)
 	if err != nil {
-		return models.Round{}, fmt.Errorf("failed to update tab total: %w", err)
+		return models.Round{}, false, fmt.Errorf("failed to update tab total: %w", err)
 	}
 
 	if err := tx.Commit(); err != nil {
-		return models.Round{}, fmt.Errorf("failed to commit transaction: %w", err)
+		return models.Round{}, false, fmt.Errorf("failed to commit transaction: %w", err)
 	}
 
 	return models.Round{
@@ -171,15 +263,31 @@ func CreateRound(db *sql.DB, tabId, waiterId int, inputs []RoundInput) (models.R
 		CreatedAt: now,
 		Items:     roundItems,
 		SubTotal:  subTotal,
-	}, nil
+	}, false, nil
 }
 
-func CreateTabWithRound(db *sql.DB, tabName string, waiterId int, inputs []RoundInput) (models.Tab, models.Round, error) {
+func CreateTabWithRound(db *sql.DB, tabName string, waiterId int, inputs []RoundInput, clientId string) (models.Tab, models.Round, bool, error) {
+	if clientId != "" {
+		existingRound, err := getRoundByClientId(db, clientId)
+		if err == nil {
+			existingTab, err := GetTab(db, existingRound.TabId)
+			if err != nil {
+				return models.Tab{}, models.Round{}, false, fmt.Errorf("failed to fetch tab for replayed round: %w", err)
+			}
+
+			return existingTab, existingRound, true, nil
+		}
+
+		if err != sql.ErrNoRows {
+			return models.Tab{}, models.Round{}, false, fmt.Errorf("failed to check for existing round: %w", err)
+		}
+	}
+
 	now := time.Now()
 
 	tx, err := db.Begin()
 	if err != nil {
-		return models.Tab{}, models.Round{}, fmt.Errorf("failed to begin transaction: %w", err)
+		return models.Tab{}, models.Round{}, false, fmt.Errorf("failed to begin transaction: %w", err)
 	}
 	defer tx.Rollback()
 
@@ -190,7 +298,7 @@ func CreateTabWithRound(db *sql.DB, tabName string, waiterId int, inputs []Round
 		datePrefix+"%",
 	).Scan(&count)
 	if err != nil {
-		return models.Tab{}, models.Round{}, fmt.Errorf("failed to count today's tabs: %w", err)
+		return models.Tab{}, models.Round{}, false, fmt.Errorf("failed to count today's tabs: %w", err)
 	}
 
 	displayId := fmt.Sprintf("%s-%03d", datePrefix, count+1)
@@ -204,12 +312,12 @@ func CreateTabWithRound(db *sql.DB, tabName string, waiterId int, inputs []Round
 		displayId, tabName, waiterId, now,
 	)
 	if err != nil {
-		return models.Tab{}, models.Round{}, fmt.Errorf("failed to insert tab: %w", err)
+		return models.Tab{}, models.Round{}, false, fmt.Errorf("failed to insert tab: %w", err)
 	}
 
 	tabId, err := result.LastInsertId()
 	if err != nil {
-		return models.Tab{}, models.Round{}, fmt.Errorf("failed to get tab id: %w", err)
+		return models.Tab{}, models.Round{}, false, fmt.Errorf("failed to get tab id: %w", err)
 	}
 
 	tab := models.Tab{
@@ -232,7 +340,7 @@ func CreateTabWithRound(db *sql.DB, tabName string, waiterId int, inputs []Round
 			input.ItemId,
 		).Scan(&itemName, &itemPrice)
 		if err != nil {
-			return models.Tab{}, models.Round{}, fmt.Errorf("failed to fetch item %d: %w", input.ItemId, err)
+			return models.Tab{}, models.Round{}, false, fmt.Errorf("failed to fetch item %d: %w", input.ItemId, err)
 		}
 
 		var variantId *int
@@ -247,7 +355,7 @@ func CreateTabWithRound(db *sql.DB, tabName string, waiterId int, inputs []Round
 				input.VariantId, input.ItemId,
 			).Scan(&vName, &vPrice, &vPriceMod)
 			if err != nil {
-				return models.Tab{}, models.Round{}, fmt.Errorf("failed to fetch variant %d: %w", *input.VariantId, err)
+				return models.Tab{}, models.Round{}, false, fmt.Errorf("failed to fetch variant %d: %w", *input.VariantId, err)
 			}
 			variantId = input.VariantId
 			variantName = vName
@@ -255,6 +363,7 @@ func CreateTabWithRound(db *sql.DB, tabName string, waiterId int, inputs []Round
 		}
 
 		lineTotal := effectivePrice * input.Quantity
+		addons := []models.RoundItemAddon{}
 		roundItems = append(roundItems, models.RoundItem{
 			ItemId:      input.ItemId,
 			ItemName:    itemName,
@@ -264,22 +373,23 @@ func CreateTabWithRound(db *sql.DB, tabName string, waiterId int, inputs []Round
 			Quantity:    input.Quantity,
 			LineTotal:   lineTotal,
 			Note:        input.Note,
+			Addons:      addons,
 		})
 		subTotal += lineTotal
 	}
 
 	result, err = tx.Exec(
-		`INSERT INTO rounds (tab_id, round_num, waiter_id, created_at, sub_total)
-		VALUES (?, 1, ?, ?, ?)`,
-		tabId, waiterId, now, subTotal,
+		`INSERT INTO rounds (tab_id, round_num, waiter_id, created_at, sub_total, client_id)
+		VALUES (?, 1, ?, ?, ?, ?)`,
+		tabId, waiterId, now, subTotal, nullableClientId(clientId),
 	)
 	if err != nil {
-		return models.Tab{}, models.Round{}, fmt.Errorf("failed to insert round: %w", err)
+		return models.Tab{}, models.Round{}, false, fmt.Errorf("failed to insert round: %w", err)
 	}
 
 	roundId, err := result.LastInsertId()
 	if err != nil {
-		return models.Tab{}, models.Round{}, fmt.Errorf("failed to get round id: %w", err)
+		return models.Tab{}, models.Round{}, false, fmt.Errorf("failed to get round id: %w", err)
 	}
 
 	for i, item := range roundItems {
@@ -295,7 +405,7 @@ func CreateTabWithRound(db *sql.DB, tabName string, waiterId int, inputs []Round
 			item.Price, item.Quantity, item.LineTotal, note,
 		)
 		if err != nil {
-			return models.Tab{}, models.Round{}, fmt.Errorf("failed to insert round item: %w", err)
+			return models.Tab{}, models.Round{}, false, fmt.Errorf("failed to insert round item: %w", err)
 		}
 
 		roundItemId, _ := res.LastInsertId()
@@ -312,7 +422,7 @@ func CreateTabWithRound(db *sql.DB, tabName string, waiterId int, inputs []Round
 				int(roundItemId), addon.Name, addon.Quantity,
 			)
 			if err != nil {
-				return models.Tab{}, models.Round{}, fmt.Errorf("failed to insert addon: %w", err)
+				return models.Tab{}, models.Round{}, false, fmt.Errorf("failed to insert addon: %w", err)
 			}
 
 			roundItems[i].Addons = append(roundItems[i].Addons, models.RoundItemAddon{
@@ -327,11 +437,11 @@ func CreateTabWithRound(db *sql.DB, tabName string, waiterId int, inputs []Round
 		subTotal, tabId,
 	)
 	if err != nil {
-		return models.Tab{}, models.Round{}, fmt.Errorf("failed to update tab total: %w", err)
+		return models.Tab{}, models.Round{}, false, fmt.Errorf("failed to update tab total: %w", err)
 	}
 
 	if err := tx.Commit(); err != nil {
-		return models.Tab{}, models.Round{}, fmt.Errorf("failed to commit transaction: %w", err)
+		return models.Tab{}, models.Round{}, false, fmt.Errorf("failed to commit transaction: %w", err)
 	}
 
 	tab.Total = subTotal
@@ -346,7 +456,7 @@ func CreateTabWithRound(db *sql.DB, tabName string, waiterId int, inputs []Round
 		SubTotal:  subTotal,
 	}
 
-	return tab, round, nil
+	return tab, round, false, nil
 }
 
 func CancelRound(db *sql.DB, roundId int) error {

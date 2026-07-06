@@ -61,6 +61,12 @@
 .letter-spacing   { letter-spacing: 0.08em; }
 .slim             { padding: 0 var(--space-3); }
 .min-h-base       { min-height: var(--size-base); }
+.spin { animation: spin 1s linear infinite; }
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
 
 .divider {
   height: 1px;
@@ -77,7 +83,7 @@
 .empty {
   text-align: center;
   color: var(--clr-text-dim);
-  padding: 60px 0;
+  padding: var(--size-2xl) 0;
   font-size: var(--text-base);
 }
 

@@ -5,24 +5,23 @@ services:
     ports:
       - "5678:5678"
     environment:
+      TZ: "Europe/Paris"
       ARDOISE_BAR_NAME: "ARDOISE"
       ARDOISE_PORT: "5678"
       ARDOISE_DB_PATH: "/data/ardoise.db"
-      ARDOISE_LOG_LEVEL: "info"
-      ARDOISE_LOG_FILE: ""
+      ARDOISE_LOG_LEVEL: "info"          # debug | info | warn | error
+      ARDOISE_LOG_FILE: ""               # empty = stderr only
       ARDOISE_PRINTER_IP: ""
       ARDOISE_PRINTER_PORT: "9100"
-      ARDOISE_PRINTER_PAPER: "80"
-      ARDOISE_PRINTER_ROUND_SCALE: "1"
-      ARDOISE_PRINTER_BLANK_LINES: "0"
+      ARDOISE_PRINTER_PAPER: "80"        # 58 | 80 (mm)
+      ARDOISE_PRINTER_ROUND_SCALE: "1"   # 1 | 2 (font size for round receipts)
+      ARDOISE_PRINTER_BLANK_LINES: "0"   # 0-10 blank lines after each receipt
       ARDOISE_BACKUP: "true"
       ARDOISE_BACKUP_DIR: "/data/backup"
       ARDOISE_BACKUP_INTERVAL: "24h"
       ARDOISE_BACKUP_KEEP: "7"
     volumes:
       - ardoise_data:/data
-      - ardoise_backup:/data/backup
 
 volumes:
   ardoise_data:
-  ardoise_backup:

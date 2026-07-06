@@ -20,11 +20,13 @@ func (h *Handler) PageAccount(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	h.render(w, "account.html", templateData{
-		Title:         "Mon compte",
-		ShowNav:       true,
-		ActiveNav:     "account",
-		IsAdmin:       waiter.IsAdmin,
+	base := h.base("Mon compte")
+	base.ShowNav = true
+	base.ActiveNav = "account"
+	base.IsAdmin = waiter.IsAdmin
+
+	h.render(w, "pages/account.html", AccountData{
+		Base:          base,
 		CurrentWaiter: &waiter,
 		FirstPin:      r.URL.Query().Get("first") == "1",
 	})

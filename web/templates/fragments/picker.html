@@ -58,9 +58,9 @@
                 <span class="text-mono text-sm text-dim">{{formatPrice $item.Price}}</span>
                 {{if $default}}
                 <div class="flex items-center gap-2">
-                    <button class="btn btn--square" onclick="setQty({{$item.Id}}, {{$default.Id}}, {{variantLabel $item.Name $default.Name | js}}, {{variantPrice $default $item.Price}}, -1)">-</button>
+                    <button class="btn btn--square" onclick="setQty({{$item.Id}}, {{$default.Id}}, {{variantLabel $item.Name $default.Name}}, {{variantPrice $default $item.Price}}, -1)">-</button>
                     <span class="text-mono text-dim text-center text-lg" id="qty-{{$item.Id}}-{{$default.Id}}">0</span>
-                    <button class="btn btn--square" onclick="setQty({{$item.Id}}, {{$default.Id}}, {{variantLabel $item.Name $default.Name | js}}, {{variantPrice $default $item.Price}}, 1)">+</button>
+                    <button class="btn btn--square" onclick="setQty({{$item.Id}}, {{$default.Id}}, {{variantLabel $item.Name $default.Name}}, {{variantPrice $default $item.Price}}, 1)">+</button>
                 </div>
                 {{end}}
             </div>
@@ -74,9 +74,9 @@
                     <div class="list__item">
                         <span class="list__name">{{.Name}}</span>
                         <div class="flex items-center gap-2">
-                            <button class="btn btn--square" onclick="setAddonQty({{$item.Id}}, {{$default.Id}}, {{.Name | js}}, -1)">-</button>
+                            <button class="btn btn--square" onclick="setAddonQty({{$item.Id}}, {{$default.Id}}, {{.Name}}, -1)">-</button>
                             <span class="text-mono text-dim text-center text-lg" id="addon-qty-{{$item.Id}}-{{$default.Id}}-{{.Name}}">0</span>
-                            <button class="btn btn--square" onclick="setAddonQty({{$item.Id}}, {{$default.Id}}, {{.Name | js}}, 1)">+</button>
+                            <button class="btn btn--square" onclick="setAddonQty({{$item.Id}}, {{$default.Id}}, {{.Name}}, 1)">+</button>
                         </div>
                     </div>
                     {{end}}
@@ -99,9 +99,9 @@
                         {{if or .Price .PriceMod}}<span class="text-mono text-sm">· {{formatPrice (variantPrice . $item.Price)}}</span>{{end}}
                     </span>
                     <div class="flex items-center gap-2">
-                        <button class="btn btn--square" onclick="setQty({{$item.Id}}, {{$vid}}, {{variantLabel $item.Name .Name | js}}, {{variantPrice . $item.Price}}, -1)">-</button>
+                        <button class="btn btn--square" onclick="setQty({{$item.Id}}, {{$vid}}, {{variantLabel $item.Name .Name}}, {{variantPrice . $item.Price}}, -1)">-</button>
                         <span class="text-mono text-dim text-lg text-center" id="qty-{{$item.Id}}-{{$vid}}">0</span>
-                        <button class="btn btn--square" onclick="setQty({{$item.Id}}, {{$vid}}, {{variantLabel $item.Name .Name | js}}, {{variantPrice . $item.Price}}, 1)">+</button>
+                        <button class="btn btn--square" onclick="setQty({{$item.Id}}, {{$vid}}, {{variantLabel $item.Name .Name}}, {{variantPrice . $item.Price}}, 1)">+</button>
                     </div>
                 </div>
                 <div class="card__body hidden" id="note-{{$item.Id}}-{{$vid}}">
@@ -114,9 +114,9 @@
                         <div class="list__item">
                             <span class="list__name">{{.Name}}</span>
                             <div class="flex items-center gap-2">
-                                <button class="btn btn--square" onclick="setAddonQty({{$item.Id}}, {{$vid}}, {{.Name | js}}, -1)">-</button>
+                                <button class="btn btn--square" onclick="setAddonQty({{$item.Id}}, {{$vid}}, {{.Name}}, -1)">-</button>
                                 <span class="text-mono text-center text-lg" id="addon-qty-{{$item.Id}}-{{$vid}}-{{.Name}}">0</span>
-                                <button class="btn btn--square" onclick="setAddonQty({{$item.Id}}, {{$vid}}, {{.Name | js}}, 1)">+</button>
+                                <button class="btn btn--square" onclick="setAddonQty({{$item.Id}}, {{$vid}}, {{.Name}}, 1)">+</button>
                             </div>
                         </div>
                         {{end}}
@@ -136,9 +136,9 @@
                 <span class="flex-1">{{$item.Name}}</span>
                 <span class="text-mono text-sm text-dim">{{formatPrice $item.Price}}</span>
                 <div class="flex items-center gap-2">
-                    <button class="btn btn--square" onclick="setQty({{$item.Id}}, null, {{$item.Name | js}}, {{$item.Price}}, -1)">-</button>
+                    <button class="btn btn--square" onclick="setQty({{$item.Id}}, null, {{$item.Name}}, {{$item.Price}}, -1)">-</button>
                     <span class="text-mono text-dim text-lg text-center" id="qty-{{$item.Id}}-0">0</span>
-                    <button class="btn btn--square" onclick="setQty({{$item.Id}}, null, {{$item.Name | js}}, {{$item.Price}}, 1)">+</button>
+                    <button class="btn btn--square" onclick="setQty({{$item.Id}}, null, {{$item.Name}}, {{$item.Price}}, 1)">+</button>
                 </div>
             </div>
             <div class="card__body hidden" id="note-{{$item.Id}}-0">
@@ -148,9 +148,9 @@
                     <div class="list__item">
                         <span class="list__name">{{.Name}}</span>
                         <div class="flex items-center gap-2">
-                            <button class="btn btn--square" onclick="setAddonQty({{$item.Id}}, null, {{.Name | js}}, -1)">-</button>
+                            <button class="btn btn--square" onclick="setAddonQty({{$item.Id}}, null, {{.Name}}, -1)">-</button>
                             <span class="text-mono text-dim text-lg text-center" id="addon-qty-{{$item.Id}}-0-{{.Name}}">0</span>
-                            <button class="btn btn--square" onclick="setAddonQty({{$item.Id}}, null, {{.Name | js}}, 1)">+</button>
+                            <button class="btn btn--square" onclick="setAddonQty({{$item.Id}}, null, {{.Name}}, 1)">+</button>
                         </div>
                     </div>
                     {{end}}

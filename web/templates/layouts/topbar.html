@@ -1,0 +1,38 @@
+{{define "topbar"}}
+<header class="topbar">
+    {{if .BackURL}}
+    <a href="{{.BackURL}}" class="btn btn--icon btn--accent w-fit">
+        <i class="ph-bold ph-arrow-left"></i>
+    </a>
+    {{else if .ShowNav}}
+    <form method="POST" action="/logout">
+        <button type="submit" class="btn btn--icon btn--accent" title="Déconnecter">
+            <i class="ph-bold ph-sign-out"></i>
+        </button>
+    </form>
+    {{else}}
+    <div></div>
+    {{end}}
+
+    <div class="topbar__center" id="topbar-center">
+        {{if .ShowNav}}
+        <i class="ph ph-lightning" id="connectivity-icon"></i>
+        {{end}}
+        <span class="topbar__title" id="topbar-title">{{.Title}}</span>
+        {{if .ShowNav}}
+        <button type="button" class="pill pill--tall hidden" id="connectivity-pill">
+            <i class="ph"></i>
+            <span></span>
+        </button>
+        {{end}}
+    </div>
+
+    {{if .ShowNav}}
+    <a href="/account" class="topbar__end btn btn--icon btn--accent w-fit" title="Mon compte">
+        <i class="ph-bold ph-user-circle"></i>
+    </a>
+    {{else}}
+    <div></div>
+    {{end}}
+</header>
+{{end}}

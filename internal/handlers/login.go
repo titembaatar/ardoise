@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"html/template"
 	"net/http"
 	"strconv"
 	"time"
@@ -22,7 +21,7 @@ func (h *Handler) PageLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	h.renderLogin(w, templateData{
+	h.renderStandalone(w, "pages/login.html", LoginData{
 		LoginWaiterId:   waiterId,
 		LoginWaiterName: waiter.Name,
 	})
@@ -49,14 +48,14 @@ func (h *Handler) PostLogin(w http.ResponseWriter, r *http.Request) {
 
 	switch outcome.Result {
 	case db.LoginLocked:
-		h.renderLogin(w, templateData{
+		h.renderStandalone(w, "pages/login.html", LoginData{
 			LoginWaiterId:   waiterId,
 			LoginWaiterName: waiter.Name,
 			LoginError:      "Trop de tentatives. Réessayez dans " + formatLockRemaining(outcome.LockedUntil) + ".",
 		})
 		return
 	case db.LoginWrongPin:
-		h.renderLogin(w, templateData{
+		h.renderStandalone(w, "pages/login.html", LoginData{
 			LoginWaiterId:   waiterId,
 			LoginWaiterName: waiter.Name,
 			LoginError:      "Code incorrect.",
@@ -77,17 +76,6 @@ func (h *Handler) PostLogin(w http.ResponseWriter, r *http.Request) {
 	}
 
 	http.Redirect(w, r, "/", http.StatusSeeOther)
-}
-
-func (h *Handler) renderLogin(w http.ResponseWriter, data templateData) {
-	t, err := template.ParseFiles("web/templates/login.html")
-	if err != nil {
-		http.Error(w, "template error: "+err.Error(), http.StatusInternalServerError)
-		return
-	}
-
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	t.ExecuteTemplate(w, "login.html", data)
 }
 
 func formatLockRemaining(until time.Time) string {

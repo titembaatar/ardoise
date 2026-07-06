@@ -10,14 +10,16 @@ RUN go build -o ardoise ./cmd/ardoise
 
 FROM alpine:3.21
 
-RUN addgroup -S ardoise && adduser -S ardoise -G ardoise
+RUN addgroup -S ardoise && \
+	adduser -S ardoise -G ardoise && \
+	apk add --no-cache tzdata
 
 WORKDIR /app
 
 COPY --from=builder /build/ardoise .
 COPY web/ web/
 
-RUN mkdir -p /data && chown ardoise:ardoise /data
+RUN mkdir -p /data && chown -R ardoise:ardoise /data
 
 USER ardoise
 
