@@ -22,6 +22,7 @@ services:
     ports:
       - "127.0.0.1:5678:5678"
     environment:
+      TZ: "Europe/Paris"
       ARDOISE_BAR_NAME: "ARDOISE"
       ARDOISE_PORT: "5678"
       ARDOISE_DB_PATH: "/data/ardoise.db"
