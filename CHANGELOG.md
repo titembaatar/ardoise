@@ -14,6 +14,7 @@
 - **offline**: queue modal (tap the pill). View pending and failed actions, retry or discard failed ones
 - **ui**: typed toasts with icons. `success`, `info`, `warn`, `danger` variants
 - **printer**: add PrintTabCustomer. Items + total receipt without payment method
+- **docker**: added timezone support to container
 
 ### Fixes
 - **picker**: addon names with an apostrophe/quotes no longer get corrupted client-side. A redundant explicit `| js` template pipe was double-escaping on top of html/template's own automatic contextual escaping
@@ -24,6 +25,7 @@
 - **printer**: remove item name truncation in round receipts
 - **pwa**: add standard mobile-web-app-capable meta tag alongside the Apple-specific one
 - **db**: move client_id column and unique index from schema.sql to migrations. Fixes startup crash on existing databases
+- **printer**: apply toCP850 encoding in PrintStats and PrintDetailStats + typos
 
 ### Refactor
 - **api**: removed `/api/admin` prefix; admin-only mutations now gated by `requireAdmin` middleware regardless of path
