@@ -100,6 +100,8 @@ type AccountData struct {
 	Base
 	CurrentWaiter *models.Waiter
 	FirstPin      bool
+	Themes        []string
+	Accents       []string
 }
 
 type SetupData struct {

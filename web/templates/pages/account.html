@@ -26,6 +26,38 @@
     </span>
 </label>
 
+<div class="card flex flex-col gap-3 mb-2">
+    <div class="card__name">Thème</div>
+    <div class="flex gap-2 justify-between">
+        {{range .Themes}}
+        <button type="button"
+            class="btn {{if eq $.CurrentWaiter.Theme .}}btn--accent{{end}}"
+            hx-post="/account/theme"
+            hx-vals='{"theme": "{{.}}"}'
+            hx-swap="none"
+            hx-on::after-request="applyTheme('{{.}}')">
+            {{.}}
+        </button>
+        {{end}}
+    </div>
+</div>
+
+<div class="card flex flex-col gap-3 mb-2">
+    <div class="card__name">Couleur d'accent</div>
+    <div class="flex gap-2 flex-wrap justify-between">
+        {{range .Accents}}
+        <button type="button"
+            class="btn btn--square btn--icon {{if eq $.CurrentWaiter.Accent .}}btn--accent{{end}}"
+            style="background: var(--clr-{{.}}); border-color: var(--clr-{{.}});"
+            hx-post="/account/accent"
+            hx-vals='{"accent": "{{.}}"}'
+            hx-swap="none"
+            hx-on::after-request="applyAccent('{{.}}')">
+        </button>
+        {{end}}
+    </div>
+</div>
+
 <dialog id="pin-change-modal">
     <div class="flex flex-col items-center">
         <div class="dialog__title mb-4">Nouveau code PIN</div>
@@ -64,4 +96,16 @@
 {{if .FirstPin}}
 <script>document.getElementById('pin-change-modal').showModal();</script>
 {{end}}
+
+<script>
+function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    const link = document.querySelector('link[href*="/static/css/themes/"]');
+    if (link) link.href = '/static/css/themes/' + theme + '.css';
+}
+
+function applyAccent(accent) {
+    document.documentElement.dataset.accent = accent;
+}
+</script>
 {{end}}

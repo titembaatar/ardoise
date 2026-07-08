@@ -2,7 +2,10 @@ package handlers
 
 import (
 	"database/sql"
+	"log/slog"
 	"net/http"
+	"os"
+	"strings"
 
 	"ardoise/internal/db"
 	"ardoise/internal/printer"
@@ -14,16 +17,36 @@ type Handler struct {
 	barName         string
 	printerDefaults db.PrinterSettings
 	hub             *sseHub
+	themes          []string
 }
 
 func New(database *sql.DB, p *printer.Printer, barName string, printerDefaults db.PrinterSettings) *Handler {
+	themes := loadThemes("web/static/css/themes")
 	return &Handler{
 		db:              database,
 		printer:         p,
 		barName:         barName,
 		printerDefaults: printerDefaults,
 		hub:             newSSEHub(),
+		themes:          themes,
 	}
+}
+
+func loadThemes(dir string) []string {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		slog.Warn("failed to read themes directory", "dir", dir, "error", err)
+		return []string{"ardoise"}
+	}
+
+	var themes []string
+	for _, e := range entries {
+		if !e.IsDir() && strings.HasSuffix(e.Name(), ".css") {
+			themes = append(themes, strings.TrimSuffix(e.Name(), ".css"))
+		}
+	}
+
+	return themes
 }
 
 func (h *Handler) RegisterRoutes(mux *http.ServeMux) {

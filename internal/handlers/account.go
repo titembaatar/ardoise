@@ -29,6 +29,8 @@ func (h *Handler) PageAccount(w http.ResponseWriter, r *http.Request) {
 		Base:          base,
 		CurrentWaiter: &waiter,
 		FirstPin:      r.URL.Query().Get("first") == "1",
+		Themes:        h.themes,
+		Accents:       []string{"pink", "red", "orange", "yellow", "green", "blue", "cyan", "purple"},
 	})
 }
 
