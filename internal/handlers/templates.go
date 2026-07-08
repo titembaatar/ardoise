@@ -35,10 +35,14 @@ func (h *Handler) base(r *http.Request, title string) Base {
 	}
 
 	id, ok := h.getWaiterIdFromCookie(r)
-	if !ok { return b }
+	if !ok {
+		return b
+	}
 
 	waiter, err := db.GetWaiter(h.db, id)
-	if err != nil { return b }
+	if err != nil {
+		return b
+	}
 
 	b.Theme = waiter.Theme
 	b.Accent = waiter.Accent
