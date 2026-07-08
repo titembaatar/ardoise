@@ -1,0 +1,35 @@
+[data-theme="sarnai"] {
+  --clr-base:    hsl(156, 24%, 11%);
+  --clr-surface: hsl(154, 24%, 17%);
+  --clr-overlay: hsl(154, 23%, 23%);
+  --clr-muted:   hsl(156, 23%, 40%);
+  --clr-subtle:  hsl(156, 24%, 64%);
+  --clr-text:    hsl(156, 25%, 90%);
+
+  --clr-pink:   hsl(349, 60%, 85%);
+  --clr-red:    hsl(0, 100%, 70%);
+  --clr-orange: hsl(36, 79%, 50%);
+  --clr-yellow: hsl(40, 55%, 55%);
+  --clr-green:  hsl(89, 45%, 50%);
+  --clr-blue:   hsl(192, 57%, 39%);
+  --clr-cyan:   hsl(180, 64%, 76%);
+  --clr-purple: hsl(280, 49%, 80%);
+}
+
+[data-theme="sarnai-light"] {
+  --clr-base:    hsl(154, 24%, 89%);
+  --clr-surface: hsl(156, 23%, 76%);
+  --clr-overlay: hsl(156, 24%, 64%);
+  --clr-muted:   hsl(156, 23%, 60%);
+  --clr-subtle:  hsl(156, 24%, 35%);
+  --clr-text:    hsl(156, 25%, 10%);
+
+  --clr-pink:   hsl(352, 50%, 48%);
+  --clr-red:    hsl(0, 66%, 48%);
+  --clr-orange: hsl(30, 89%, 45%);
+  --clr-yellow: hsl(38, 74%, 50%);
+  --clr-green:  hsl(90, 80%, 29%);
+  --clr-blue:   hsl(192, 86%, 29%);
+  --clr-cyan:   hsl(180, 81%, 37%);
+  --clr-purple: hsl(281, 50%, 55%);
+}
