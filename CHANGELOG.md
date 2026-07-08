@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.8.0
+
+### Refactor
+- **css**: restructure main.css into three-layer token system, raw palette, semantic aliases and accent overrides
+
 ## v1.7.0
 
 ### Features
@@ -42,7 +47,7 @@
   - `AdminSectionData` renamed to `AdminPageData`
 - **templates**: extracted `fragment/tabs_list.html` from `pages/tabs.html`
 - **printer**: rename PrintTab -> PrintTabPaid, PrintDetailTab -> PrintTabDetails for clarity
-- **tabs**: remove waiter selector from new tab modal — waiter is already known from the active session; wrap Nom label correctly for accessibility
+- **tabs**: remove waiter selector from new tab modal, waiter is already known from the active session; wrap Nom label correctly for accessibility
 
 ## v1.6.0
 

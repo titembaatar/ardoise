@@ -13,26 +13,57 @@
 @import './components/switch.css';
 
 :root {
-  --clr-bg:          #1a1814;
-  --clr-bg-card:     #242019;
-  --clr-bg-raised:   #2e2a24;
-  --clr-border:      #3d3830;
-  --clr-text:        #e8e0d0;
-  --clr-text-dim:    color-mix(in srgb, var(--clr-text), #000 20%);
-  --clr-accent:      #c8943a;
+  --clr-base:    #1a1814;
+  --clr-surface: #242019;
+  --clr-overlay: #2e2a24;
+  --clr-muted:   #3d3830;
+  --clr-subtle:  #b8a888;
+  --clr-text:    #e8e0d0;
+  --clr-pink:    #e57a8a;
+  --clr-red:     #c84a3a;
+  --clr-orange:  #c8943a;
+  --clr-yellow:  #c8b43a;
+  --clr-green:   #4a8a5a;
+  --clr-blue:    #3b82f6;
+  --clr-cyan:    #3ab8c8;
+  --clr-purple:  #8a5ac8;
+}
+
+:root {
+  --clr-bg:        var(--clr-base);
+  --clr-bg-card:   var(--clr-surface);
+  --clr-bg-raised: var(--clr-overlay);
+
+  --clr-border:   var(--clr-muted);
+  --clr-text-dim: var(--clr-subtle);
+
+  --clr-danger:  var(--clr-red);
+  --clr-warning: var(--clr-orange);
+  --clr-success: var(--clr-green);
+  --clr-info:    var(--clr-blue);
+
+  --clr-accent: var(--clr-orange);
+
   --clr-accent-dim:  color-mix(in srgb, var(--clr-accent), #000 20%);
-  --clr-danger:      #c84a3a;
   --clr-danger-dim:  color-mix(in srgb, var(--clr-danger), #000 20%);
-  --clr-warning:     #c8943a;
   --clr-warning-dim: color-mix(in srgb, var(--clr-warning), #000 20%);
-  --clr-success:     #4a8a5a;
   --clr-success-dim: color-mix(in srgb, var(--clr-success), #000 20%);
-  --clr-info:        #3b82f6;
   --clr-info-dim:    color-mix(in srgb, var(--clr-info), #000 20%);
 
-  --shadow-accentm:   color-mix(in srgb, var(--clr-accent), transparent 35%);
+  --shadow-accent-m:  color-mix(in srgb, var(--clr-accent), transparent 35%);
   --shadow-accent-sm: color-mix(in srgb, var(--clr-accent), transparent 20%);
+}
 
+[data-accent="pink"]   { --clr-accent: var(--clr-pink); }
+[data-accent="red"]    { --clr-accent: var(--clr-red); }
+[data-accent="orange"] { --clr-accent: var(--clr-orange); }
+[data-accent="yellow"] { --clr-accent: var(--clr-yellow); }
+[data-accent="green"]  { --clr-accent: var(--clr-green); }
+[data-accent="blue"]   { --clr-accent: var(--clr-blue); }
+[data-accent="cyan"]   { --clr-accent: var(--clr-cyan); }
+[data-accent="purple"] { --clr-accent: var(--clr-purple); }
+
+:root {
   --font-ui:   'DM Sans', sans-serif;
   --font-mono: 'DM Mono', monospace;
   --font-disp: 'Bebas Neue', sans-serif;
@@ -49,7 +80,9 @@
   --weight-medium: 500;
   --weight-bold:   600;
   --weight-black:  700;
+}
 
+:root {
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -63,7 +96,7 @@
   --round-full:   999px;
   --round-circle: 50%;
 
-  --size-2xs:   8px;
+  --size-2xs:  8px;
   --size-xs:   16px;
   --size-sm:   24px;
   --size-base: 32px;
@@ -73,7 +106,7 @@
   --size-2xl:  64px;
   --size-3xl:  72px;
 
-  --nav-h:  60px;
+  --nav-h: 60px;
 }
 
 *, *::before, *::after {
