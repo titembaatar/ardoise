@@ -1,17 +1,35 @@
 [data-theme="ardoise"] {
-  --clr-base:    #1a1814;
-  --clr-surface: #242019;
-  --clr-overlay: #2e2a24;
-  --clr-muted:   #3d3830;
-  --clr-subtle:  #b8a888;
-  --clr-text:    #e8e0d0;
+  --clr-base:    hsl(35, 12%, 11%);
+  --clr-surface: hsl(35, 12%, 17%);
+  --clr-overlay: hsl(35, 12%, 23%);
+  --clr-muted:   hsl(35, 12%, 40%);
+  --clr-subtle:  hsl(35, 18%, 64%);
+  --clr-text:    hsl(35, 28%, 90%);
 
-  --clr-pink:   #e57a8a;
-  --clr-red:    #c84a3a;
-  --clr-orange: #c8943a;
-  --clr-yellow: #c8b43a;
-  --clr-green:  #4a8a5a;
-  --clr-blue:   #3b82f6;
-  --clr-cyan:   #3ab8c8;
-  --clr-purple: #8a5ac8;
+  --clr-pink:   hsl(345, 75%, 72%);
+  --clr-red:    hsl(  5, 70%, 62%);
+  --clr-orange: hsl( 25, 85%, 60%);
+  --clr-yellow: hsl( 42, 78%, 62%);
+  --clr-green:  hsl(145, 45%, 52%);
+  --clr-blue:   hsl(215, 82%, 68%);
+  --clr-cyan:   hsl(185, 65%, 58%);
+  --clr-purple: hsl(270, 55%, 68%);
+}
+
+[data-theme="ardoise-light"] {
+  --clr-base:    hsl(35, 20%, 89%);
+  --clr-surface: hsl(35, 20%, 76%);
+  --clr-overlay: hsl(35, 16%, 64%);
+  --clr-muted:   hsl(35, 14%, 60%);
+  --clr-subtle:  hsl(35, 14%, 35%);
+  --clr-text:    hsl(35, 18%, 10%);
+
+  --clr-pink:   hsl(345, 65%, 42%);
+  --clr-red:    hsl(  5, 65%, 40%);
+  --clr-orange: hsl( 25, 80%, 38%);
+  --clr-yellow: hsl( 42, 72%, 32%);
+  --clr-green:  hsl(145, 50%, 30%);
+  --clr-blue:   hsl(215, 70%, 40%);
+  --clr-cyan:   hsl(185, 60%, 28%);
+  --clr-purple: hsl(270, 50%, 42%);
 }
