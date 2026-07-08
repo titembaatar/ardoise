@@ -20,7 +20,7 @@ func (h *Handler) PageAccount(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	base := h.base("Mon compte")
+	base := h.base(r, "Mon compte")
 	base.ShowNav = true
 	base.ActiveNav = "account"
 	base.IsAdmin = waiter.IsAdmin
@@ -65,6 +65,50 @@ func (h *Handler) PostAccountSortAlpha(w http.ResponseWriter, r *http.Request) {
 	if err := db.ToggleWaiterSortAlpha(h.db, waiterId); err != nil {
 		slog.Error("failed to toggle sort_alpha", "waiter_id", waiterId, "error", err)
 		http.Error(w, "failed to toggle sort", http.StatusInternalServerError)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *Handler) PostWaiterTheme(w http.ResponseWriter, r *http.Request) {
+	waiterId, ok := h.getWaiterIdFromCookie(r)
+	if !ok {
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	theme := r.FormValue("theme")
+	if theme == "" {
+		http.Error(w, "theme required", http.StatusBadRequest)
+		return
+	}
+
+	if err := db.SetWaiterTheme(h.db, waiterId, theme); err != nil {
+		slog.Error("failed to set waiter theme", "waiter_id", waiterId, "error", err)
+		http.Error(w, "failed to set theme", http.StatusInternalServerError)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (h *Handler) PostWaiterAccent(w http.ResponseWriter, r *http.Request) {
+	waiterId, ok := h.getWaiterIdFromCookie(r)
+	if !ok {
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	accent := r.FormValue("accent")
+	if accent == "" {
+		http.Error(w, "accent required", http.StatusBadRequest)
+		return
+	}
+
+	if err := db.SetWaiterAccent(h.db, waiterId, accent); err != nil {
+		slog.Error("failed to set waiter accent", "waiter_id", waiterId, "error", err)
+		http.Error(w, "failed to set accent", http.StatusInternalServerError)
 		return
 	}
 

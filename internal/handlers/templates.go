@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"time"
 
+	"ardoise/internal/db"
 	"ardoise/internal/models"
 )
 
@@ -25,13 +26,23 @@ type Base struct {
 	Accent     string
 }
 
-func (h *Handler) base(title string) Base {
-	return Base{
+func (h *Handler) base(r *http.Request, title string) Base {
+	b := Base{
 		Title:   title,
 		BarName: h.barName,
 		Theme:   "ardoise",
 		Accent:  "yellow",
 	}
+
+	id, ok := h.getWaiterIdFromCookie(r)
+	if !ok { return b }
+
+	waiter, err := db.GetWaiter(h.db, id)
+	if err != nil { return b }
+
+	b.Theme = waiter.Theme
+	b.Accent = waiter.Accent
+	return b
 }
 
 type TabsData struct {

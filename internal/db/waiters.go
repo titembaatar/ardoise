@@ -10,7 +10,7 @@ import (
 )
 
 func GetWaiters(db *sql.DB) ([]models.Waiter, error) {
-	rows, err := db.Query("SELECT id, name, is_admin, sort_alpha, must_change_pin FROM waiters")
+	rows, err := db.Query("SELECT id, name, is_admin, sort_alpha, must_change_pin, theme, accent FROM waiters")
 	if err != nil {
 		return nil, fmt.Errorf("failed to select waiters: %w", err)
 	}
@@ -19,7 +19,7 @@ func GetWaiters(db *sql.DB) ([]models.Waiter, error) {
 	waiters := []models.Waiter{}
 	for rows.Next() {
 		var t models.Waiter
-		err := rows.Scan(&t.Id, &t.Name, &t.IsAdmin, &t.SortAlpha, &t.MustChangePin)
+		err := rows.Scan(&t.Id, &t.Name, &t.IsAdmin, &t.SortAlpha, &t.MustChangePin, &t.Theme, &t.Accent)
 		if err != nil {
 			return nil, fmt.Errorf("failed to scan rows: %w", err)
 		}
@@ -33,11 +33,11 @@ func GetWaiters(db *sql.DB) ([]models.Waiter, error) {
 func GetWaiter(db *sql.DB, id int) (models.Waiter, error) {
 	var w models.Waiter
 	err := db.QueryRow(
-		`SELECT id, name, is_admin, sort_alpha, must_change_pin
+		`SELECT id, name, is_admin, sort_alpha, must_change_pin, theme, accent
 		FROM waiters
 		WHERE id = ?`,
 		id,
-	).Scan(&w.Id, &w.Name, &w.IsAdmin, &w.SortAlpha, &w.MustChangePin)
+	).Scan(&w.Id, &w.Name, &w.IsAdmin, &w.SortAlpha, &w.MustChangePin, &w.Theme, &w.Accent)
 	if err == sql.ErrNoRows {
 		return models.Waiter{}, fmt.Errorf("waiter %d not found", id)
 	}
@@ -119,6 +119,30 @@ func ToggleWaiterAdmin(db *sql.DB, id int) error {
 
 	return checkRowsAffected(result, "waiter", id)
 
+}
+
+func SetWaiterTheme(db *sql.DB, id int, theme string) error {
+	_, err := db.Exec(
+		`UPDATE waiters SET theme = ? WHERE id = ?`,
+		theme, id,
+	)
+	if err != nil {
+		return fmt.Errorf("failed to set theme for waiter %d: %w", id, err)
+	}
+
+	return nil
+}
+
+func SetWaiterAccent(db *sql.DB, id int, accent string) error {
+	_, err := db.Exec(
+		`UPDATE waiters SET accent = ? WHERE id = ?`,
+		accent, id,
+	)
+	if err != nil {
+		return fmt.Errorf("failed to set accent for waiter %d: %w", id, err)
+	}
+
+	return nil
 }
 
 func ToggleWaiterSortAlpha(db *sql.DB, id int) error {

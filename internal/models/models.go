@@ -23,6 +23,8 @@ type Waiter struct {
 	IsAdmin       bool
 	SortAlpha     bool
 	MustChangePin bool
+	Theme         string
+	Accent        string
 }
 
 type Tab struct {

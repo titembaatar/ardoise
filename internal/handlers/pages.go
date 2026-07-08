@@ -34,8 +34,8 @@ func (h *Handler) PostSetup(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/login?waiter_id="+waiterIdStr, http.StatusSeeOther)
 }
 
-func (h *Handler) adminPage(w http.ResponseWriter, title, fragmentURL string) {
-	base := h.base(title)
+func (h *Handler) adminPage(w http.ResponseWriter, r *http.Request, title, fragmentURL string) {
+	base := h.base(r, title)
 	base.IsAdmin = true
 	base.ShowNav = true
 	base.ActiveNav = "admin"
@@ -49,35 +49,35 @@ func (h *Handler) adminPage(w http.ResponseWriter, title, fragmentURL string) {
 }
 
 func (h *Handler) PageAdmin(w http.ResponseWriter, r *http.Request) {
-	h.adminPage(w, "Admin", "")
+	h.adminPage(w, r, "Admin", "")
 }
 
 func (h *Handler) PageAdminWaiters(w http.ResponseWriter, r *http.Request) {
-	h.adminPage(w, "Serveurs", "/fragments/admin/waiters")
+	h.adminPage(w, r, "Serveurs", "/fragments/admin/waiters")
 }
 
 func (h *Handler) PageAdminCategories(w http.ResponseWriter, r *http.Request) {
-	h.adminPage(w, "Catégories", "/fragments/admin/categories")
+	h.adminPage(w, r, "Catégories", "/fragments/admin/categories")
 }
 
 func (h *Handler) PageAdminItems(w http.ResponseWriter, r *http.Request) {
-	h.adminPage(w, "Articles", "/fragments/admin/items")
+	h.adminPage(w, r, "Articles", "/fragments/admin/items")
 }
 
 func (h *Handler) PageAdminVariants(w http.ResponseWriter, r *http.Request) {
-	h.adminPage(w, "Variants", "/fragments/admin/variant-groups")
+	h.adminPage(w, r, "Variants", "/fragments/admin/variant-groups")
 }
 
 func (h *Handler) PageAdminAddons(w http.ResponseWriter, r *http.Request) {
-	h.adminPage(w, "Extras", "/fragments/admin/addon-groups")
+	h.adminPage(w, r, "Extras", "/fragments/admin/addon-groups")
 }
 
 func (h *Handler) PageAdminCSV(w http.ResponseWriter, r *http.Request) {
-	h.adminPage(w, "CSV", "/fragments/admin/csv")
+	h.adminPage(w, r, "CSV", "/fragments/admin/csv")
 }
 
 func (h *Handler) PageAdminPrinter(w http.ResponseWriter, r *http.Request) {
-	h.adminPage(w, "Imprimantes", "/fragments/admin/printer")
+	h.adminPage(w, r, "Imprimantes", "/fragments/admin/printer")
 }
 
 func (h *Handler) PageTabs(w http.ResponseWriter, r *http.Request) {
@@ -100,7 +100,7 @@ func (h *Handler) PageTabs(w http.ResponseWriter, r *http.Request) {
 
 	activeWaiterId, _ := h.getWaiterIdFromCookie(r)
 
-	base := h.base("Ardoises")
+	base := h.base(r, "Ardoises")
 	base.ShowNav = true
 	base.ActiveNav = "tabs"
 	base.IsAdmin = h.getIsAdmin(r)
@@ -116,7 +116,7 @@ func (h *Handler) PageTabs(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) PageTab(w http.ResponseWriter, r *http.Request) {
 	idStr := r.PathValue("id")
 	if strings.HasPrefix(idStr, "temp-") {
-		base := h.base("Ardoise en attente")
+		base := h.base(r, "Ardoise en attente")
 		base.BackURL = "/"
 		base.ShowNav = true
 		h.render(w, "pages/tab.html", TabData{Base: base})
@@ -135,7 +135,7 @@ func (h *Handler) PageTab(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	base := h.base(tab.Name)
+	base := h.base(r, tab.Name)
 	base.BackURL = "/"
 	base.IsAdmin = h.getIsAdmin(r)
 
@@ -205,7 +205,7 @@ func (h *Handler) PageNewRound(w http.ResponseWriter, r *http.Request) {
 		activeWaiterId, _ = strconv.Atoi(r.URL.Query().Get("waiter_id"))
 	}
 
-	base := h.base("Nouvelle tournée")
+	base := h.base(r, "Nouvelle tournée")
 	base.BackURL = backURL
 	base.IsAdmin = h.getIsAdmin(r)
 	base.WithBasket = true
@@ -246,7 +246,7 @@ func (h *Handler) PageHistory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	base := h.base("Historique")
+	base := h.base(r, "Historique")
 	base.ShowNav = true
 	base.ActiveNav = "history"
 	base.IsAdmin = isAdmin
@@ -286,7 +286,7 @@ func (h *Handler) PageStats(w http.ResponseWriter, r *http.Request) {
 		statsQuery += "&from=" + activeFrom + "&to=" + activeTo
 	}
 
-	base := h.base("Stats")
+	base := h.base(r, "Stats")
 	base.ShowNav = true
 	base.ActiveNav = "stats"
 	base.IsAdmin = true

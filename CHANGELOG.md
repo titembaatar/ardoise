@@ -5,6 +5,7 @@
 ### Features
 - **themes**: add `themes/` directory with ardoise.css as the first theme file
 - **themes**: wire data-theme/data-accent to HTML and base template
+- **themes**: store theme/accent per waiter
 
 ### Refactor
 - **css**: restructure main.css into three-layer token system, raw palette, semantic aliases and accent overrides

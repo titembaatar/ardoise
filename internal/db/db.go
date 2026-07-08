@@ -140,6 +140,16 @@ func runMigrations(db *sql.DB) error {
 			column: "client_id",
 			sql:    "ALTER TABLE rounds ADD COLUMN client_id TEXT NULL",
 		},
+		{
+			table:  "waiters",
+			column: "theme",
+			sql:    "ALTER TABLE waiters ADD COLUMN theme TEXT NOT NULL DEFAULT 'ardoise'",
+		},
+		{
+			table:  "waiters",
+			column: "accent",
+			sql:    "ALTER TABLE waiters ADD COLUMN accent TEXT NOT NULL DEFAULT 'yellow'",
+		},
 	}
 
 	for _, m := range migrations {

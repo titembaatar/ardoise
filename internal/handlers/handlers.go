@@ -54,6 +54,8 @@ func (h *Handler) registerPageRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /account", h.requireLogin(h.PageAccount))
 	mux.HandleFunc("POST /account/pin", h.requireLogin(h.PostAccountPin))
 	mux.HandleFunc("POST /account/sort-alpha", h.requireLogin(h.PostAccountSortAlpha))
+	mux.HandleFunc("POST /account/theme", h.requireLogin(h.PostWaiterTheme))
+	mux.HandleFunc("POST /account/accent", h.requireLogin(h.PostWaiterAccent))
 
 	mux.HandleFunc("GET /tabs/{id}", h.PageTab)
 	mux.HandleFunc("GET /tabs/{id}/rounds/new", h.PageNewRound)

@@ -6,7 +6,9 @@ CREATE TABLE IF NOT EXISTS waiters (
 	pin_hash TEXT,
 	must_change_pin INTEGER NOT NULL DEFAULT 1,
 	failed_attempts INTEGER NOT NULL DEFAULT 0,
-	locked_until DATETIME NULL
+	locked_until DATETIME NULL,
+	theme TEXT NOT NULL DEFAULT 'ardoise',
+	accent TEXT NOT NULL DEFAULT 'yellow'
 );
 
 CREATE TABLE IF NOT EXISTS sessions (
