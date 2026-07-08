@@ -21,10 +21,17 @@ type Base struct {
 	ActiveNav  string
 	IsAdmin    bool
 	WithBasket bool
+	Theme      string
+	Accent     string
 }
 
 func (h *Handler) base(title string) Base {
-	return Base{Title: title, BarName: h.barName}
+	return Base{
+		Title:   title,
+		BarName: h.barName,
+		Theme:   "ardoise",
+		Accent:  "yellow",
+	}
 }
 
 type TabsData struct {
