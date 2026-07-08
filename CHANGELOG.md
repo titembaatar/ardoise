@@ -2,6 +2,9 @@
 
 ## v1.8.0
 
+### Features
+- **themes**: add `themes/` directory with ardoise.css as the first theme file
+
 ### Refactor
 - **css**: restructure main.css into three-layer token system, raw palette, semantic aliases and accent overrides
 

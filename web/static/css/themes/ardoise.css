@@ -1,0 +1,17 @@
+[data-theme="ardoise"] {
+  --clr-base:    #1a1814;
+  --clr-surface: #242019;
+  --clr-overlay: #2e2a24;
+  --clr-muted:   #3d3830;
+  --clr-subtle:  #b8a888;
+  --clr-text:    #e8e0d0;
+
+  --clr-pink:   #e57a8a;
+  --clr-red:    #c84a3a;
+  --clr-orange: #c8943a;
+  --clr-yellow: #c8b43a;
+  --clr-green:  #4a8a5a;
+  --clr-blue:   #3b82f6;
+  --clr-cyan:   #3ab8c8;
+  --clr-purple: #8a5ac8;
+}
