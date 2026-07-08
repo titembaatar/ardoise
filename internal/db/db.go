@@ -150,6 +150,11 @@ func runMigrations(db *sql.DB) error {
 			column: "accent",
 			sql:    "ALTER TABLE waiters ADD COLUMN accent TEXT NOT NULL DEFAULT 'yellow'",
 		},
+		{
+			table:  "waiters",
+			column: "light_mode",
+			sql:    "ALTER TABLE waiters ADD COLUMN light_mode INTEGER NOT NULL DEFAULT 0",
+		},
 	}
 
 	for _, m := range migrations {

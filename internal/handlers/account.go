@@ -116,3 +116,19 @@ func (h *Handler) PostWaiterAccent(w http.ResponseWriter, r *http.Request) {
 
 	w.WriteHeader(http.StatusNoContent)
 }
+
+func (h *Handler) PostWaiterLightMode(w http.ResponseWriter, r *http.Request) {
+	waiterId, ok := h.getWaiterIdFromCookie(r)
+	if !ok {
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		return
+	}
+
+	if err := db.ToggleWaiterLightMode(h.db, waiterId); err != nil {
+		slog.Error("failed to toggle light mode", "waiter_id", waiterId, "error", err)
+		http.Error(w, "failed to toggle light mode", http.StatusInternalServerError)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}

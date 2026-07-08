@@ -8,7 +8,8 @@ CREATE TABLE IF NOT EXISTS waiters (
 	failed_attempts INTEGER NOT NULL DEFAULT 0,
 	locked_until DATETIME NULL,
 	theme TEXT NOT NULL DEFAULT 'ardoise',
-	accent TEXT NOT NULL DEFAULT 'yellow'
+	accent TEXT NOT NULL DEFAULT 'yellow',
+	light_mode INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS sessions (

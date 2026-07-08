@@ -25,6 +25,7 @@ type Waiter struct {
 	MustChangePin bool
 	Theme         string
 	Accent        string
+	LightMode     bool
 }
 
 type Tab struct {

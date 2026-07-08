@@ -7,6 +7,7 @@
 - **themes**: wire data-theme/data-accent to HTML and base template
 - **themes**: store theme/accent per waiter
 - **themes**: account page theme and accent pickers with instant preview
+- **themes**: add light mode
 
 ### Refactor
 - **css**: restructure main.css into three-layer token system, raw palette, semantic aliases and accent overrides

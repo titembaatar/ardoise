@@ -10,7 +10,7 @@ import (
 )
 
 func GetWaiters(db *sql.DB) ([]models.Waiter, error) {
-	rows, err := db.Query("SELECT id, name, is_admin, sort_alpha, must_change_pin, theme, accent FROM waiters")
+	rows, err := db.Query("SELECT id, name, is_admin, sort_alpha, must_change_pin, theme, accent, light_mode FROM waiters")
 	if err != nil {
 		return nil, fmt.Errorf("failed to select waiters: %w", err)
 	}
@@ -19,7 +19,7 @@ func GetWaiters(db *sql.DB) ([]models.Waiter, error) {
 	waiters := []models.Waiter{}
 	for rows.Next() {
 		var t models.Waiter
-		err := rows.Scan(&t.Id, &t.Name, &t.IsAdmin, &t.SortAlpha, &t.MustChangePin, &t.Theme, &t.Accent)
+		err := rows.Scan(&t.Id, &t.Name, &t.IsAdmin, &t.SortAlpha, &t.MustChangePin, &t.Theme, &t.Accent, &t.LightMode)
 		if err != nil {
 			return nil, fmt.Errorf("failed to scan rows: %w", err)
 		}
@@ -33,11 +33,11 @@ func GetWaiters(db *sql.DB) ([]models.Waiter, error) {
 func GetWaiter(db *sql.DB, id int) (models.Waiter, error) {
 	var w models.Waiter
 	err := db.QueryRow(
-		`SELECT id, name, is_admin, sort_alpha, must_change_pin, theme, accent
+		`SELECT id, name, is_admin, sort_alpha, must_change_pin, theme, accent, light_mode
 		FROM waiters
 		WHERE id = ?`,
 		id,
-	).Scan(&w.Id, &w.Name, &w.IsAdmin, &w.SortAlpha, &w.MustChangePin, &w.Theme, &w.Accent)
+	).Scan(&w.Id, &w.Name, &w.IsAdmin, &w.SortAlpha, &w.MustChangePin, &w.Theme, &w.Accent, &w.LightMode)
 	if err == sql.ErrNoRows {
 		return models.Waiter{}, fmt.Errorf("waiter %d not found", id)
 	}
@@ -142,6 +142,17 @@ func SetWaiterAccent(db *sql.DB, id int, accent string) error {
 		return fmt.Errorf("failed to set accent for waiter %d: %w", id, err)
 	}
 
+	return nil
+}
+
+func ToggleWaiterLightMode(db *sql.DB, id int) error {
+	_, err := db.Exec(
+		`UPDATE waiters SET light_mode = NOT light_mode WHERE id = ?`,
+		id,
+	)
+	if err != nil {
+		return fmt.Errorf("failed to toggle light_mode for waiter %d: %w", id, err)
+	}
 	return nil
 }
 

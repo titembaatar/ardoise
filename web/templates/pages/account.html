@@ -26,6 +26,20 @@
     </span>
 </label>
 
+<label class="card flex items-center justify-between mb-2">
+    <div>
+        <div class="card__name">Mode clair</div>
+        <div class="card__text">Basculer vers le thème clair</div>
+    </div>
+    <span class="switch">
+        <input type="checkbox" {{if .CurrentWaiter.LightMode}}checked{{end}}
+        hx-post="/account/light-mode"
+        hx-swap="none"
+        hx-on::after-request="if(event.detail.successful){ toggleLightMode(); } else { this.checked = !this.checked; showToast('Erreur', 'danger'); }">
+        <span class="switch__track"></span>
+    </span>
+</label>
+
 <div class="card flex flex-col gap-3 mb-2">
     <div class="card__name">Thème</div>
     <div class="flex gap-2 justify-between">

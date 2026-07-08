@@ -24,6 +24,7 @@ type Base struct {
 	WithBasket bool
 	Theme      string
 	Accent     string
+	LightMode  bool
 }
 
 func (h *Handler) base(r *http.Request, title string) Base {
@@ -46,6 +47,7 @@ func (h *Handler) base(r *http.Request, title string) Base {
 
 	b.Theme = waiter.Theme
 	b.Accent = waiter.Accent
+	b.LightMode = waiter.LightMode
 	return b
 }
 

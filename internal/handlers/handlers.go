@@ -79,6 +79,7 @@ func (h *Handler) registerPageRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /account/sort-alpha", h.requireLogin(h.PostAccountSortAlpha))
 	mux.HandleFunc("POST /account/theme", h.requireLogin(h.PostWaiterTheme))
 	mux.HandleFunc("POST /account/accent", h.requireLogin(h.PostWaiterAccent))
+	mux.HandleFunc("POST /account/light-mode", h.requireLogin(h.PostWaiterLightMode))
 
 	mux.HandleFunc("GET /tabs/{id}", h.PageTab)
 	mux.HandleFunc("GET /tabs/{id}/rounds/new", h.PageNewRound)
