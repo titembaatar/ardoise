@@ -1,0 +1,43 @@
+/* Kanagawa Wave
+ * Based on the kanagawa.nvim palette by rebelot.
+ * Source palette: github.com/rebelot/kanagawa.nvim
+ */
+[data-theme="kanagawa"] {
+  --clr-base:    hsl(240, 13%, 14%); /* sumiInk3 #1F1F28 */
+  --clr-surface: hsl(240, 13%, 19%); /* sumiInk4 #2A2A37 */
+  --clr-overlay: hsl(240, 13%, 24%); /* sumiInk5 #363646 */
+  --clr-muted:   hsl(240, 13%, 38%); /* sumiInk6 #54546D */
+  --clr-subtle:  hsl( 53,  4%, 43%); /* fujiGray #727169 */
+  --clr-text:    hsl( 51, 33%, 80%); /* fujiWhite #DCD7BA */
+
+  --clr-pink:   hsl(341,  48%, 66%); /* sakuraPink #D27E99 */
+  --clr-red:    hsl(353,  70%, 65%); /* waveRed #E46876 */
+  --clr-orange: hsl( 23, 100%, 70%); /* surimiOrange #FFA066 */
+  --clr-yellow: hsl( 39,  66%, 71%); /* carpYellow #E6C384 */
+  --clr-green:  hsl( 87,  37%, 58%); /* springGreen #98BB6C */
+  --clr-blue:   hsl(220,  54%, 67%); /* crystalBlue #7E9CD8 */
+  --clr-cyan:   hsl(168,  21%, 57%); /* waveAqua2 #7AA89F */
+  --clr-purple: hsl(263,  29%, 61%); /* oniViolet #957FB8 */
+}
+
+/* Kanagawa Lotus
+ * Based on the kanagawa.nvim palette by rebelot.
+ * Source palette: github.com/rebelot/kanagawa.nvim
+ */
+[data-theme="kanagawa-light"] {
+  --clr-base:    hsl( 53, 67%, 84%); /* lotusWhite3 #f2ecbc */
+  --clr-surface: hsl( 51, 50%, 79%); /* lotusWhite2 #e5ddb0 */
+  --clr-overlay: hsl( 51, 41%, 77%); /* lotusWhite1 #dcd5ac */
+  --clr-muted:   hsl( 52, 37%, 74%); /* lotusWhite0 #d5cea3 */
+  --clr-subtle:  hsl( 49,  8%, 41%); /* lotusGray2  #716e61 */
+  --clr-text:    hsl(240,  9%, 36%); /* lotusInk1   #545464 */
+
+  --clr-pink:   hsl(340,  37%, 53%); /* lotusPink     #b35b79 */
+  --clr-red:    hsl(352,  55%, 52%); /* lotusRed      #c84053 */
+  --clr-orange: hsl( 32, 100%, 40%); /* lotusOrange   #cc6d00 */
+  --clr-yellow: hsl( 54,  31%, 36%); /* lotusYellow   #77713f */
+  --clr-green:  hsl( 86,  27%, 42%); /* lotusGreen    #6f894e */
+  --clr-blue:   hsl(218,  34%, 45%); /* lotusBlue4    #4d699b */
+  --clr-cyan:   hsl(169,  16%, 42%); /* lotusAqua     #597b75 */
+  --clr-purple: hsl(264,  27%, 41%); /* lotusViolet4  #624c83 */
+}
