@@ -95,6 +95,7 @@
 
   i {
     font-size: var(--text-2xl);
+    color: var(--clr-text-dim);
   }
 }
 
