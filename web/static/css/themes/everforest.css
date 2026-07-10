@@ -1,0 +1,43 @@
+/* Everforest Dark
+ * Based on the Everforest palette by sainhee.
+ * Source palette: github.com/sainhee/everforest
+ */
+[data-theme="everforest"] {
+  --clr-base:    hsl(205, 13%, 18%); /* bg0 #272E33 */
+  --clr-surface: hsl(200, 10%, 28%); /* bg3 #414B50 */
+  --clr-overlay: hsl(165,  7%, 33%); /* bg5 #4F5B58 */
+  --clr-muted:   hsl(110,  5%, 49%); /* grey0 #7A8478 */
+  --clr-subtle:  hsl(135,  7%, 64%); /* grey2 #9DA9A0 */
+  --clr-text:    hsl( 41, 32%, 75%); /* fg #D3C6AA */
+
+  --clr-pink:   hsl(316, 43%, 72%); /* derived from purple, hue-shifted */
+  --clr-red:    hsl(359, 68%, 70%); /* red #E67E80 */
+  --clr-orange: hsl( 19, 69%, 68%); /* orange #E69875 */
+  --clr-yellow: hsl( 40, 56%, 68%); /* yellow #DBBC7F */
+  --clr-green:  hsl( 83, 34%, 63%); /* green #A7C080 */
+  --clr-blue:   hsl(172, 31%, 62%); /* blue #7FBBB3 */
+  --clr-cyan:   hsl(135, 33%, 63%); /* aqua #83C092 */
+  --clr-purple: hsl(331, 43%, 72%); /* purple #D699B6 */
+}
+
+/* Everforest Light
+ * Based on the Everforest palette by sainhee.
+ * Source palette: github.com/sainhee/everforest
+ */
+[data-theme="everforest-light"] {
+  --clr-base:    hsl( 45, 100%, 97%); /* bg0 #FFFBEF */
+  --clr-surface: hsl( 51,  42%, 91%); /* bg3 #F2EFDF */
+  --clr-overlay: hsl( 82,  14%, 74%); /* bg5 #BEC5B2 */
+  --clr-muted:   hsl( 97,   9%, 66%); /* grey0 #A6B0A0 */
+  --clr-subtle:  hsl(116,   7%, 54%); /* grey2 #829181 */
+  --clr-text:    hsl(202,  11%, 40%); /* fg #5C6A72 */
+
+  --clr-pink:   hsl(304, 65%, 64%); /* derived from purple, hue-shifted */
+  --clr-red:    hsl(  1, 92%, 65%); /* red #F85552 */
+  --clr-orange: hsl( 25, 91%, 55%); /* orange #F57D26 */
+  --clr-yellow: hsl( 43, 100%, 44%); /* yellow #DFA000 */
+  --clr-green:  hsl( 68, 99%, 32%); /* green #8DA101 */
+  --clr-blue:   hsl(201, 55%, 50%); /* blue #3A94C5 */
+  --clr-cyan:   hsl(157, 52%, 43%); /* aqua #35A77C */
+  --clr-purple: hsl(319, 65%, 64%); /* purple #DF69BA */
+}
