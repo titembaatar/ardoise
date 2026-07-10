@@ -3,11 +3,8 @@
 ## v1.8.0
 
 ### Features
-- **themes**: add `themes/` directory with ardoise.css as the first theme file
-- **themes**: wire data-theme/data-accent to HTML and base template
-- **themes**: store theme/accent per waiter
-- **themes**: account page theme and accent pickers with instant preview
-- **themes**: add light mode
+- **themes**: multiple selectable color themes (ardoise, everforest, kanagawa, sarnai), each with a light variant, stored per waiter and switchable instantly from the account page
+- **themes**: light mode toggle, independent of the selected theme
 
 ### Refactor
 - **css**: restructure main.css into three-layer token system, raw palette, semantic aliases and accent overrides
