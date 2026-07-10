@@ -1,0 +1,39 @@
+{{define "theme-picker"}}
+<div class="card flex flex-col gap-3 mb-2" id="theme-picker">
+    <div class="card__name">Thème</div>
+    <div class="flex flex-wrap gap-2">
+        {{range .Themes}}
+        <button type="button"
+            class="btn {{if eq $.CurrentWaiter.Theme .}}btn--accent{{end}}"
+            hx-post="/account/theme"
+            hx-vals='{"theme": "{{.}}"}'
+            hx-target="#theme-picker"
+            hx-swap="outerHTML"
+            hx-on::before-request="applyTheme('{{.}}')"
+            hx-on::after-request="if(!event.detail.successful){ showToast('Erreur', 'danger'); }">
+            {{.}}
+        </button>
+        {{end}}
+    </div>
+</div>
+{{end}}
+
+{{define "accent-picker"}}
+<div class="card flex flex-col gap-3 mb-2" id="accent-picker">
+    <div class="card__name">Couleur d'accent</div>
+    <div class="flex gap-2 flex-wrap justify-between">
+        {{range .Accents}}
+        <button type="button"
+            class="btn btn--square btn--icon {{if eq $.CurrentWaiter.Accent .}}btn--accent{{end}}"
+            style="background: var(--clr-{{.}}); border-color: var(--clr-{{.}});"
+            hx-post="/account/accent"
+            hx-vals='{"accent": "{{.}}"}'
+            hx-target="#accent-picker"
+            hx-swap="outerHTML"
+            hx-on::before-request="applyAccent('{{.}}')"
+            hx-on::after-request="if(!event.detail.successful){ showToast('Erreur', 'danger'); }">
+        </button>
+        {{end}}
+    </div>
+</div>
+{{end}}

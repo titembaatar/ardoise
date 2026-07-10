@@ -71,6 +71,16 @@ type printerFragmentData struct {
 	PrinterSettings *db.PrinterSettings
 }
 
+type themePickerFragmentData struct {
+	CurrentWaiter *models.Waiter
+	Themes        []string
+}
+
+type accentPickerFragmentData struct {
+	CurrentWaiter *models.Waiter
+	Accents       []string
+}
+
 func (h *Handler) FragmentTabsList(w http.ResponseWriter, r *http.Request) {
 	tabs, err := db.GetActiveTabs(h.db)
 	if err != nil {

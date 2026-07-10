@@ -92,7 +92,17 @@ func (h *Handler) PostWaiterTheme(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	w.WriteHeader(http.StatusNoContent)
+	waiter, err := db.GetWaiter(h.db, waiterId)
+	if err != nil {
+		slog.Error("failed to fetch waiter after theme change", "waiter_id", waiterId, "error", err)
+		http.Error(w, "failed to fetch waiter", http.StatusInternalServerError)
+		return
+	}
+
+	h.renderFragment(w, "theme-picker", themePickerFragmentData{
+		CurrentWaiter: &waiter,
+		Themes:        h.themes,
+	})
 }
 
 func (h *Handler) PostWaiterAccent(w http.ResponseWriter, r *http.Request) {
@@ -114,7 +124,17 @@ func (h *Handler) PostWaiterAccent(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	w.WriteHeader(http.StatusNoContent)
+	waiter, err := db.GetWaiter(h.db, waiterId)
+	if err != nil {
+		slog.Error("failed to fetch waiter after accent change", "waiter_id", waiterId, "error", err)
+		http.Error(w, "failed to fetch waiter", http.StatusInternalServerError)
+		return
+	}
+
+	h.renderFragment(w, "accent-picker", accentPickerFragmentData{
+		CurrentWaiter: &waiter,
+		Accents:       []string{"pink", "red", "orange", "yellow", "green", "blue", "cyan", "purple"},
+	})
 }
 
 func (h *Handler) PostWaiterLightMode(w http.ResponseWriter, r *http.Request) {
