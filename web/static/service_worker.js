@@ -1,8 +1,9 @@
-const SHELL_CACHE = 'ardoise-shell-v2';
+const SHELL_CACHE = 'ardoise-shell-v3';
 const LIVE_CACHE  = 'ardoise-live-v1';
 
 const SHELL_ASSETS = [
 	'/static/css/main.css',
+	'/static/css/fonts.css',
 	'/static/css/util.css',
 	'/static/css/components/layout.css',
 	'/static/css/components/button.css',
@@ -20,6 +21,12 @@ const SHELL_ASSETS = [
 	'/static/css/themes/everforest.css',
 	'/static/css/themes/kanagawa.css',
 	'/static/css/themes/sarnai.css',
+	'/static/fonts/bebas-neue-v16-latin/bebas-neue-v16-latin-regular.woff2',
+	'/static/fonts/dm-sans-v17-latin/dm-sans-v17-latin-regular.woff2',
+	'/static/fonts/dm-sans-v17-latin/dm-sans-v17-latin-500.woff2',
+	'/static/fonts/dm-sans-v17-latin/dm-sans-v17-latin-600.woff2',
+	'/static/fonts/dm-mono-v16-latin/dm-mono-v16-latin-regular.woff2',
+	'/static/fonts/dm-mono-v16-latin/dm-mono-v16-latin-500.woff2',
 	'/static/js/ui.js',
 	'/static/js/themes.js',
 	'/static/js/tab.js',

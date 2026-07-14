@@ -1,0 +1,53 @@
+@font-face {
+  font-family: 'Bebas Neue';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/static/fonts/bebas-neue-v16-latin/bebas-neue-v16-latin-regular.woff2') format('woff2'),
+       url('/static/fonts/bebas-neue-v16-latin/bebas-neue-v16-latin-regular.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/static/fonts/dm-sans-v17-latin/dm-sans-v17-latin-regular.woff2') format('woff2'),
+       url('/static/fonts/dm-sans-v17-latin/dm-sans-v17-latin-regular.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/static/fonts/dm-sans-v17-latin/dm-sans-v17-latin-500.woff2') format('woff2'),
+       url('/static/fonts/dm-sans-v17-latin/dm-sans-v17-latin-500.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/static/fonts/dm-sans-v17-latin/dm-sans-v17-latin-600.woff2') format('woff2'),
+       url('/static/fonts/dm-sans-v17-latin/dm-sans-v17-latin-600.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'DM Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/static/fonts/dm-mono-v16-latin/dm-mono-v16-latin-regular.woff2') format('woff2'),
+       url('/static/fonts/dm-mono-v16-latin/dm-mono-v16-latin-regular.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'DM Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/static/fonts/dm-mono-v16-latin/dm-mono-v16-latin-500.woff2') format('woff2'),
+       url('/static/fonts/dm-mono-v16-latin/dm-mono-v16-latin-500.woff') format('woff');
+}
