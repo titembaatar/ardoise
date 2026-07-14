@@ -6,6 +6,10 @@
 - **themes**: multiple selectable color themes (ardoise, everforest, kanagawa, sarnai), each with a light variant, stored per waiter and switchable instantly from the account page
 - **themes**: light mode toggle, independent of the selected theme
 
+### Fixes
+- **offline**: self-host Fonts, Phosphor Icons, and htmx instead of loading them from CDNs. Cross-origin CDN requests return opaque responses to the service worker (no way to tell a cached success from a cached failure), which broke offline mode once the colorscheme feature
+- **offline**: cache theme CSS and other new theme-related assets in the service worker shell cache; refresh cached pages when a waiter's settings change
+
 ### Refactor
 - **css**: restructure main.css into three-layer token system, raw palette, semantic aliases and accent overrides
 

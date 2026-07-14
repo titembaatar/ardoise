@@ -33,6 +33,7 @@ const SHELL_ASSETS = [
 	'/static/vendor/phosphor-icons/Fonts/bold/Phosphor-Bold.woff2',
 	'/static/vendor/phosphor-icons/Fonts/fill/style.css',
 	'/static/vendor/phosphor-icons/Fonts/fill/Phosphor-Fill.woff2',
+	'/static/js/htmx.js',
 	'/static/js/ui.js',
 	'/static/js/themes.js',
 	'/static/js/tab.js',
