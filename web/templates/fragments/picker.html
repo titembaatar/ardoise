@@ -1,5 +1,5 @@
 {{define "picker-fragment"}}
-<div class="flex flex-col gap-4 mb-4">
+<div class="flex flex-col gap-4 mb-2 pt-2 pb-2 picker-bars" >
     <div class="flex gap-2 scroll-h" id="cat-bar">
         {{range .Categories}}
         <button class="btn {{if eq .Id $.ActiveCatId}}active{{end}}"
