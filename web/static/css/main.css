@@ -13,6 +13,8 @@
 @import './components/pinpad.css';
 @import './components/switch.css';
 
+[x-cloak] { display: none !important; }
+
 :root {
   --clr-base:    #1a1814;
   --clr-surface: #242019;

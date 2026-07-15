@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'ardoise-shell-v3';
+const SHELL_CACHE = 'ardoise-shell-v4';
 const LIVE_CACHE  = 'ardoise-live-v1';
 
 const SHELL_ASSETS = [
@@ -34,6 +34,7 @@ const SHELL_ASSETS = [
 	'/static/vendor/phosphor-icons/Fonts/fill/style.css',
 	'/static/vendor/phosphor-icons/Fonts/fill/Phosphor-Fill.woff2',
 	'/static/vendor/htmx/htmx.js',
+	'/static/vendor/alpinejs/alpine.js',
 	'/static/js/ui.js',
 	'/static/js/themes.js',
 	'/static/js/tab.js',
