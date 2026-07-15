@@ -2,11 +2,14 @@
 
 {{define "content"}}
 {{if .IsAdmin}}
-<form method="GET" action="/history" class="mb-4">
-    <input type="date" name="date"
-    value="{{.Date.Format "2006-01-02"}}"
-    class="input input--block"
-    onchange="this.form.submit()">
+<form method="GET"
+	action="/history"
+	class="mb-4">
+	<input type="date"
+		name="date"
+		value="{{.Date.Format "2006-01-02"}}"
+		class="input input--block"
+		onchange="this.form.submit()">
 </form>
 {{else}}
 <div class="text-mono text-sm text-dim mb-4">{{.Date.Format "02/01/2006"}}</div>
@@ -14,35 +17,38 @@
 
 {{if .Tabs}}
 <div class="flex flex-col gap-4">
-    {{range .Tabs}}
-    <div class="card flex flex-col">
-        <div class="flex items-center gap-4 cursor-pointer"
-            hx-get="/fragments/history/tabs/{{.Id}}/rounds"
-            hx-target="#rounds-{{.Id}}"
-            hx-trigger="click once"
-            onclick="toggleHidden(document.getElementById('rounds-{{.Id}}'));
+	{{range .Tabs}}
+	<div class="card flex flex-col">
+		<div class="flex items-center gap-4 cursor-pointer"
+			hx-get="/fragments/history/tabs/{{.Id}}/rounds"
+			hx-target="#rounds-{{.Id}}"
+			hx-trigger="click once"
+			onclick="toggleHidden(document.getElementById('rounds-{{.Id}}'));
             toggleHidden(document.getElementById('tab-icon-down-{{.Id}}'));
             toggleHidden(document.getElementById('tab-icon-up-{{.Id}}'))">
-            <div class="flex-1">
-                <div class="card__name">{{.Name}}</div>
-                <div class="card__meta">
-                    {{.DisplayId}}{{if .ClosedAt}} · {{formatTimePtr .ClosedAt}}{{end}}
-                </div>
-            </div>
-            <div class="card__total">{{formatPrice .Total}}</div>
-            <i class="ph ph-caret-down text-dim" id="tab-icon-down-{{.Id}}"></i>
-            <i class="ph ph-caret-up text-dim hidden" id="tab-icon-up-{{.Id}}"></i>
-        </div>
-        <div id="rounds-{{.Id}}" class="hidden flex flex-col gap-6 mt-4 slim">
-            <!-- rounds lazy loaded with HTMX -->
-        </div>
-    </div>
-    {{end}}
+			<div class="flex-1">
+				<div class="card__name">{{.Name}}</div>
+				<div class="card__meta">
+					{{.DisplayId}}{{if .ClosedAt}} · {{formatTimePtr .ClosedAt}}{{end}}
+				</div>
+			</div>
+			<div class="card__total">{{formatPrice .Total}}</div>
+			<i class="ph ph-caret-down text-dim"
+				id="tab-icon-down-{{.Id}}"></i>
+			<i class="ph ph-caret-up text-dim hidden"
+				id="tab-icon-up-{{.Id}}"></i>
+		</div>
+		<div id="rounds-{{.Id}}"
+			class="hidden flex flex-col gap-6 mt-4 slim">
+			<!-- rounds lazy loaded with HTMX -->
+		</div>
+	</div>
+	{{end}}
 </div>
 {{else}}
 <div class="empty">
-    <div class="empty__icon"><i class="ph ph-clock-counter-clockwise"></i></div>
-    Au boulot !
+	<div class="empty__icon"><i class="ph ph-clock-counter-clockwise"></i></div>
+	Au boulot !
 </div>
 {{end}}
 {{end}}

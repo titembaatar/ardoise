@@ -1,133 +1,168 @@
 {{define "admin-addon-groups"}}
 <form class="flex gap-2"
-    hx-post="/api/addon-groups"
-    hx-swap="none"
-    hx-on::after-request="if(event.detail.successful){
+	hx-post="/api/addon-groups"
+	hx-swap="none"
+	hx-on::after-request="if(event.detail.successful){
     this.reset();
     htmx.ajax('GET', '/fragments/admin/addon-groups', {target:'#admin-content', swap:'innerHTML'}); }">
-    <input type="text" name="name" placeholder="Nouveau groupe d'extras" class="input flex-1" required>
-    <button type="submit" class="btn btn--primary btn--stretch">
-        <i class="ph ph-plus"></i>
-    </button>
+	<input required
+		type="text"
+		name="name"
+		placeholder="Nouveau groupe d'extras"
+		class="input flex-1">
+	<button type="submit"
+		class="btn btn--primary btn--stretch">
+		<i class="ph ph-plus"></i>
+	</button>
 </form>
 
 <div class="divider"></div>
 
 <div class="flex flex-col gap-2">
-    {{range .AddonGroups}}
-    {{$group := .}}
-    {{$open := eq $group.Id $.ActiveAddonGroupId}}
-    <div class="card flex-col" id="ag-{{$group.Id}}">
+	{{range .AddonGroups}}
+	{{$group := .}}
+	{{$open := eq $group.Id $.ActiveAddonGroupId}}
+	<div id="ag-{{$group.Id}}"
+		class="card flex-col">
 
-        <div class="flex items-center gap-2 cursor-pointer"
-            id="ag-view-{{$group.Id}}"
-            onclick="toggleHidden(document.getElementById('agi-section-{{$group.Id}}'));
+		<div id="ag-view-{{$group.Id}}"
+			class="flex items-center gap-2 cursor-pointer"
+			onclick="toggleHidden(document.getElementById('agi-section-{{$group.Id}}'));
             toggleHidden(document.getElementById('ag-caret-down-{{$group.Id}}'));
             toggleHidden(document.getElementById('ag-caret-up-{{$group.Id}}'))">
-            <i class="ph ph-caret-down text-dim {{if $open}}hidden{{end}}" id="ag-caret-down-{{$group.Id}}"></i>
-            <i class="ph ph-caret-up text-dim {{if not $open}}hidden{{end}}" id="ag-caret-up-{{$group.Id}}"></i>
-            <span class="card__name flex-1">{{$group.Name}}</span>
-            <div class="flex gap-2" onclick="event.stopPropagation()">
-                <button class="btn btn--icon btn--sm"
-                    onclick="toggleHidden(document.getElementById('ag-view-{{$group.Id}}'));
+			<i id="ag-caret-down-{{$group.Id}}"
+				class="ph ph-caret-down text-dim {{if $open}}hidden{{end}}"></i>
+			<i id="ag-caret-up-{{$group.Id}}"
+				class="ph ph-caret-up text-dim {{if not $open}}hidden{{end}}"></i>
+			<span class="card__name flex-1">{{$group.Name}}</span>
+			<div class="flex gap-2"
+				onclick="event.stopPropagation()">
+				<button class="btn btn--icon btn--sm"
+					onclick="toggleHidden(document.getElementById('ag-view-{{$group.Id}}'));
                     toggleHidden(document.getElementById('ag-edit-{{$group.Id}}'))">
-                    <i class="ph ph-pencil-simple"></i>
-                </button>
-                <button class="btn btn--icon btn--sm btn--danger"
-                    hx-delete="/api/addon-groups/{{$group.Id}}"
-                    hx-confirm="Supprimer {{$group.Name}} ?"
-                    hx-swap="none"
-                    hx-on::after-request="if(event.detail.successful){
+					<i class="ph ph-pencil-simple"></i>
+				</button>
+				<button class="btn btn--icon btn--sm btn--danger"
+					hx-delete="/api/addon-groups/{{$group.Id}}"
+					hx-confirm="Supprimer {{$group.Name}} ?"
+					hx-swap="none"
+					hx-on::after-request="if(event.detail.successful){
                     htmx.ajax('GET', '/fragments/admin/addon-groups', {target:'#admin-content', swap:'innerHTML'});
                     }">
-                    <i class="ph ph-trash"></i>
-                </button>
-            </div>
-        </div>
+					<i class="ph ph-trash"></i>
+				</button>
+			</div>
+		</div>
 
-        <div class="hidden mt-2" id="ag-edit-{{$group.Id}}">
-            <form class="flex gap-2"
-                hx-patch="/api/addon-groups/{{$group.Id}}"
-                hx-swap="none"
-                hx-on::after-request="if(event.detail.successful){
+		<div id="ag-edit-{{$group.Id}}"
+			class="hidden mt-2">
+			<form class="flex gap-2"
+				hx-patch="/api/addon-groups/{{$group.Id}}"
+				hx-swap="none"
+				hx-on::after-request="if(event.detail.successful){
                 toggleHidden(document.getElementById('ag-view-{{$group.Id}}'));
                 toggleHidden(document.getElementById('ag-edit-{{$group.Id}}'));
                 htmx.ajax('GET', '/fragments/admin/addon-groups?addon_group_id={{$group.Id}}', {target:'#admin-content', swap:'innerHTML'});
                 }">
-                <input type="text" name="name" value="{{$group.Name}}" class="input flex-1" required>
-                <button type="submit" class="btn btn--primary btn--stretch"><i class="ph ph-check"></i></button>
-                <button type="button" class="btn btn--stretch"
-                    onclick="toggleHidden(document.getElementById('ag-view-{{$group.Id}}'));
+				<input required
+					type="text"
+					name="name"
+					value="{{$group.Name}}"
+					class="input flex-1">
+				<button type="submit"
+					class="btn btn--primary btn--stretch">
+					<i class="ph ph-check"></i>
+				</button>
+				<button type="button"
+					class="btn btn--stretch"
+					onclick="toggleHidden(document.getElementById('ag-view-{{$group.Id}}'));
                     toggleHidden(document.getElementById('ag-edit-{{$group.Id}}'))">
-                    <i class="ph ph-x"></i>
-                </button>
-            </form>
-        </div>
+					<i class="ph ph-x"></i>
+				</button>
+			</form>
+		</div>
 
-        <div id="agi-section-{{$group.Id}}"
-            class="{{if not $open}}hidden {{end}}pl-4 bl-2 mt-2 flex flex-col gap-2"
-            onclick="event.stopPropagation()">
+		<div id="agi-section-{{$group.Id}}"
+			class="{{if not $open}}hidden {{end}}pl-4 bl-2 mt-2 flex flex-col gap-2"
+			onclick="event.stopPropagation()">
 
-            <form class="flex gap-2"
-                hx-post="/api/addon-groups/{{$group.Id}}/items"
-                hx-swap="none"
-                hx-on::after-request="if(event.detail.successful){
+			<form class="flex gap-2"
+				hx-post="/api/addon-groups/{{$group.Id}}/items"
+				hx-swap="none"
+				hx-on::after-request="if(event.detail.successful){
                 this.reset();
                 htmx.ajax('GET', '/fragments/admin/addon-groups?addon_group_id={{$group.Id}}', {target:'#admin-content', swap:'innerHTML'});
                 }">
-                <input type="text" name="name" placeholder="ex: Glaçon, Verre…" class="input flex-1" required>
-                <button type="submit" class="btn btn--primary btn--stretch"><i class="ph ph-plus"></i></button>
-            </form>
+				<input required
+					type="text"
+					name="name"
+					placeholder="ex: Glaçon, Verre…"
+					class="input flex-1">
+				<button type="submit"
+					class="btn btn--primary btn--stretch">
+					<i class="ph ph-plus"></i>
+				</button>
+			</form>
 
-            {{range $group.Items}}
-            {{$item := .}}
-            <div id="agi-{{$item.Id}}">
-                <div class="flex items-center gap-2" id="agi-view-{{$item.Id}}">
-                    <span class="flex-1 text-dim">{{$item.Name}}</span>
-                    <button class="btn btn--icon btn--sm"
-                        onclick="toggleHidden(document.getElementById('agi-view-{{$item.Id}}'));
+			{{range $group.Items}}
+			{{$item := .}}
+			<div id="agi-{{$item.Id}}">
+				<div id="agi-view-{{$item.Id}}"
+					class="flex items-center gap-2">
+					<span class="flex-1 text-dim">{{$item.Name}}</span>
+					<button class="btn btn--icon btn--sm"
+						onclick="toggleHidden(document.getElementById('agi-view-{{$item.Id}}'));
                         toggleHidden(document.getElementById('agi-edit-{{$item.Id}}'))">
-                        <i class="ph ph-pencil-simple"></i>
-                    </button>
-                    <button class="btn btn--icon btn--sm btn--danger"
-                        hx-delete="/api/addon-groups/{{$group.Id}}/items/{{$item.Id}}"
-                        hx-confirm="Supprimer {{$item.Name}} ?"
-                        hx-swap="none"
-                        hx-on::after-request="if(event.detail.successful){
+						<i class="ph ph-pencil-simple"></i>
+					</button>
+					<button class="btn btn--icon btn--sm btn--danger"
+						hx-delete="/api/addon-groups/{{$group.Id}}/items/{{$item.Id}}"
+						hx-confirm="Supprimer {{$item.Name}} ?"
+						hx-swap="none"
+						hx-on::after-request="if(event.detail.successful){
                         htmx.ajax('GET', '/fragments/admin/addon-groups?addon_group_id={{$group.Id}}', {target:'#admin-content', swap:'innerHTML'});
                         }">
-                        <i class="ph ph-trash"></i>
-                    </button>
-                </div>
-                <div class="hidden mt-2" id="agi-edit-{{$item.Id}}">
-                    <form class="flex gap-2"
-                        hx-patch="/api/addon-groups/{{$group.Id}}/items/{{$item.Id}}"
-                        hx-swap="none"
-                        hx-on::after-request="if(event.detail.successful){
+						<i class="ph ph-trash"></i>
+					</button>
+				</div>
+				<div id="agi-edit-{{$item.Id}}"
+					class="hidden mt-2">
+					<form class="flex gap-2"
+						hx-patch="/api/addon-groups/{{$group.Id}}/items/{{$item.Id}}"
+						hx-swap="none"
+						hx-on::after-request="if(event.detail.successful){
                         toggleHidden(document.getElementById('agi-view-{{$item.Id}}'));
                         toggleHidden(document.getElementById('agi-edit-{{$item.Id}}'));
                         htmx.ajax('GET', '/fragments/admin/addon-groups?addon_group_id={{$group.Id}}', {target:'#admin-content', swap:'innerHTML'});
                         }">
-                        <input type="text" name="name" value="{{$item.Name}}" class="input flex-1" required>
-                        <button type="submit" class="btn btn--primary btn--stretch"><i class="ph ph-check"></i></button>
-                        <button type="button" class="btn btn--stretch"
-                            onclick="toggleHidden(document.getElementById('agi-view-{{$item.Id}}'));
+						<input required
+							type="text"
+							name="name"
+							value="{{$item.Name}}"
+							class="input flex-1">
+						<button type="submit"
+							class="btn btn--primary btn--stretch">
+							<i class="ph ph-check"></i>
+						</button>
+						<button type="button"
+							class="btn btn--stretch"
+							onclick="toggleHidden(document.getElementById('agi-view-{{$item.Id}}'));
                             toggleHidden(document.getElementById('agi-edit-{{$item.Id}}'))">
-                            <i class="ph ph-x"></i>
-                        </button>
-                    </form>
-                </div>
-            </div>
-            {{end}}
-        </div>
-    </div>
-    {{end}}
+							<i class="ph ph-x"></i>
+						</button>
+					</form>
+				</div>
+			</div>
+			{{end}}
+		</div>
+	</div>
+	{{end}}
 
-    {{if not .AddonGroups}}
-    <div class="empty">
-        <div class="empty__icon"><i class="ph ph-plus-circle"></i></div>
-        Aucun groupe d'extras
-    </div>
-    {{end}}
+	{{if not .AddonGroups}}
+	<div class="empty">
+		<div class="empty__icon"><i class="ph ph-plus-circle"></i></div>
+		Aucun groupe d'extras
+	</div>
+	{{end}}
 </div>
 {{end}}

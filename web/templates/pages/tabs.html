@@ -2,30 +2,44 @@
 
 {{define "content"}}
 <div id="tabs-list">
-    {{template "tabs-list" .}}
+	{{template "tabs-list" .}}
 </div>
 
 <dialog id="modal-new-tab">
-    <div class="flex">
-        <div class="dialog__title mb-4 flex-1">Nouvelle ardoise</div>
-        <button type="button" class="btn btn--icon" commandfor="modal-new-tab" command="close">
-            <i class="ph ph-x"></i>
-        </button>
-    </div>
-    <form method="GET" action="/rounds/new">
-        <div class="field">
-            <label class="field__label">
-                Nom
-                <input class="input input--block" type="text" name="name" autocomplete="off" placeholder="optionnel" autofocus>
-            </label>
-        </div>
-        <div class="flex">
-            <button type="submit" class="btn btn--primary btn--lg flex-1">Ouvrir l'ardoise</button>
-        </div>
-    </form>
+	<div class="flex">
+		<div class="dialog__title mb-4 flex-1">Nouvelle ardoise</div>
+		<button type="button"
+			command="close"
+			commandfor="modal-new-tab"
+			class="btn btn--icon">
+			<i class="ph ph-x"></i>
+		</button>
+	</div>
+	<form method="GET"
+		action="/rounds/new">
+		<div class="field">
+			<label class="field__label">
+				Nom
+				<input autofocus
+					autocomplete="off"
+					type="text"
+					name="name"
+					placeholder="optionnel"
+					class="input input--block">
+			</label>
+		</div>
+		<div class="flex">
+			<button type="submit"
+				class="btn btn--primary btn--lg flex-1">
+				Ouvrir l'ardoise
+			</button>
+		</div>
+	</form>
 </dialog>
 
-<button class="btn fab" commandfor="modal-new-tab" command="show-modal">
-    <i class="ph-bold ph-plus"></i>
+<button command="show-modal"
+	commandfor="modal-new-tab"
+	class="btn fab">
+	<i class="ph-bold ph-plus"></i>
 </button>
 {{end}}

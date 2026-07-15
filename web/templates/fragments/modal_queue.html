@@ -1,11 +1,15 @@
 {{define "modal-queue"}}
 <dialog id="modal-queue">
-    <div class="flex items-center justify-between mb-4">
-        <div class="dialog__title">File d'attente</div>
-        <button type="button" class="btn btn--icon" commandfor="modal-queue" command="close">
-            <i class="ph ph-x"></i>
-        </button>
-    </div>
-    <div id="modal-queue-list" class="flex flex-col gap-3"></div>
+	<div class="flex items-center justify-between mb-4">
+		<div class="dialog__title">File d'attente</div>
+		<button type="button"
+			command="close"
+			commandfor="modal-queue"
+			class="btn btn--icon">
+			<i class="ph ph-x"></i>
+		</button>
+	</div>
+	<div id="modal-queue-list"
+		class="flex flex-col gap-3"></div>
 </dialog>
 {{end}}

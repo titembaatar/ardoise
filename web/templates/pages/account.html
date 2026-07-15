@@ -2,80 +2,115 @@
 
 {{define "content"}}
 <div class="card flex items-center justify-between mb-2"
-    onclick="document.getElementById('pin-change-modal').showModal()">
-    <div>
-        <div class="card__name">Code PIN</div>
-        <div class="card__text">Changer votre code à 4 chiffres</div>
-    </div>
-    <button type="button" class="btn btn--icon">
-        <i class="ph ph-key"></i>
-    </button>
+	onclick="document.getElementById('pin-change-modal').showModal()">
+	<div>
+		<div class="card__name">Code PIN</div>
+		<div class="card__text">Changer votre code à 4 chiffres</div>
+	</div>
+	<button type="button"
+		class="btn btn--icon">
+		<i class="ph ph-key"></i>
+	</button>
 </div>
 
 <label class="card flex items-center justify-between mb-2">
-    <div>
-        <div class="card__name">Tri alphabétique</div>
-        <div class="card__text">Trier les articles par ordre alphabétique</div>
-    </div>
-    <span class="switch">
-        <input type="checkbox" {{if .CurrentWaiter.SortAlpha}}checked{{end}}
-        hx-post="/account/sort-alpha"
-        hx-swap="none"
-        hx-on::after-request="if(!event.detail.successful){ this.checked = !this.checked; showToast('Erreur', 'danger'); }">
-        <span class="switch__track"></span>
-    </span>
+	<div>
+		<div class="card__name">Tri alphabétique</div>
+		<div class="card__text">Trier les articles par ordre alphabétique</div>
+	</div>
+	<span class="switch">
+		<input type="checkbox"
+			{{if .CurrentWaiter.SortAlpha}}checked{{end}}
+			hx-post="/account/sort-alpha"
+			hx-swap="none"
+			hx-on::after-request="if(!event.detail.successful){ this.checked = !this.checked; showToast('Erreur', 'danger'); }">
+		<span class="switch__track"></span>
+	</span>
 </label>
 
 <label class="card flex items-center justify-between mb-2">
-    <div>
-        <div class="card__name">Mode clair</div>
-        <div class="card__text">Basculer vers le thème clair</div>
-    </div>
-    <span class="switch">
-        <input type="checkbox" {{if .CurrentWaiter.LightMode}}checked{{end}}
-        hx-post="/account/light-mode"
-        hx-swap="none"
-        hx-on::after-request="if(event.detail.successful){ toggleLightMode(); } else { this.checked = !this.checked; showToast('Erreur', 'danger'); }">
-        <span class="switch__track"></span>
-    </span>
+	<div>
+		<div class="card__name">Mode clair</div>
+		<div class="card__text">Basculer vers le thème clair</div>
+	</div>
+	<span class="switch">
+		<input type="checkbox"
+			{{if .CurrentWaiter.LightMode}}checked{{end}}
+			hx-post="/account/light-mode"
+			hx-swap="none"
+			hx-on::after-request="if(event.detail.successful){ toggleLightMode(); } else { this.checked = !this.checked; showToast('Erreur', 'danger'); }">
+		<span class="switch__track"></span>
+	</span>
 </label>
 
 {{template "theme-picker" .}}
 {{template "accent-picker" .}}
 
 <dialog id="pin-change-modal">
-    <div class="flex flex-col items-center">
-        <div class="dialog__title mb-4">Nouveau code PIN</div>
-        {{if .FirstPin}}
-        <p class="text-dim text-sm mb-2">Choisissez votre propre code pour continuer.</p>
-        {{end}}
-        <form method="POST" action="/account/pin" class="page-setup__form" data-pinpad style="margin: 0;">
-            <input type="hidden" name="pin" data-pin-value>
-            <div class="pin-dots" data-pin-dots>
-                <span class="pin-dot"></span>
-                <span class="pin-dot"></span>
-                <span class="pin-dot"></span>
-                <span class="pin-dot"></span>
-            </div>
-            <div class="pin-keypad">
-                <button type="button" class="btn" data-pin-digit="1">1</button>
-                <button type="button" class="btn" data-pin-digit="2">2</button>
-                <button type="button" class="btn" data-pin-digit="3">3</button>
-                <button type="button" class="btn" data-pin-digit="4">4</button>
-                <button type="button" class="btn" data-pin-digit="5">5</button>
-                <button type="button" class="btn" data-pin-digit="6">6</button>
-                <button type="button" class="btn" data-pin-digit="7">7</button>
-                <button type="button" class="btn" data-pin-digit="8">8</button>
-                <button type="button" class="btn" data-pin-digit="9">9</button>
-                <span></span>
-                <button type="button" class="btn" data-pin-digit="0">0</button>
-                <button type="button" class="btn" data-pin-backspace>⌫</button>
-            </div>
-        </form>
-        <button type="button" class="btn w-full mt-4" commandfor="pin-change-modal" command="close">
-            Annuler
-        </button>
-    </div>
+	<div class="flex flex-col items-center">
+		<div class="dialog__title mb-4">Nouveau code PIN</div>
+		{{if .FirstPin}}
+		<p class="text-dim text-sm mb-2">Choisissez votre propre code pour continuer.</p>
+		{{end}}
+		<form method="POST"
+			action="/account/pin"
+			class="page-setup__form"
+			data-pinpad
+			style="margin: 0;">
+			<input type="hidden"
+				name="pin"
+				data-pin-value>
+			<div class="pin-dots"
+				data-pin-dots>
+				<span class="pin-dot"></span>
+				<span class="pin-dot"></span>
+				<span class="pin-dot"></span>
+				<span class="pin-dot"></span>
+			</div>
+			<div class="pin-keypad">
+				<button type="button"
+					class="btn"
+					data-pin-digit="1">1</button>
+				<button type="button"
+					class="btn"
+					data-pin-digit="2">2</button>
+				<button type="button"
+					class="btn"
+					data-pin-digit="3">3</button>
+				<button type="button"
+					class="btn"
+					data-pin-digit="4">4</button>
+				<button type="button"
+					class="btn"
+					data-pin-digit="5">5</button>
+				<button type="button"
+					class="btn"
+					data-pin-digit="6">6</button>
+				<button type="button"
+					class="btn"
+					data-pin-digit="7">7</button>
+				<button type="button"
+					class="btn"
+					data-pin-digit="8">8</button>
+				<button type="button"
+					class="btn"
+					data-pin-digit="9">9</button>
+				<span></span>
+				<button type="button"
+					class="btn"
+					data-pin-digit="0">0</button>
+				<button type="button"
+					class="btn"
+					data-pin-backspace>⌫</button>
+			</div>
+		</form>
+		<button type="button"
+			class="btn w-full mt-4"
+			commandfor="pin-change-modal"
+			command="close">
+			Annuler
+		</button>
+	</div>
 </dialog>
 
 {{if .FirstPin}}

@@ -1,8 +1,8 @@
 {{define "admin-waiters"}}
 <form class="flex gap-2"
-    hx-post="/api/waiters"
-    hx-swap="none"
-    hx-on::after-request="if(event.detail.successful){
+	hx-post="/api/waiters"
+	hx-swap="none"
+	hx-on::after-request="if(event.detail.successful){
     const d = JSON.parse(event.detail.xhr.responseText);
     this.reset();
     htmx.ajax('GET', '/fragments/admin/waiters', {target:'#admin-content', swap:'innerHTML'}).then(() => {
@@ -11,30 +11,38 @@
     document.getElementById('pin-modal').showModal();
     });
     }">
-    <input type="text" name="name" placeholder="Nouveau serveur" class="input flex-1" required>
-    <button type="submit" class="btn btn--primary btn--stretch">
-        <i class="ph ph-plus"></i>
-    </button>
+	<input required
+		type="text"
+		name="name"
+		placeholder="Nouveau serveur"
+		class="input flex-1">
+	<button type="submit"
+		class="btn btn--primary btn--stretch">
+		<i class="ph ph-plus"></i>
+	</button>
 </form>
 
 <div class="divider"></div>
 
 <div class="flex flex-col gap-2">
-    {{range .Waiters}}
-    <div class="card flex-col" id="waiter-{{.Id}}">
-        <div class="flex items-center gap-2" id="waiter-view-{{.Id}}">
-            <div class="flex-1">
-                <div class="card__name">
-                    {{.Name}}
-                    {{if .MustChangePin}}<span class="pill pill--info text-xs">PIN non défini</span>{{end}}
-                </div>
-            </div>
-            <div class="flex gap-2">
-                <button class="btn btn--icon"
-                    hx-post="/api/waiters/{{.Id}}/reset-pin"
-                    hx-confirm="Réinitialiser le code PIN de {{.Name}} ?"
-                    hx-swap="none"
-                    hx-on::after-request="if(event.detail.successful){
+	{{range .Waiters}}
+	<div id="waiter-{{.Id}}"
+		class="card flex-col">
+		<div id="waiter-view-{{.Id}}"
+			class="flex items-center gap-2">
+			<div class="flex-1">
+				<div class="card__name">
+					{{.Name}}
+					{{if .MustChangePin}}<span class="pill pill--info text-xs">PIN non défini</span>{{end}}
+				</div>
+			</div>
+			<div class="flex gap-2">
+				<button title="Réinitialiser le PIN"
+					class="btn btn--icon"
+					hx-post="/api/waiters/{{.Id}}/reset-pin"
+					hx-confirm="Réinitialiser le code PIN de {{.Name}} ?"
+					hx-swap="none"
+					hx-on::after-request="if(event.detail.successful){
                     const d = JSON.parse(event.detail.xhr.responseText);
                     htmx.ajax('GET', '/fragments/admin/waiters', {target:'#admin-content', swap:'innerHTML'}).then(() => {
                     document.getElementById('pin-modal-name').textContent = d.name;
@@ -43,71 +51,82 @@
                     });
                     } else {
                     showToast('Erreur lors de la réinitialisation', 'danger');
-                    }"
-                    title="Réinitialiser le PIN">
-                    <i class="ph ph-key"></i>
-                </button>
-                <button class="btn btn--icon"
-                    onclick="toggleHidden(document.getElementById('waiter-view-{{.Id}}')); toggleHidden(document.getElementById('waiter-edit-{{.Id}}'))">
-                    <i class="ph ph-pencil-simple"></i>
-                </button>
-                <button class="btn btn--icon btn--danger"
-                    hx-delete="/api/waiters/{{.Id}}"
-                    hx-confirm="Supprimer {{.Name}} ?"
-                    hx-swap="none"
-                    hx-on::after-request="if(event.detail.successful){ htmx.ajax('GET', '/fragments/admin/waiters', {target:'#admin-content', swap:'innerHTML'}); }">
-                    <i class="ph ph-trash"></i>
-                </button>
-            </div>
-        </div>
-        <div class="grid-4 mt-2">
-            <button class="btn gap-1 flex-1 {{if .IsAdmin}}btn--primary{{end}}"
-                hx-post="/api/waiters/{{.Id}}/toggle"
-                hx-swap="none"
-                hx-on::after-request="if(event.detail.successful){ htmx.ajax('GET', '/fragments/admin/waiters', {target:'#admin-content', swap:'innerHTML'}); }"
-                title="Toggle admin">
-                <i class="ph ph-user-gear"></i>
-                <span class="text-xs uppercase">Admin</span>
-            </button>
-            <button class="btn gap-1 flex-1 {{if .SortAlpha}}btn--primary{{end}}"
-                hx-post="/api/waiters/{{.Id}}/toggle-sort"
-                hx-swap="none"
-                hx-on::after-request="if(event.detail.successful){ htmx.ajax('GET', '/fragments/admin/waiters', {target:'#admin-content', swap:'innerHTML'}); }"
-                title="Tri alphabétique">
-                <i class="ph ph-sort-ascending"></i>
-                <span class="text-xs uppercase">ABC</span>
-            </button>
-        </div>
-        <div class="hidden mt-2" id="waiter-edit-{{.Id}}">
-            <form class="flex gap-2"
-                hx-patch="/api/waiters/{{.Id}}"
-                hx-swap="none"
-                hx-on::after-request="if(event.detail.successful){ toggleHidden(document.getElementById('waiter-view-{{.Id}}')); toggleHidden(document.getElementById('waiter-edit-{{.Id}}')); htmx.ajax('GET', '/fragments/admin/waiters', {target:'#admin-content', swap:'innerHTML'}); }">
-                <input type="text" name="name" value="{{.Name}}" class="input flex-1" required>
-                <button type="submit" class="btn btn--primary btn--stretch">
-                    <i class="ph ph-check"></i>
-                </button>
-                <button type="button" class="btn btn--stretch"
-                    onclick="toggleHidden(document.getElementById('waiter-view-{{.Id}}')); toggleHidden(document.getElementById('waiter-edit-{{.Id}}'))">
-                    <i class="ph ph-x"></i>
-                </button>
-            </form>
-        </div>
-    </div>
-    {{end}}
+                    }">
+					<i class="ph ph-key"></i>
+				</button>
+				<button class="btn btn--icon"
+					onclick="toggleHidden(document.getElementById('waiter-view-{{.Id}}'));
+					toggleHidden(document.getElementById('waiter-edit-{{.Id}}'))">
+					<i class="ph ph-pencil-simple"></i>
+				</button>
+				<button class="btn btn--icon btn--danger"
+					hx-delete="/api/waiters/{{.Id}}"
+					hx-confirm="Supprimer {{.Name}} ?"
+					hx-swap="none"
+					hx-on::after-request="if(event.detail.successful){ htmx.ajax('GET', '/fragments/admin/waiters', {target:'#admin-content', swap:'innerHTML'}); }">
+					<i class="ph ph-trash"></i>
+				</button>
+			</div>
+		</div>
+		<div class="grid-4 mt-2">
+			<button title="Toggle admin"
+				class="btn gap-1 flex-1 {{if .IsAdmin}}btn--primary{{end}}"
+				hx-post="/api/waiters/{{.Id}}/toggle"
+				hx-swap="none"
+				hx-on::after-request="if(event.detail.successful){ htmx.ajax('GET', '/fragments/admin/waiters', {target:'#admin-content', swap:'innerHTML'}); }">
+				<i class="ph ph-user-gear"></i>
+				<span class="text-xs uppercase">Admin</span>
+			</button>
+			<button title="Tri alphabétique"
+				class="btn gap-1 flex-1 {{if .SortAlpha}}btn--primary{{end}}"
+				hx-post="/api/waiters/{{.Id}}/toggle-sort"
+				hx-swap="none"
+				hx-on::after-request="if(event.detail.successful){ htmx.ajax('GET', '/fragments/admin/waiters', {target:'#admin-content', swap:'innerHTML'}); }">
+				<i class="ph ph-sort-ascending"></i>
+				<span class="text-xs uppercase">ABC</span>
+			</button>
+		</div>
+		<div id="waiter-edit-{{.Id}}"
+			class="hidden mt-2">
+			<form class="flex gap-2"
+				hx-patch="/api/waiters/{{.Id}}"
+				hx-swap="none"
+				hx-on::after-request="if(event.detail.successful){ toggleHidden(document.getElementById('waiter-view-{{.Id}}')); toggleHidden(document.getElementById('waiter-edit-{{.Id}}')); htmx.ajax('GET', '/fragments/admin/waiters', {target:'#admin-content', swap:'innerHTML'}); }">
+				<input required
+					type="text"
+					name="name"
+					value="{{.Name}}"
+					class="input flex-1">
+				<button type="submit"
+					class="btn btn--primary btn--stretch">
+					<i class="ph ph-check"></i>
+				</button>
+				<button type="button"
+					class="btn btn--stretch"
+					onclick="toggleHidden(document.getElementById('waiter-view-{{.Id}}')); toggleHidden(document.getElementById('waiter-edit-{{.Id}}'))">
+					<i class="ph ph-x"></i>
+				</button>
+			</form>
+		</div>
+	</div>
+	{{end}}
 </div>
 
 <dialog id="pin-modal">
-    <div class="dialog__title mb-4">Nouveau code PIN</div>
-    <p class="text-base mb-4">
-    Code pour <strong id="pin-modal-name"></strong> :
-    <span class="text-accent text-mono text-lg" id="pin-modal-code"></span>
-    </p>
-    <p class="text-dim text-sm mb-4">
-    Notez ce code, il ne sera plus affiché. Le serveur devra le changer à sa prochaine connexion.
-    </p>
-    <button type="button" class="btn w-full btn--primary" commandfor="pin-modal" command="close">
-        Compris
-    </button>
+	<div class="dialog__title mb-4">Nouveau code PIN</div>
+	<p class="text-base mb-4">
+		Code pour <strong id="pin-modal-name"></strong> :
+		<span id="pin-modal-code"
+			class="text-accent text-mono text-lg"></span>
+	</p>
+	<p class="text-dim text-sm mb-4">
+		Notez ce code, il ne sera plus affiché. Le serveur devra le changer à sa prochaine connexion.
+	</p>
+	<button type="button"
+		command="close"
+		commandfor="pin-modal"
+		class="btn w-full btn--primary">
+		Compris
+	</button>
 </dialog>
 {{end}}

@@ -1,173 +1,217 @@
 {{define "picker-fragment"}}
-<div class="flex flex-col gap-4 mb-2 pt-2 pb-2 picker-bars" >
-    <div class="flex gap-2 scroll-h" id="cat-bar">
-        {{range .Categories}}
-        <button class="btn {{if eq .Id $.ActiveCatId}}active{{end}}"
-            hx-get="/fragments/picker?cat_id={{.Id}}"
-            hx-target="#picker-section"
-            hx-swap="innerHTML"
-            onclick="setActive(this, '#cat-bar .btn')">
-            {{.Name}}
-        </button>
-        {{end}}
-    </div>
-    {{if .SubCategories}}
-    <div class="flex gap-2 scroll-h" id="subcat-bar">
-        {{range .SubCategories}}
-        <button class="btn {{if eq .Id $.ActiveSubCatId}}active{{end}}"
-            hx-get="/fragments/picker?cat_id={{$.ActiveCatId}}&sub_cat_id={{.Id}}"
-            hx-target="#picker-section"
-            hx-swap="innerHTML"
-            onclick="setActive(this, '#subcat-bar .btn')">
-            {{.Name}}
-        </button>
-        {{end}}
-    </div>
-    {{end}}
+<div class="flex flex-col gap-4 mb-2 pt-2 pb-2 picker-bars">
+	<div id="cat-bar"
+		class="flex gap-2 scroll-h">
+		{{range .Categories}}
+		<button class="btn {{if eq .Id $.ActiveCatId}}active{{end}}"
+			hx-get="/fragments/picker?cat_id={{.Id}}"
+			hx-target="#picker-section"
+			hx-swap="innerHTML"
+			onclick="setActive(this, '#cat-bar .btn')">
+			{{.Name}}
+		</button>
+		{{end}}
+	</div>
+	{{if .SubCategories}}
+	<div id="subcat-bar"
+		class="flex gap-2 scroll-h">
+		{{range .SubCategories}}
+		<button class="btn {{if eq .Id $.ActiveSubCatId}}active{{end}}"
+			hx-get="/fragments/picker?cat_id={{$.ActiveCatId}}&sub_cat_id={{.Id}}"
+			hx-target="#picker-section"
+			hx-swap="innerHTML"
+			onclick="setActive(this, '#subcat-bar .btn')">
+			{{.Name}}
+		</button>
+		{{end}}
+	</div>
+	{{end}}
 </div>
 
 <div id="items-section">
-    {{if .Items}}
-    <div class="flex flex-col gap-2">
-        {{range .Items}}
-        {{$item := .}}
-        {{$hasAddons := gt (len $item.Addons) 0}}
-        <div class="card flex-col" id="article-{{$item.Id}}">
-            {{if $item.Variants}}
-            {{$default := defaultVariant $item.Variants}}
-            <div class="flex items-center gap-2 min-h-base">
-                {{if $default}}
-                <button class="btn btn--square"
-                    onclick="toggleHidden(document.getElementById('note-{{$item.Id}}-{{if $default}}{{$default.Id}}{{else}}0{{end}}'))"
-                    title="Note">
-                    <i class="ph ph-note-pencil"></i>
-                </button>
-                {{else}}
-                <button class="btn btn--square btn--ghost"></button>
-                {{end}}
-                {{if hasNonDefaultVariants $item.Variants}}
-                <span class="flex-1 cursor-pointer"
-                    onclick="toggleHidden(document.getElementById('variant-expand-{{$item.Id}}'));
+	{{if .Items}}
+	<div class="flex flex-col gap-2">
+		{{range .Items}}
+		{{$item := .}}
+		{{$hasAddons := gt (len $item.Addons) 0}}
+		<div id="article-{{$item.Id}}"
+			class="card flex-col">
+			{{if $item.Variants}}
+			{{$default := defaultVariant $item.Variants}}
+			<div class="flex items-center gap-2 min-h-base">
+				{{if $default}}
+				<button title="Note"
+					class="btn btn--square"
+					onclick="toggleHidden(document.getElementById('note-{{$item.Id}}-{{if $default}}{{$default.Id}}{{else}}0{{end}}'))">
+					<i class="ph ph-note-pencil"></i>
+				</button>
+				{{else}}
+				<button class="btn btn--square btn--ghost"></button>
+				{{end}}
+				{{if hasNonDefaultVariants $item.Variants}}
+				<span class="flex-1 cursor-pointer"
+					onclick="toggleHidden(document.getElementById('variant-expand-{{$item.Id}}'));
                     this.querySelector('i').classList.toggle('ph-caret-down');
                     this.querySelector('i').classList.toggle('ph-caret-up')">
-                    {{$item.Name}} <i class="ph ph-caret-down text-dim text-sm"></i>
-                </span>
-                {{else}}
-                <span class="flex-1">{{$item.Name}}</span>
-                {{end}}
-                <span class="text-mono text-sm text-dim">{{formatPrice $item.Price}}</span>
-                {{if $default}}
-                <div class="flex items-center gap-2">
-                    <button class="btn btn--square" onclick="setQty({{$item.Id}}, {{$default.Id}}, {{variantLabel $item.Name $default.Name}}, {{variantPrice $default $item.Price}}, -1)">-</button>
-                    <span class="text-mono text-dim text-center text-lg" id="qty-{{$item.Id}}-{{$default.Id}}">0</span>
-                    <button class="btn btn--square" onclick="setQty({{$item.Id}}, {{$default.Id}}, {{variantLabel $item.Name $default.Name}}, {{variantPrice $default $item.Price}}, 1)">+</button>
-                </div>
-                {{end}}
-            </div>
-            {{if $default}}
-            <div class="card__body hidden" id="note-{{$item.Id}}-{{$default.Id}}">
-                <input type="text" placeholder="Note..." class="input input--block"
-                oninput="setNote({{$item.Id}}, {{$default.Id}}, this.value)">
-                {{if $hasAddons}}
-                <div class="list list--no-border">
-                    {{range $item.Addons}}
-                    <div class="list__item">
-                        <span class="list__name">{{.Name}}</span>
-                        <div class="flex items-center gap-2">
-                            <button class="btn btn--square" onclick="setAddonQty({{$item.Id}}, {{$default.Id}}, {{.Name}}, -1)">-</button>
-                            <span class="text-mono text-dim text-center text-lg" id="addon-qty-{{$item.Id}}-{{$default.Id}}-{{.Name}}">0</span>
-                            <button class="btn btn--square" onclick="setAddonQty({{$item.Id}}, {{$default.Id}}, {{.Name}}, 1)">+</button>
-                        </div>
-                    </div>
-                    {{end}}
-                </div>
-                {{end}}
-            </div>
-            {{end}}
-            <div class="list hidden" id="variant-expand-{{$item.Id}}">
-                {{range $item.Variants}}
-                {{if not .IsDefault}}
-                {{$vid := .Id}}
-                <div class="list__item">
-                    <button class="btn btn--square"
-                        onclick="toggleHidden(document.getElementById('note-{{$item.Id}}-{{$vid}}'))"
-                        title="Note">
-                        <i class="ph ph-note-pencil"></i>
-                    </button>
-                    <span class="list__name">
-                        {{.Name}}
-                        {{if or .Price .PriceMod}}<span class="text-mono text-sm">· {{formatPrice (variantPrice . $item.Price)}}</span>{{end}}
-                    </span>
-                    <div class="flex items-center gap-2">
-                        <button class="btn btn--square" onclick="setQty({{$item.Id}}, {{$vid}}, {{variantLabel $item.Name .Name}}, {{variantPrice . $item.Price}}, -1)">-</button>
-                        <span class="text-mono text-dim text-lg text-center" id="qty-{{$item.Id}}-{{$vid}}">0</span>
-                        <button class="btn btn--square" onclick="setQty({{$item.Id}}, {{$vid}}, {{variantLabel $item.Name .Name}}, {{variantPrice . $item.Price}}, 1)">+</button>
-                    </div>
-                </div>
-                <div class="card__body hidden" id="note-{{$item.Id}}-{{$vid}}">
-                    <input type="text" placeholder="Note..."
-                    class="input input--block"
-                    oninput="setNote({{$item.Id}}, {{$vid}}, this.value)">
-                    {{if $hasAddons}}
-                    <div class="list list--no-border">
-                        {{range $item.Addons}}
-                        <div class="list__item">
-                            <span class="list__name">{{.Name}}</span>
-                            <div class="flex items-center gap-2">
-                                <button class="btn btn--square" onclick="setAddonQty({{$item.Id}}, {{$vid}}, {{.Name}}, -1)">-</button>
-                                <span class="text-mono text-center text-lg" id="addon-qty-{{$item.Id}}-{{$vid}}-{{.Name}}">0</span>
-                                <button class="btn btn--square" onclick="setAddonQty({{$item.Id}}, {{$vid}}, {{.Name}}, 1)">+</button>
-                            </div>
-                        </div>
-                        {{end}}
-                    </div>
-                    {{end}}
-                </div>
-                {{end}}
-                {{end}}
-            </div>
-            {{else}}
-            <div class="flex items-center gap-2">
-                <button class="btn btn--square"
-                    onclick="toggleHidden(document.getElementById('note-{{$item.Id}}-0'))"
-                    title="Note">
-                    <i class="ph ph-note-pencil"></i>
-                </button>
-                <span class="flex-1">{{$item.Name}}</span>
-                <span class="text-mono text-sm text-dim">{{formatPrice $item.Price}}</span>
-                <div class="flex items-center gap-2">
-                    <button class="btn btn--square" onclick="setQty({{$item.Id}}, null, {{$item.Name}}, {{$item.Price}}, -1)">-</button>
-                    <span class="text-mono text-dim text-lg text-center" id="qty-{{$item.Id}}-0">0</span>
-                    <button class="btn btn--square" onclick="setQty({{$item.Id}}, null, {{$item.Name}}, {{$item.Price}}, 1)">+</button>
-                </div>
-            </div>
-            <div class="card__body hidden" id="note-{{$item.Id}}-0">
-                {{if $hasAddons}}
-                <div class="list">
-                    {{range $item.Addons}}
-                    <div class="list__item">
-                        <span class="list__name">{{.Name}}</span>
-                        <div class="flex items-center gap-2">
-                            <button class="btn btn--square" onclick="setAddonQty({{$item.Id}}, null, {{.Name}}, -1)">-</button>
-                            <span class="text-mono text-dim text-lg text-center" id="addon-qty-{{$item.Id}}-0-{{.Name}}">0</span>
-                            <button class="btn btn--square" onclick="setAddonQty({{$item.Id}}, null, {{.Name}}, 1)">+</button>
-                        </div>
-                    </div>
-                    {{end}}
-                </div>
-                {{end}}
-                <input type="text" placeholder="Note..." class="input input--block"
-                oninput="setNote({{$item.Id}}, null, this.value)">
-            </div>
-            {{end}}
-        </div>
-        {{end}}
-    </div>
-    {{else}}
-    <div class="empty">
-        <div class="empty__icon"><i class="ph ph-wine"></i></div>
-        Aucun article dans cette catégorie
-    </div>
-    {{end}}
+					{{$item.Name}} <i class="ph ph-caret-down text-dim text-sm"></i>
+				</span>
+				{{else}}
+				<span class="flex-1">{{$item.Name}}</span>
+				{{end}}
+				<span class="text-mono text-sm text-dim">{{formatPrice $item.Price}}</span>
+				{{if $default}}
+				<div class="flex items-center gap-2">
+					<button class="btn btn--square"
+						onclick="setQty({{$item.Id}}, {{$default.Id}}, {{variantLabel $item.Name $default.Name}}, {{variantPrice $default $item.Price}}, -1)">-</button>
+					<span id="qty-{{$item.Id}}-{{$default.Id}}"
+						class="text-mono text-dim text-center text-lg">0</span>
+					<button class="btn btn--square"
+						onclick="setQty({{$item.Id}}, {{$default.Id}}, {{variantLabel $item.Name $default.Name}}, {{variantPrice $default $item.Price}}, 1)">+</button>
+				</div>
+				{{end}}
+			</div>
+			{{if $default}}
+			<div id="note-{{$item.Id}}-{{$default.Id}}"
+				class="card__body hidden">
+				<input type="text"
+					placeholder="Note..."
+					class="input input--block"
+					oninput="setNote({{$item.Id}}, {{$default.Id}}, this.value)">
+				{{if $hasAddons}}
+				<div class="list list--no-border">
+					{{range $item.Addons}}
+					<div class="list__item">
+						<span class="list__name">{{.Name}}</span>
+						<div class="flex items-center gap-2">
+							<button class="btn btn--square"
+								onclick="setAddonQty({{$item.Id}}, {{$default.Id}}, {{.Name}}, -1)">-</button>
+							<span id="addon-qty-{{$item.Id}}-{{$default.Id}}-{{.Name}}"
+								class="text-mono text-dim text-center text-lg">
+								0
+							</span>
+							<button class="btn btn--square"
+								onclick="setAddonQty({{$item.Id}}, {{$default.Id}}, {{.Name}}, 1)">+</button>
+						</div>
+					</div>
+					{{end}}
+				</div>
+				{{end}}
+			</div>
+			{{end}}
+			<div id="variant-expand-{{$item.Id}}"
+				class="list hidden">
+				{{range $item.Variants}}
+				{{if not .IsDefault}}
+				{{$vid := .Id}}
+				<div class="list__item">
+					<button title="Note"
+						class="btn btn--square"
+						onclick="toggleHidden(document.getElementById('note-{{$item.Id}}-{{$vid}}'))">
+						<i class="ph ph-note-pencil"></i>
+					</button>
+					<span class="list__name">
+						{{.Name}}
+						{{if or .Price .PriceMod}}
+						<span class="text-mono text-sm">·
+							{{formatPrice (variantPrice . $item.Price)}}
+						</span>
+						{{end}}
+					</span>
+					<div class="flex items-center gap-2">
+						<button class="btn btn--square"
+							onclick="setQty({{$item.Id}}, {{$vid}}, {{variantLabel $item.Name .Name}}, {{variantPrice . $item.Price}}, -1)">-</button>
+						<span id="qty-{{$item.Id}}-{{$vid}}"
+							class="text-mono text-dim text-lg text-center">
+							0
+						</span>
+						<button class="btn btn--square"
+							onclick="setQty({{$item.Id}}, {{$vid}}, {{variantLabel $item.Name .Name}}, {{variantPrice . $item.Price}}, 1)">+</button>
+					</div>
+				</div>
+				<div id="note-{{$item.Id}}-{{$vid}}"
+					class="card__body hidden">
+					<input type="text"
+						placeholder="Note..."
+						class="input input--block"
+						oninput="setNote({{$item.Id}}, {{$vid}}, this.value)">
+					{{if $hasAddons}}
+					<div class="list list--no-border">
+						{{range $item.Addons}}
+						<div class="list__item">
+							<span class="list__name">{{.Name}}</span>
+							<div class="flex items-center gap-2">
+								<button class="btn btn--square"
+									onclick="setAddonQty({{$item.Id}}, {{$vid}}, {{.Name}}, -1)">-</button>
+								<span id="addon-qty-{{$item.Id}}-{{$vid}}-{{.Name}}"
+									class="text-mono text-center text-lg">
+									0
+								</span>
+								<button class="btn btn--square"
+									onclick="setAddonQty({{$item.Id}}, {{$vid}}, {{.Name}}, 1)">+</button>
+							</div>
+						</div>
+						{{end}}
+					</div>
+					{{end}}
+				</div>
+				{{end}}
+				{{end}}
+			</div>
+			{{else}}
+			<div class="flex items-center gap-2">
+				<button title="Note"
+					class="btn btn--square"
+					onclick="toggleHidden(document.getElementById('note-{{$item.Id}}-0'))">
+					<i class="ph ph-note-pencil"></i>
+				</button>
+				<span class="flex-1">{{$item.Name}}</span>
+				<span class="text-mono text-sm text-dim">{{formatPrice $item.Price}}</span>
+				<div class="flex items-center gap-2">
+					<button class="btn btn--square"
+						onclick="setQty({{$item.Id}}, null, {{$item.Name}}, {{$item.Price}}, -1)">-</button>
+					<span id="qty-{{$item.Id}}-0"
+						class="text-mono text-dim text-lg text-center">
+						0
+					</span>
+					<button class="btn btn--square"
+						onclick="setQty({{$item.Id}}, null, {{$item.Name}}, {{$item.Price}}, 1)">+</button>
+				</div>
+			</div>
+			<div id="note-{{$item.Id}}-0"
+				class="card__body hidden">
+				{{if $hasAddons}}
+				<div class="list">
+					{{range $item.Addons}}
+					<div class="list__item">
+						<span class="list__name">{{.Name}}</span>
+						<div class="flex items-center gap-2">
+							<button class="btn btn--square"
+								onclick="setAddonQty({{$item.Id}}, null, {{.Name}}, -1)">-</button>
+							<span id="addon-qty-{{$item.Id}}-0-{{.Name}}"
+								class="text-mono text-dim text-lg text-center">
+								0
+							</span>
+							<button class="btn btn--square"
+								onclick="setAddonQty({{$item.Id}}, null, {{.Name}}, 1)">+</button>
+						</div>
+					</div>
+					{{end}}
+				</div>
+				{{end}}
+				<input type="text"
+					placeholder="Note..."
+					class="input input--block"
+					oninput="setNote({{$item.Id}}, null, this.value)">
+			</div>
+			{{end}}
+		</div>
+		{{end}}
+	</div>
+	{{else}}
+	<div class="empty">
+		<div class="empty__icon"><i class="ph ph-wine"></i></div>
+		Aucun article dans cette catégorie
+	</div>
+	{{end}}
 </div>
 {{end}}

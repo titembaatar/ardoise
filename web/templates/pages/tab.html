@@ -1,7 +1,8 @@
 {{template "base.html" .}}
 
 {{define "content"}}
-<div id="tab-content" data-tab-id="{{.Tab.Id}}">
-    {{template "tab-content" .}}
+<div data-tab-id="{{.Tab.Id}}"
+	id="tab-content">
+	{{template "tab-content" .}}
 </div>
 {{end}}

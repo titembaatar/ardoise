@@ -1,51 +1,81 @@
 {{define "admin-printer"}}
 <div class="flex flex-col gap-4">
-    <div class="card flex flex-col gap-2">
-        <div class="card__name">Imprimante des reçus</div>
-        <form class="flex flex-col gap-3"
-            hx-patch="/api/settings/printer"
-            hx-swap="none"
-            hx-on::after-request="if(event.detail.successful){
+	<div class="card flex flex-col gap-2">
+		<div class="card__name">Imprimante des reçus</div>
+		<form class="flex flex-col gap-3"
+			hx-patch="/api/settings/printer"
+			hx-swap="none"
+			hx-on::after-request="if(event.detail.successful){
             showToast('Paramètres enregistrés', 'success');
             } else {
             showToast('Erreur lors de l\'enregistrement', 'danger');
             }">
 
-            <label class="flex flex-col gap-1">
-                <span class="text-dim text-sm">Adresse IP</span>
-                <input type="text" name="ip" value="{{.PrinterSettings.IP}}" class="input" placeholder="192.168.1.50" required>
-            </label>
+			<label class="flex flex-col gap-1">
+				<span class="text-dim text-sm">Adresse IP</span>
+				<input required
+					type="text"
+					name="ip"
+					value="{{.PrinterSettings.IP}}"
+					placeholder="192.168.1.50"
+					class="input">
+			</label>
 
-            <label class="flex flex-col gap-1">
-                <span class="text-dim text-sm">Port</span>
-                <input type="text" name="port" value="{{.PrinterSettings.Port}}" class="input" placeholder="9100" required>
-            </label>
+			<label class="flex flex-col gap-1">
+				<span class="text-dim text-sm">Port</span>
+				<input required
+					type="text"
+					name="port"
+					value="{{.PrinterSettings.Port}}"
+					placeholder="9100"
+					class="input">
+			</label>
 
-            <label class="flex flex-col gap-1">
-                <span class="text-dim text-sm">Largeur du papier de reçu</span>
-                <select name="paper_width" class="input">
-                    <option value="58" {{if eq .PrinterSettings.Chars 32}}selected{{end}}>58mm</option>
-                    <option value="80" {{if eq .PrinterSettings.Chars 48}}selected{{end}}>80mm</option>
-                </select>
-            </label>
+			<label class="flex flex-col gap-1">
+				<span class="text-dim text-sm">Largeur du papier de reçu</span>
+				<select name="paper_width"
+					class="input">
+					<option {{if eq .PrinterSettings.Chars 32}}selected{{end}}
+						value="58">
+						58mm
+					</option>
+					<option {{if eq .PrinterSettings.Chars 48}}selected{{end}}
+						value="80">
+						80mm
+					</option>
+				</select>
+			</label>
 
-            <label class="flex flex-col gap-1">
-                <span class="text-dim text-sm">Taille de la police du reçu des tournées</span>
-                <select name="round_scale" class="input">
-                    <option value="1" {{if eq .PrinterSettings.RoundScale 1}}selected{{end}}>Normale</option>
-                    <option value="2" {{if eq .PrinterSettings.RoundScale 2}}selected{{end}}>Double</option>
-                </select>
-            </label>
+			<label class="flex flex-col gap-1">
+				<span class="text-dim text-sm">Taille de la police du reçu des tournées</span>
+				<select name="round_scale"
+					class="input">
+					<option {{if eq .PrinterSettings.RoundScale 1}}selected{{end}}
+						value="1">
+						Normale
+					</option>
+					<option {{if eq .PrinterSettings.RoundScale 2}}selected{{end}}
+						value="2">
+						Double
+					</option>
+				</select>
+			</label>
 
-            <label class="flex flex-col gap-1">
-                <span class="text-dim text-sm">Lignes vierges au début du reçu</span>
-                <input type="number" name="blank_lines" value="{{.PrinterSettings.BlankLines}}" min="0" max="10" class="input">
-            </label>
+			<label class="flex flex-col gap-1">
+				<span class="text-dim text-sm">Lignes vierges au début du reçu</span>
+				<input type="number"
+					name="blank_lines"
+					value="{{.PrinterSettings.BlankLines}}"
+					min="0"
+					max="10"
+					class="input">
+			</label>
 
-            <button type="submit" class="btn btn--primary">
-                <i class="ph ph-check"></i> Enregistrer
-            </button>
-        </form>
-    </div>
+			<button type="submit"
+				class="btn btn--primary">
+				<i class="ph ph-check"></i> Enregistrer
+			</button>
+		</form>
+	</div>
 </div>
 {{end}}

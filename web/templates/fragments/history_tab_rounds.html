@@ -3,45 +3,48 @@
 {{if .Rounds}}
 {{range .Rounds}}
 <div class="flex flex-col overflow-hidden">
-    <div class="flex items-center gap-4 cursor-pointer"
-        onclick="toggleHidden(document.getElementById('round-items-{{.Id}}'));
+	<div class="flex items-center gap-4 cursor-pointer"
+		onclick="toggleHidden(document.getElementById('round-items-{{.Id}}'));
         toggleHidden(document.getElementById('round-icon-down-{{.Id}}'));
         toggleHidden(document.getElementById('round-icon-up-{{.Id}}'))">
-        <span class="text-mono text-sm text-dim uppercase flex-1">
-            #{{.RoundNum}} · {{formatTime .CreatedAt}}
-        </span>
-        {{if eq .Status "paid"}}
-        {{if eq .PaymentMethod "card"}}
-        <span class="pill pill--info">CB</span>
-        {{else if eq .PaymentMethod "cash"}}
-        <span class="pill pill--success">CASH</span>
-        {{else}}
-        <span class="pill pill--success">Payé</span>
-        {{end}}
-        {{end}}
-        <span class="text-mono text-sm {{if eq .Status "paid"}}text-dim{{else}}text-accent{{end}}">
-            {{formatPrice .SubTotal}}
-        </span>
-        <i class="ph ph-caret-down text-dim hidden" id="round-icon-down-{{.Id}}"></i>
-        <i class="ph ph-caret-up text-dim" id="round-icon-up-{{.Id}}"></i>
-    </div>
-    <div class="list" id="round-items-{{.Id}}">
-        {{range .Items}}
-        <div class="list__item">
-            <span class="list__label">{{.Quantity}}x</span>
-            <span class="list__name">
-                {{.ItemName}}{{if .VariantName}} <span class="text-dim">{{.VariantName}}</span>{{end}}
-            </span>
-            <span class="list__value">{{formatPrice .LineTotal}}</span>
-        </div>
-        {{end}}
-    </div>
+		<span class="text-mono text-sm text-dim uppercase flex-1">
+			#{{.RoundNum}} · {{formatTime .CreatedAt}}
+		</span>
+		{{if eq .Status "paid"}}
+		{{if eq .PaymentMethod "card"}}
+		<span class="pill pill--info">CB</span>
+		{{else if eq .PaymentMethod "cash"}}
+		<span class="pill pill--success">CASH</span>
+		{{else}}
+		<span class="pill pill--success">Payé</span>
+		{{end}}
+		{{end}}
+		<span class="text-mono text-sm {{if eq .Status "paid"}}text-dim{{else}}text-accent{{end}}">
+			{{formatPrice .SubTotal}}
+		</span>
+		<i id="round-icon-down-{{.Id}}"
+			class="ph ph-caret-down text-dim hidden"></i>
+		<i id="round-icon-up-{{.Id}}"
+			class="ph ph-caret-up text-dim"></i>
+	</div>
+	<div id="round-items-{{.Id}}"
+		class="list">
+		{{range .Items}}
+		<div class="list__item">
+			<span class="list__label">{{.Quantity}}x</span>
+			<span class="list__name">
+				{{.ItemName}}{{if .VariantName}} <span class="text-dim">{{.VariantName}}</span>{{end}}
+			</span>
+			<span class="list__value">{{formatPrice .LineTotal}}</span>
+		</div>
+		{{end}}
+	</div>
 </div>
 {{end}}
 {{else}}
 <div class="empty">
-    <div class="empty__icon"><i class="ph ph-receipt"></i></div>
-    Aucune tournée
+	<div class="empty__icon"><i class="ph ph-receipt"></i></div>
+	Aucune tournée
 </div>
 {{end}}
 {{end}}
