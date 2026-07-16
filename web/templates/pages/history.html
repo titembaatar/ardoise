@@ -18,14 +18,13 @@
 {{if .Tabs}}
 <div class="flex flex-col gap-4">
 	{{range .Tabs}}
-	<div class="card flex flex-col">
+	<div class="card flex flex-col"
+		x-data="{ open: false }">
 		<div class="flex items-center gap-4 cursor-pointer"
 			hx-get="/fragments/history/tabs/{{.Id}}/rounds"
 			hx-target="#rounds-{{.Id}}"
 			hx-trigger="click once"
-			onclick="toggleHidden(document.getElementById('rounds-{{.Id}}'));
-            toggleHidden(document.getElementById('tab-icon-down-{{.Id}}'));
-            toggleHidden(document.getElementById('tab-icon-up-{{.Id}}'))">
+			@click="open = !open">
 			<div class="flex-1">
 				<div class="card__name">{{.Name}}</div>
 				<div class="card__meta">
@@ -34,12 +33,15 @@
 			</div>
 			<div class="card__total">{{formatPrice .Total}}</div>
 			<i class="ph ph-caret-down text-dim"
-				id="tab-icon-down-{{.Id}}"></i>
-			<i class="ph ph-caret-up text-dim hidden"
-				id="tab-icon-up-{{.Id}}"></i>
+				x-show="!open"></i>
+			<i class="ph ph-caret-up text-dim"
+				x-cloak
+				x-show="open"></i>
 		</div>
 		<div id="rounds-{{.Id}}"
-			class="hidden flex flex-col gap-6 mt-4 slim">
+			class="flex flex-col gap-6 mt-4 slim"
+			x-cloak
+			x-show="open">
 			<!-- rounds lazy loaded with HTMX -->
 		</div>
 	</div>

@@ -1,16 +1,16 @@
 {{define "tab-content"}}
 <div id="tab-header"
-	class="card flex flex-col mb-4">
-	<div id="tab-header-view"
-		class="flex items-center justify-between w-full">
+	class="card flex flex-col mb-4"
+	x-data="{ editing: false }">
+	<div class="flex items-center justify-between w-full"
+		x-show="!editing">
 		<div>
 			<div class="flex items-center flex-1">
 				<span class="card__title">{{.Tab.Name}}</span>
 				{{if eq .Tab.Status "active"}}
 				<button title="Renommer"
 					class="btn btn--icon"
-					onclick="toggleHidden(document.getElementById('tab-header-view'));
-                    toggleHidden(document.getElementById('tab-header-edit'))">
+					@click="editing = true">
 					<i class="ph ph-pencil-line"></i>
 				</button>
 				{{end}}
@@ -20,8 +20,9 @@
 		<div class="card__total">{{formatPrice .Tab.Total}}</div>
 	</div>
 	{{if eq .Tab.Status "active"}}
-	<div id="tab-header-edit"
-		class="hidden w-full mt-2">
+	<div x-cloak
+		x-show="editing"
+		class="w-full mt-2">
 		<form class="flex gap-2"
 			hx-patch="/api/tabs/{{.Tab.Id}}/update"
 			hx-swap="none"
@@ -37,8 +38,7 @@
 			</button>
 			<button type="button"
 				class="btn btn--stretch"
-				onclick="toggleHidden(document.getElementById('tab-header-view'));
-                toggleHidden(document.getElementById('tab-header-edit'))">
+				@click="editing = false">
 				<i class="ph ph-x"></i>
 			</button>
 		</form>
