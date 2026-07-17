@@ -5,7 +5,12 @@ WORKDIR /build
 COPY go.mod go.sum ./
 RUN go mod download
 
+RUN go install github.com/a-h/templ/cmd/templ@latest
+
 COPY . .
+
+RUN templ generate
+
 RUN go build -o ardoise ./cmd/ardoise
 
 FROM alpine:3.21

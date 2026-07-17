@@ -12,3 +12,4 @@ tmp
 .air.toml
 ardoise
 .hydration
+*_templ.go
