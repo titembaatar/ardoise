@@ -1,0 +1,38 @@
+package components
+
+templ Topbar(data BaseData) {
+	<header class="topbar">
+		if data.BackURL != "" {
+			<a href={ templ.URL(data.BackURL) } class="btn btn--icon btn--accent w-fit">
+				<i class="ph-bold ph-arrow-left"></i>
+			</a>
+		} else if data.ShowNav {
+			<form method="POST" action="/logout">
+				<button title="Déconnecter" type="submit" class="btn btn--icon btn--accent">
+					<i class="ph-bold ph-sign-out"></i>
+				</button>
+			</form>
+		} else {
+			<div></div>
+		}
+		<div id="topbar-center" class="topbar__center">
+			if data.ShowNav {
+				<i id="connectivity-icon" class="ph ph-lightning"></i>
+			}
+			<span id="topbar-title" class="topbar__title">{ data.Title }</span>
+			if data.ShowNav {
+				<button type="button" id="connectivity-pill" class="pill pill--tall hidden">
+					<i class="ph"></i>
+					<span></span>
+				</button>
+			}
+		</div>
+		if data.ShowNav {
+			<a href="/account" title="Mon compte" class="topbar__end btn btn--icon btn--accent w-fit">
+				<i class="ph-bold ph-user-circle"></i>
+			</a>
+		} else {
+			<div></div>
+		}
+	</header>
+}

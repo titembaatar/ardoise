@@ -1,0 +1,38 @@
+package components
+
+templ Navbar(data BaseData) {
+	<nav class="navbar">
+		<a href="/" class={ navItemClass(data.ActiveNav, "tabs") }>
+			<i class={ navIconClass(data.ActiveNav, "tabs", "ph-fill", "ph-beer-bottle") }></i>
+			<span>Ardoises</span>
+		</a>
+		<a href="/history" class={ navItemClass(data.ActiveNav, "history") }>
+			<i class={ navIconClass(data.ActiveNav, "history", "ph-bold", "ph-clock-counter-clockwise") }></i>
+			<span>Historique</span>
+		</a>
+		if data.IsAdmin {
+			<a href="/stats" class={ navItemClass(data.ActiveNav, "stats") }>
+				<i class={ navIconClass(data.ActiveNav, "stats", "ph-fill", "ph-chart-bar") }></i>
+				<span>Stats</span>
+			</a>
+			<a href="/admin" class={ navItemClass(data.ActiveNav, "admin") }>
+				<i class={ navIconClass(data.ActiveNav, "admin", "ph-fill", "ph-gear") }></i>
+				<span>Admin</span>
+			</a>
+		}
+	</nav>
+}
+
+func navItemClass(activeNav, name string) string {
+	if activeNav == name {
+		return "navbar__item active"
+	}
+	return "navbar__item"
+}
+
+func navIconClass(activeNav, name, iconActiveVariant, iconName string) string {
+	if activeNav == name {
+		return iconActiveVariant + " " + iconName
+	}
+	return "ph " + iconName
+}

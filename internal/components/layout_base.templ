@@ -1,0 +1,79 @@
+package components
+
+type BaseData struct {
+	Title      string
+	BarName    string
+	BackURL    string
+	ShowNav    bool
+	ActiveNav  string
+	IsAdmin    bool
+	WithBasket bool
+	Theme      string
+	Accent     string
+	LightMode  bool
+}
+
+templ Base(data BaseData) {
+	<!DOCTYPE html>
+	<html lang="fr" data-theme={ themeAttr(data.Theme, data.LightMode) } data-accent={ data.Accent }>
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+			<meta name="mobile-web-app-capable" content="yes"/>
+			<meta name="apple-mobile-web-app-capable" content="yes"/>
+			<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+			<meta name="apple-mobile-web-app-title" content="Ardoise"/>
+			<meta name="theme-color" content="#1a1814"/>
+			<title>{ data.Title } - Ardoise</title>
+			<link href="/static/manifest.json" rel="manifest"/>
+			<link href="/static/icons/icon-180.png" rel="apple-touch-icon"/>
+			<link href="/static/vendor/phosphor-icons/Fonts/regular/style.css" rel="stylesheet"/>
+			<link href="/static/vendor/phosphor-icons/Fonts/bold/style.css" rel="stylesheet"/>
+			<link href="/static/vendor/phosphor-icons/Fonts/fill/style.css" rel="stylesheet"/>
+			<link href="/static/css/main.css" rel="stylesheet"/>
+			<link href={ "/static/css/themes/" + data.Theme + ".css" } rel="stylesheet"/>
+			<script src="/static/vendor/htmx/htmx.js" defer></script>
+			<script src="/static/vendor/alpine/alpine.js" defer></script>
+			<script src="/static/js/ui.js" defer></script>
+			<script src="/static/js/themes.js" defer></script>
+			<script src="/static/js/tab.js" defer></script>
+			<script src="/static/js/pinpad.js" defer></script>
+			<script src="/static/js/offline_queue.js" defer></script>
+			<script src="/static/js/tabs_merge.js" defer></script>
+			<script src="/static/js/queue_sync.js" defer></script>
+			<script src="/static/js/live.js" defer></script>
+			<script src="/static/js/service_worker_register.js" defer></script>
+			if data.WithBasket {
+				<script src="/static/js/basket.js" defer></script>
+			}
+			if data.IsAdmin {
+				<script src="/static/js/fragment_admin_items.js" defer></script>
+				<script src="/static/js/fragment_admin_categories.js" defer></script>
+			}
+		</head>
+		if data.ShowNav {
+			<body class="has-navbar">
+				@Topbar(data)
+				<main class="main">
+					{ children... }
+				</main>
+				@Navbar(data)
+				@ModalQueue()
+			</body>
+		} else {
+			<body>
+				@Topbar(data)
+				<main class="main">
+					{ children... }
+				</main>
+			</body>
+		}
+	</html>
+}
+
+func themeAttr(theme string, lightMode bool) string {
+	if lightMode {
+		return theme + "-light"
+	}
+	return theme
+}
