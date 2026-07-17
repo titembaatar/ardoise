@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"time"
 
+	"ardoise/internal/components"
 	"ardoise/internal/db"
 )
 
@@ -21,10 +22,10 @@ func (h *Handler) PagePin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	h.renderStandalone(w, "pages/pin.html", PinData{
+	components.PinPage(components.PinPageData{
 		PinWaiterId:   waiterId,
 		PinWaiterName: waiter.Name,
-	})
+	}).Render(r.Context(), w)
 }
 
 func (h *Handler) PostPin(w http.ResponseWriter, r *http.Request) {
@@ -48,18 +49,18 @@ func (h *Handler) PostPin(w http.ResponseWriter, r *http.Request) {
 
 	switch outcome.Result {
 	case db.LoginLocked:
-		h.renderStandalone(w, "pages/pin.html", PinData{
+		components.PinPage(components.PinPageData{
 			PinWaiterId:   waiterId,
 			PinWaiterName: waiter.Name,
 			PinError:      "Trop de tentatives. Réessayez dans " + formatLockRemaining(outcome.LockedUntil) + ".",
-		})
+		}).Render(r.Context(), w)
 		return
 	case db.LoginWrongPin:
-		h.renderStandalone(w, "pages/pin.html", PinData{
+		components.PinPage(components.PinPageData{
 			PinWaiterId:   waiterId,
 			PinWaiterName: waiter.Name,
 			PinError:      "Code incorrect.",
-		})
+		}).Render(r.Context(), w)
 		return
 	}
 

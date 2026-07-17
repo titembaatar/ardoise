@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"ardoise/internal/components"
 	"ardoise/internal/db"
 	"ardoise/internal/models"
 )
@@ -18,10 +19,10 @@ func (h *Handler) PageLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	h.renderStandalone(w, "pages/login.html", LoginData{
+	components.LoginPage(components.LoginPageData{
 		BarName: h.barName,
 		Waiters: waiters,
-	})
+	}).Render(r.Context(), w)
 }
 
 func (h *Handler) PostLogin(w http.ResponseWriter, r *http.Request) {

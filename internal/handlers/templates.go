@@ -106,17 +106,6 @@ type AccountData struct {
 	Accents       []string
 }
 
-type LoginData struct {
-	BarName string
-	Waiters []models.Waiter
-}
-
-type PinData struct {
-	PinWaiterId   int
-	PinWaiterName string
-	PinError      string
-}
-
 var baseTmpl *template.Template
 
 func InitTemplates() error {
@@ -241,24 +230,6 @@ func (h *Handler) renderFragment(w http.ResponseWriter, name string, data any) {
 
 	var buf bytes.Buffer
 	if err := t.ExecuteTemplate(&buf, name, data); err != nil {
-		slog.Error("template execution failed", "template", name, "error", err)
-		http.Error(w, "template error", http.StatusInternalServerError)
-		return
-	}
-
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	buf.WriteTo(w)
-}
-
-func (h *Handler) renderStandalone(w http.ResponseWriter, name string, data any) {
-	t, err := template.ParseFiles("web/templates/" + name)
-	if err != nil {
-		http.Error(w, "template error: "+err.Error(), http.StatusInternalServerError)
-		return
-	}
-
-	var buf bytes.Buffer
-	if err := t.ExecuteTemplate(&buf, filepath.Base(name), data); err != nil {
 		slog.Error("template execution failed", "template", name, "error", err)
 		http.Error(w, "template error", http.StatusInternalServerError)
 		return
