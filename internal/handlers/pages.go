@@ -11,27 +11,27 @@ import (
 	"ardoise/internal/models"
 )
 
-func (h *Handler) PageSetup(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) PageLogin(w http.ResponseWriter, r *http.Request) {
 	waiters, err := db.GetWaiters(h.db)
 	if err != nil {
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
 
-	h.renderStandalone(w, "pages/setup.html", SetupData{
+	h.renderStandalone(w, "pages/login.html", LoginData{
 		BarName: h.barName,
 		Waiters: waiters,
 	})
 }
 
-func (h *Handler) PostSetup(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) PostLogin(w http.ResponseWriter, r *http.Request) {
 	waiterIdStr := r.FormValue("waiter_id")
 	if _, err := strconv.Atoi(waiterIdStr); err != nil {
-		http.Redirect(w, r, "/setup", http.StatusSeeOther)
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
 
-	http.Redirect(w, r, "/login?waiter_id="+waiterIdStr, http.StatusSeeOther)
+	http.Redirect(w, r, "/pin?waiter_id="+waiterIdStr, http.StatusSeeOther)
 }
 
 func (h *Handler) adminPage(w http.ResponseWriter, r *http.Request, title, fragmentURL string) {
@@ -82,7 +82,7 @@ func (h *Handler) PageAdminPrinter(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) PageTabs(w http.ResponseWriter, r *http.Request) {
 	if _, ok := h.getWaiterIdFromCookie(r); !ok {
-		http.Redirect(w, r, "/setup", http.StatusSeeOther)
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
 
@@ -225,7 +225,7 @@ func (h *Handler) PageNewRound(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) PageHistory(w http.ResponseWriter, r *http.Request) {
 	if _, ok := h.getWaiterIdFromCookie(r); !ok {
-		http.Redirect(w, r, "/setup", http.StatusSeeOther)
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
 

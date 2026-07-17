@@ -8,57 +8,57 @@ import (
 	"ardoise/internal/db"
 )
 
-func (h *Handler) PageLogin(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) PagePin(w http.ResponseWriter, r *http.Request) {
 	waiterId, err := strconv.Atoi(r.URL.Query().Get("waiter_id"))
 	if err != nil {
-		http.Redirect(w, r, "/setup", http.StatusSeeOther)
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
 
 	waiter, err := db.GetWaiter(h.db, waiterId)
 	if err != nil {
-		http.Redirect(w, r, "/setup", http.StatusSeeOther)
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
 
-	h.renderStandalone(w, "pages/login.html", LoginData{
-		LoginWaiterId:   waiterId,
-		LoginWaiterName: waiter.Name,
+	h.renderStandalone(w, "pages/pin.html", PinData{
+		PinWaiterId:   waiterId,
+		PinWaiterName: waiter.Name,
 	})
 }
 
-func (h *Handler) PostLogin(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) PostPin(w http.ResponseWriter, r *http.Request) {
 	waiterId, err := strconv.Atoi(r.FormValue("waiter_id"))
 	if err != nil {
-		http.Redirect(w, r, "/setup", http.StatusSeeOther)
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
 
 	waiter, err := db.GetWaiter(h.db, waiterId)
 	if err != nil {
-		http.Redirect(w, r, "/setup", http.StatusSeeOther)
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
 
 	outcome, err := db.AttemptLogin(h.db, waiterId, r.FormValue("pin"))
 	if err != nil {
-		http.Redirect(w, r, "/setup", http.StatusSeeOther)
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
 
 	switch outcome.Result {
 	case db.LoginLocked:
-		h.renderStandalone(w, "pages/login.html", LoginData{
-			LoginWaiterId:   waiterId,
-			LoginWaiterName: waiter.Name,
-			LoginError:      "Trop de tentatives. Réessayez dans " + formatLockRemaining(outcome.LockedUntil) + ".",
+		h.renderStandalone(w, "pages/pin.html", PinData{
+			PinWaiterId:   waiterId,
+			PinWaiterName: waiter.Name,
+			PinError:      "Trop de tentatives. Réessayez dans " + formatLockRemaining(outcome.LockedUntil) + ".",
 		})
 		return
 	case db.LoginWrongPin:
-		h.renderStandalone(w, "pages/login.html", LoginData{
-			LoginWaiterId:   waiterId,
-			LoginWaiterName: waiter.Name,
-			LoginError:      "Code incorrect.",
+		h.renderStandalone(w, "pages/pin.html", PinData{
+			PinWaiterId:   waiterId,
+			PinWaiterName: waiter.Name,
+			PinError:      "Code incorrect.",
 		})
 		return
 	}

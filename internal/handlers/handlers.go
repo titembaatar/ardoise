@@ -65,11 +65,11 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 }
 
 func (h *Handler) registerPageRoutes(mux *http.ServeMux) {
-	mux.HandleFunc("GET /setup", h.PageSetup)
-	mux.HandleFunc("POST /setup", h.PostSetup)
 	mux.HandleFunc("GET /login", h.PageLogin)
 	mux.HandleFunc("POST /login", h.PostLogin)
 	mux.HandleFunc("POST /logout", h.PostLogout)
+	mux.HandleFunc("GET /pin", h.PagePin)
+	mux.HandleFunc("POST /pin", h.PostPin)
 
 	mux.HandleFunc("GET /", h.PageTabs)
 	mux.HandleFunc("GET /service_worker.js", h.ServiceWorker)

@@ -10,13 +10,13 @@ import (
 func (h *Handler) PageAccount(w http.ResponseWriter, r *http.Request) {
 	waiterId, ok := h.getWaiterIdFromCookie(r)
 	if !ok {
-		http.Redirect(w, r, "/setup", http.StatusSeeOther)
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
 
 	waiter, err := db.GetWaiter(h.db, waiterId)
 	if err != nil {
-		http.Redirect(w, r, "/setup", http.StatusSeeOther)
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
 
@@ -37,7 +37,7 @@ func (h *Handler) PageAccount(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) PostAccountPin(w http.ResponseWriter, r *http.Request) {
 	waiterId, ok := h.getWaiterIdFromCookie(r)
 	if !ok {
-		http.Redirect(w, r, "/setup", http.StatusSeeOther)
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
 
@@ -60,7 +60,7 @@ func (h *Handler) PostAccountPin(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) PostAccountSortAlpha(w http.ResponseWriter, r *http.Request) {
 	waiterId, ok := h.getWaiterIdFromCookie(r)
 	if !ok {
-		http.Redirect(w, r, "/setup", http.StatusSeeOther)
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
 

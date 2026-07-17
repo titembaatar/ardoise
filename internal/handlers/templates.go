@@ -106,15 +106,15 @@ type AccountData struct {
 	Accents       []string
 }
 
-type SetupData struct {
+type LoginData struct {
 	BarName string
 	Waiters []models.Waiter
 }
 
-type LoginData struct {
-	LoginWaiterId   int
-	LoginWaiterName string
-	LoginError      string
+type PinData struct {
+	PinWaiterId   int
+	PinWaiterName string
+	PinError      string
 }
 
 var baseTmpl *template.Template
