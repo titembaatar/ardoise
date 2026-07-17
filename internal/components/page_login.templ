@@ -1,0 +1,42 @@
+package components
+
+import (
+	"strconv"
+
+	"ardoise/internal/models"
+)
+
+type LoginPageData struct {
+	BarName string
+	Waiters []models.Waiter
+}
+
+templ LoginPage(data LoginPageData) {
+	<!DOCTYPE html>
+	<html lang="fr">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+			<meta name="mobile-web-app-capable" content="yes"/>
+			<meta name="apple-mobile-web-app-capable" content="yes"/>
+			<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+			<meta name="apple-mobile-web-app-title" content="Ardoise"/>
+			<meta name="theme-color" content="#1a1814"/>
+			<title>Ardoise</title>
+			<link href="/static/vendor/phosphor-icons/Fonts/regular/style.css" rel="stylesheet"/>
+			<link href="/static/vendor/phosphor-icons/Fonts/bold/style.css" rel="stylesheet"/>
+			<link href="/static/vendor/phosphor-icons/Fonts/fill/style.css" rel="stylesheet"/>
+			<link href="/static/css/main.css" rel="stylesheet"/>
+		</head>
+		<body class="page-setup">
+			<div class="page-setup__title">{ data.BarName }</div>
+			<form method="POST" action="/login" class="page-setup__form">
+				for _, waiter := range data.Waiters {
+					<button type="submit" name="waiter_id" value={ strconv.Itoa(waiter.Id) } class="btn btn--primary">
+						{ waiter.Name }
+					</button>
+				}
+			</form>
+		</body>
+	</html>
+}
